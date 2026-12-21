@@ -1,5 +1,5 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "jigsaw_pp:crafting_shaped_overstack",
   "pattern": [
     "012",
     "345",
@@ -36,6 +36,6 @@
   },
   "result": {
     "id": "jigsaw_pp:arm",
-    "count": 1
+    "count": 2
   }
 }

@@ -57,6 +57,8 @@ neoForge {
             client()
             gameDirectory = project.file('run')
             programArguments.addAll '--quickPlaySingleplayer', 'porttest'
+            // test source set on the classpath: its JEI plugin logs what JEI shows for paddle/arm ([jeicheck])
+            sourceSet = sourceSets.gametest
         }
         server {
             server()

@@ -65,7 +65,7 @@ public class JigsawGameTests {
         return out;
     }
 
-    private static void report(GameTestHelper helper, String what, List<String> failures, int total) {
+    static void report(GameTestHelper helper, String what, List<String> failures, int total) {
         JigsawPpMod.LOGGER.info("[gametest] {}: {} checked, {} failed", what, total, failures.size());
         if (failures.isEmpty()) {
             helper.succeed();
