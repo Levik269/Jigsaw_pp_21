@@ -29,7 +29,7 @@
  "java:effect/init/ModEffects.java": "проверено в игре",
  "java:JigsawPpMod.java": "проверено в игре",
  "java:block/purgen_factory/PurgenPiluleBuilder.java": "проверено в игре",
- "java:block/purgen_factory/PurgenCatalystRecipeReader.java": "проверено в игре",
+ "java:block/purgen_factory/PurgenCatalystRecipeReader.java": "компилируется",
  "java:block/entity/init/ModBlockEntities.java": "проверено в игре",
  "java:block/lenin_bust/LeninBustBlock.java": "проверено в игре",
  "java:entity/beaver_zombie/BeaverZombieEntity.java": "проверено в игре",
@@ -40,9 +40,12 @@
  "at:public net.minecraft.world.level.block.BeehiveBlock m_49654_(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)Z": "компилируется",
  "at:public net.minecraft.world.level.block.BeehiveBlock m_49649_(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)V": "компилируется",
  "at:public net.minecraft.world.level.block.entity.BeehiveBlockEntity m_58759_(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/entity/BeehiveBlockEntity$BeeReleaseStatus;)Ljava/util/List;": "компилируется",
- "mixin:ShearsDispenserItemBehaviorMixin": "проверено в игре",
- "mixin:LivingEntityCanStandOnFluidMixin": "проверено в игре",
- "mixin:client.PlayerRendererMixin": "проверено в игре",
- "mixin:client.LevelRendererMixin": "проверено в игре",
- "mixin:client.FogRendererMixin": "проверено в игре"
+ "mixin:ShearsDispenserItemBehaviorMixin": "компилируется",
+ "mixin:LivingEntityCanStandOnFluidMixin": "компилируется",
+ "mixin:client.PlayerRendererMixin": "компилируется",
+ "mixin:client.LevelRendererMixin": "компилируется",
+ "mixin:client.FogRendererMixin": "компилируется",
+ "java:item/pspack/BeaverStaffItem.java": "проверено в игре",
+ "java:item/pspack/BeaverStaffHoneyItem.java": "проверено в игре",
+ "java:block/entity/LeninBustBlockEntity.java": "проверено в игре"
 }

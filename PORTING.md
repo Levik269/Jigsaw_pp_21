@@ -113,10 +113,14 @@
 - **Чтение NBT создавало пустой тег.** `getOrCreateTag()` в «читающих» местах (`AbstractPiluleItem#purity`, тултип, `comparePilules`, `PurgenPiluleBuilder` и др.) вешал на стак пустой `{}`; стак с `{}` не складывался со стаком без тега. У компонентов чтение побочных эффектов не имеет, воспроизвести «пустой тег» нечем — это единственное отличие в складывании (стаки с разными значениями по-прежнему не складываются, с одинаковыми — складываются).
 - **`BeaverStaffItem#victim`** при неустановленной жертве: `CompoundTag#getUUID` бросал `NullPointerException` (задача сервера падала с ошибкой в логе; на клиенте при этом звучал рёв). **Исправлено по решению владельца:** `victim` возвращает `null`, если жертва не отмечена или её нет в мире; бобры вокруг получают `setTarget(null)` — так же, как в 1.20.1 при исчезнувшей жертве (частицы и рёв как обычно). Приведение к `LivingEntity` заменено на проверку типа. Тест: GameTest `beaverStaffVictim` (оба посоха: без жертвы, живая жертва, исчезнувшая жертва); на старом коде падает с NPE.
 - **`EntityHurtWithBeaverKnife`** пишет компонент в `ItemStack.EMPTY`, если атакующий не `LivingEntity` (в 1.20.1 так же создавался тег у общего `EMPTY`). Не исправлено.
-- **Ресурсы, дающие предупреждения в логе (как и в 1.20.1):** нет модели `models/item/gay.json`; `models/block/kega.json` ссылается на `"parent": "kega"` (без пространства имён → `minecraft:kega`); в `blockstates/beaweed.json` есть вариант `age=5`, а у блока `AGE_4`; у жидкостных блоков `ponos_fluid_block`/`fat_fluid_block` нет blockstate-файлов (на рендер жидкостей не влияет); в `textures/block` лежат `drist_ponos_still - Copy.png` и `drist_ponos_flow - Copy.png` (пробелы в пути — игнорируются игрой). Не исправлено.
+- **Ресурсы, дающие предупреждения в логе (как и в 1.20.1).** По решению владельца модели `gay`, `kega`, `beaweed age=5` пока не менялись. Что видит игрок — выведено из файлов моделей (совпадают с 1.20.1 побайтно), кода загрузчика моделей 1.21.1 (`BlockModel#resolveParents`, `ModelBakery`) и строк `WARN` в `run/logs/latest.log`; **глазами не проверялось**.
+  - `gay` (`RadiationItem`, стопка 14, радиация в инвентаре): нет `models/item/gay.json`, нет текстуры, нет строки в `lang`. Игрок видит фиолетово-чёрный куб «нет модели» в слоте, в руке и на земле, а название — ключом `item.jigsaw_pp.gay`. Ни во вкладке творчества, ни в рецептах или луте предмета нет: получить можно только `/give`. Предложение: если предмет нужен — автор даёт текстуру, добавить `models/item/gay.json` (`item/generated`) и имена en/ru; если это заготовка — оставить как есть, игрокам он недоступен.
+  - `kega`: `models/block/kega.json` начинается с `"parent": "kega"` (= `minecraft:kega`, файла нет; в логе `Unable to load model: 'minecraft:kega'`). Загрузчик подставляет вместо родителя встроенную «пустую» модель. Но у `kega` свои элементы, текстуры и полный блок `display` (gui, руки, земля, рамка), поэтому брать у родителя нечего: бочонок в мире и в инвентаре выглядит как задумано, отличие — только строка в логе. Предложение: удалить строку `"parent": "kega"` (как в `kega_null.json`, где её нет при той же модели); видимых изменений не будет.
+  - `beaweed`: в `blockstates/beaweed.json` есть вариант `age=5` → `jigsaw_pp:block/pig_tuffyak`, а у блока свойство `AGE_4` (0–4). Вариант отбрасывается при загрузке (`Unknown value: '5'`). У стадий 0–4 свои модели, игрок разницы не видит. Предложение: удалить строку `age=5`; видимых изменений не будет.
+  - Ещё (не трогалось): у жидкостных блоков `ponos_fluid_block`/`fat_fluid_block` нет blockstate-файлов (на рендер жидкостей не влияет); в `textures/block` лежат `drist_ponos_still - Copy.png` и `drist_ponos_flow - Copy.png` (пробелы в пути — игра их игнорирует).
 - **Сеть `purgen_factory`:** `toNetwork` писал `purity`/`additionalTime` через `writeFloat`, а `fromNetwork` читал `readInt` — клиент на выделенном сервере получал мусорные числа (например, purity 60 → 1114636288; видно только в JEI). **Исправлено по решению владельца:** обе стороны пишут и читают `int` (поля рецепта — `int`). Тест: GameTest `purgenFactoryRecipeNetworkCodec` (все рецепты фабрики: кодирование → декодирование, все поля равны, байты прочитаны ровно); на старом коде — 8 расхождений.
 - **`BeehiveBlockEntity`-наследник `LeninBustBlockEntity`** хранит пчёл в своём списке и не сохранял его в NBT: пчёлы в бюсте терялись при выгрузке чанка. **Исправлено по решению владельца:** `saveAdditional`/`loadAdditional` пишут свой список и цветок в формате `BeehiveBlockEntity` 1.20.1 (`Bees`: `EntityData`/`TicksInHive`/`MinOccupationTicks`, `FlowerPos` — ключи из констант самого класса), отдельно от ванильных `bees`/`flower_pos` суперкласса (его список здесь не используется и всегда пуст). Тест: GameTest `leninBustKeepsBees` (2 пчелы → сохранение → загрузка в новый BE → тот же NBT, выпускаются обе пчелы со своим цветком); на старом коде сохраняется 0 пчёл. **Не тронуто (не входило в решение):** `isFull()` / `getOccupantCount()` смотрят на пустой список суперкласса — бюст для пчёл никогда не «полон», в предмет при разрушении пчёлы не попадают (как в 1.20.1).
-- **`purgen_armor_piercing` на столе зачарования.** В 1.20.1 категория была `BOW`, а `canEnchant` — только `PurgenGunItem`: стол предлагал чары для **луков** (где они ничего не делают), наковальня — только для пушек. В 1.21 «предлагается на столе» = `primary_items ⊂ supported_items`, такое расхождение данными не выражается. Перенесено: `supported_items` = пушки, на столе — книги (как и раньше); луки больше не получают бесполезные чары. Если нужно вернуть луки — добавить их в `supported_items` (тогда их можно будет и на наковальне).
+- **`purgen_armor_piercing` на столе зачарования.** В 1.20.1 категория была `BOW`, а `canEnchant` — только `PurgenGunItem`: стол предлагал чары для **луков** (где они ничего не делают), наковальня — только для пушек. В 1.21 «предлагается на столе» = `primary_items ⊂ supported_items`, такое расхождение данными не выражается. Перенесено: `supported_items` = пушки, на столе — книги (как и раньше); луки больше не получают бесполезные чары. **Решение владельца:** оставить так — только пургеновые пушки и книги.
 
 ## Непереносимое / отложенное
 
@@ -147,9 +151,9 @@
 <!-- BEGIN:summary -->
 | Статус | Пунктов |
 |---|---|
-| компилируется | 547 |
+| компилируется | 550 |
 | перенесено в датапак | 13 |
-| проверено в игре | 323 |
+| проверено в игре | 320 |
 | удалено (см. причину) | 9 |
 <!-- END:summary -->
 
@@ -157,95 +161,95 @@
 <!-- BEGIN:registry -->
 | Реестр | ID | Статус | Примечание |
 |---|---|---|---|
-| block | `beaver_computer` | проверено в игре |  |
-| block | `beaweed` | проверено в игре |  |
-| block | `beaweed_block` | проверено в игре |  |
-| block | `blabegg` | проверено в игре |  |
-| block | `black_teapot` | проверено в игре |  |
-| block | `bottle_o_pricel` | проверено в игре |  |
-| block | `chocolate_block` | проверено в игре |  |
-| block | `coal_fossil` | проверено в игре |  |
-| block | `coprolite` | проверено в игре |  |
-| block | `creative_heat_source` | проверено в игре |  |
-| block | `diamond_iron_block` | проверено в игре |  |
-| block | `drist_tnt` | проверено в игре |  |
-| block | `factory_heater` | проверено в игре |  |
-| block | `farfuhrer` | проверено в игре |  |
-| block | `fat_block` | проверено в игре |  |
-| block | `fat_fluid_block` | проверено в игре |  |
-| block | `kega` | проверено в игре |  |
-| block | `kega_null` | проверено в игре |  |
-| block | `lenin_bust` | проверено в игре |  |
-| block | `mold_block` | проверено в игре |  |
-| block | `nuclear_teapot` | проверено в игре |  |
-| block | `pig_tuffyak` | проверено в игре |  |
-| block | `plate_bread` | проверено в игре |  |
-| block | `plate_empty` | проверено в игре |  |
-| block | `ponos_fluid_block` | проверено в игре |  |
-| block | `pooclear_tnt` | проверено в игре |  |
-| block | `poonami` | проверено в игре |  |
-| block | `pooped_bricks` | проверено в игре |  |
-| block | `pork_block` | проверено в игре |  |
-| block | `psycho_stone` | проверено в игре |  |
-| block | `purgen_factory` | проверено в игре |  |
-| block | `pw_hat` | проверено в игре |  |
-| block | `randompot` | проверено в игре |  |
-| block | `raw_teapot` | проверено в игре |  |
-| block | `shit_block` | проверено в игре |  |
-| block | `teapot` | проверено в игре |  |
-| block | `thron` | проверено в игре |  |
-| block | `tntpot` | проверено в игре |  |
-| block | `yoba` | проверено в игре |  |
-| block | `yoba_poop` | проверено в игре |  |
-| block_entity_type | `lenin_bust_be` | проверено в игре |  |
-| block_entity_type | `purgen_factory_be` | проверено в игре |  |
+| block | `beaver_computer` | проверено в игре | GameTest `blocksPlaceAndBreak`: установка, разрушение, дроп; взаимодействие с блоком не проверялось |
+| block | `beaweed` | проверено в игре | GameTest `blocksPlaceAndBreak`: установка, разрушение, дроп; взаимодействие с блоком не проверялось |
+| block | `beaweed_block` | проверено в игре | GameTest `blocksPlaceAndBreak`: установка, разрушение, дроп; взаимодействие с блоком не проверялось |
+| block | `blabegg` | проверено в игре | GameTest `blocksPlaceAndBreak`: установка, разрушение, дроп; взаимодействие с блоком не проверялось |
+| block | `black_teapot` | проверено в игре | GameTest `blocksPlaceAndBreak`: установка, разрушение, дроп; взаимодействие с блоком не проверялось |
+| block | `bottle_o_pricel` | проверено в игре | GameTest `blocksPlaceAndBreak`: установка, разрушение, дроп; взаимодействие с блоком не проверялось |
+| block | `chocolate_block` | проверено в игре | GameTest `blocksPlaceAndBreak`: установка, разрушение, дроп; взаимодействие с блоком не проверялось |
+| block | `coal_fossil` | проверено в игре | GameTest `blocksPlaceAndBreak`: установка, разрушение, дроп; взаимодействие с блоком не проверялось |
+| block | `coprolite` | проверено в игре | GameTest `blocksPlaceAndBreak`: установка, разрушение, дроп; взаимодействие с блоком не проверялось |
+| block | `creative_heat_source` | проверено в игре | GameTest `blocksPlaceAndBreak`: установка, разрушение, дроп; взаимодействие с блоком не проверялось |
+| block | `diamond_iron_block` | проверено в игре | GameTest `blocksPlaceAndBreak`: установка, разрушение, дроп; взаимодействие с блоком не проверялось |
+| block | `drist_tnt` | проверено в игре | GameTest `blocksPlaceAndBreak`: установка, разрушение, дроп; взаимодействие с блоком не проверялось |
+| block | `factory_heater` | проверено в игре | GameTest `blocksPlaceAndBreak`: установка, разрушение, дроп; взаимодействие с блоком не проверялось |
+| block | `farfuhrer` | проверено в игре | GameTest `blocksPlaceAndBreak`: установка, разрушение, дроп; взаимодействие с блоком не проверялось |
+| block | `fat_block` | проверено в игре | GameTest `blocksPlaceAndBreak`: установка, разрушение, дроп; взаимодействие с блоком не проверялось |
+| block | `fat_fluid_block` | проверено в игре | GameTest `blocksPlaceAndBreak`: установка, разрушение, дроп; взаимодействие с блоком не проверялось |
+| block | `kega` | проверено в игре | GameTest `blocksPlaceAndBreak`: установка, разрушение, дроп; взаимодействие с блоком не проверялось |
+| block | `kega_null` | проверено в игре | GameTest `blocksPlaceAndBreak`: установка, разрушение, дроп; взаимодействие с блоком не проверялось |
+| block | `lenin_bust` | проверено в игре | GameTest `blocksPlaceAndBreak`, `leninBustKeepsBees` (пчёлы переживают сохранение/загрузку); ножницы/раздатчик не проверялись |
+| block | `mold_block` | проверено в игре | GameTest `blocksPlaceAndBreak`: установка, разрушение, дроп; взаимодействие с блоком не проверялось |
+| block | `nuclear_teapot` | проверено в игре | GameTest `blocksPlaceAndBreak`: установка, разрушение, дроп; взаимодействие с блоком не проверялось |
+| block | `pig_tuffyak` | проверено в игре | GameTest `blocksPlaceAndBreak`: установка, разрушение, дроп; взаимодействие с блоком не проверялось |
+| block | `plate_bread` | проверено в игре | GameTest `blocksPlaceAndBreak`: установка, разрушение, дроп; взаимодействие с блоком не проверялось |
+| block | `plate_empty` | проверено в игре | GameTest `blocksPlaceAndBreak`: установка, разрушение, дроп; взаимодействие с блоком не проверялось |
+| block | `ponos_fluid_block` | проверено в игре | GameTest `blocksPlaceAndBreak`: установка, разрушение, дроп; взаимодействие с блоком не проверялось |
+| block | `pooclear_tnt` | проверено в игре | GameTest `blocksPlaceAndBreak`: установка, разрушение, дроп; взаимодействие с блоком не проверялось |
+| block | `poonami` | проверено в игре | GameTest `blocksPlaceAndBreak`: установка, разрушение, дроп; взаимодействие с блоком не проверялось |
+| block | `pooped_bricks` | проверено в игре | GameTest `blocksPlaceAndBreak`: установка, разрушение, дроп; взаимодействие с блоком не проверялось |
+| block | `pork_block` | проверено в игре | GameTest `blocksPlaceAndBreak`: установка, разрушение, дроп; взаимодействие с блоком не проверялось |
+| block | `psycho_stone` | проверено в игре | GameTest `blocksPlaceAndBreak`: установка, разрушение, дроп; взаимодействие с блоком не проверялось |
+| block | `purgen_factory` | проверено в игре | GameTest `purgenFactoryCycle`: полный цикл крафта, capabilities со всех сторон, сохранение/загрузка |
+| block | `pw_hat` | проверено в игре | GameTest `blocksPlaceAndBreak`: установка, разрушение, дроп; взаимодействие с блоком не проверялось |
+| block | `randompot` | проверено в игре | GameTest `blocksPlaceAndBreak`: установка, разрушение, дроп; взаимодействие с блоком не проверялось |
+| block | `raw_teapot` | проверено в игре | GameTest `blocksPlaceAndBreak`: установка, разрушение, дроп; взаимодействие с блоком не проверялось |
+| block | `shit_block` | проверено в игре | GameTest `blocksPlaceAndBreak`: установка, разрушение, дроп; взаимодействие с блоком не проверялось |
+| block | `teapot` | проверено в игре | GameTest `blocksPlaceAndBreak`: установка, разрушение, дроп; взаимодействие с блоком не проверялось |
+| block | `thron` | проверено в игре | GameTest `blocksPlaceAndBreak`: установка, разрушение, дроп; взаимодействие с блоком не проверялось |
+| block | `tntpot` | проверено в игре | GameTest `blocksPlaceAndBreak`: установка, разрушение, дроп; взаимодействие с блоком не проверялось |
+| block | `yoba` | проверено в игре | GameTest `blocksPlaceAndBreak`: установка, разрушение, дроп; взаимодействие с блоком не проверялось |
+| block | `yoba_poop` | проверено в игре | GameTest `blocksPlaceAndBreak`: установка, разрушение, дроп; взаимодействие с блоком не проверялось |
+| block_entity_type | `lenin_bust_be` | проверено в игре | GameTest `purgenFactoryCycle` / `leninBustKeepsBees`: работа и сохранение/загрузка |
+| block_entity_type | `purgen_factory_be` | проверено в игре | GameTest `purgenFactoryCycle` / `leninBustKeepsBees`: работа и сохранение/загрузка |
 | creative_mode_tab | `jigsaw_tab` | компилируется |  |
 | enchantment | `purgen_armor_piercing` | перенесено в датапак | data/jigsaw_pp/enchantment/purgen_armor_piercing.json |
-| entity_type | `abstract_emitter` | проверено в игре |  |
-| entity_type | `beaver_bomb` | проверено в игре |  |
-| entity_type | `beaver_spider` | проверено в игре |  |
-| entity_type | `beaverzooka_entity` | проверено в игре |  |
-| entity_type | `blabbit` | проверено в игре |  |
-| entity_type | `black_teapod_spider` | проверено в игре |  |
-| entity_type | `brownhole_gas_emitter` | проверено в игре |  |
-| entity_type | `cursed_cow` | проверено в игре |  |
-| entity_type | `drist_tnt` | проверено в игре |  |
-| entity_type | `drist_tnt_stick` | проверено в игре |  |
-| entity_type | `emitter_projectile` | проверено в игре |  |
-| entity_type | `exitnguisher_projectile` | проверено в игре |  |
-| entity_type | `fart_gas_emitter` | проверено в игре |  |
-| entity_type | `floppa_missile` | проверено в игре |  |
-| entity_type | `gas_emitter` | проверено в игре |  |
-| entity_type | `gassy_grenade_projectile` | проверено в игре |  |
-| entity_type | `gentleman` | проверено в игре |  |
-| entity_type | `gentleman_watching` | проверено в игре |  |
-| entity_type | `jetstream_chair` | проверено в игре |  |
-| entity_type | `moss_elephant` | проверено в игре |  |
-| entity_type | `nuclear_teapot` | проверено в игре |  |
-| entity_type | `nuclear_teapot_missile_entity` | проверено в игре |  |
-| entity_type | `plunger` | проверено в игре |  |
-| entity_type | `ponos_grenade_projectile` | проверено в игре |  |
-| entity_type | `pooclear_tnt` | проверено в игре |  |
-| entity_type | `poop_gas_emitter` | проверено в игре |  |
-| entity_type | `poopis` | проверено в игре |  |
-| entity_type | `poops` | проверено в игре |  |
-| entity_type | `purgative_gas_emitter` | проверено в игре |  |
-| entity_type | `purgen_grenade_projectile` | проверено в игре |  |
-| entity_type | `purgen_pilule_projectile` | проверено в игре |  |
-| entity_type | `raw_teapod_spider` | проверено в игре |  |
-| entity_type | `rocket` | проверено в игре |  |
-| entity_type | `slon_gun_green_projectile` | проверено в игре |  |
-| entity_type | `slon_gun_projectile` | проверено в игре |  |
-| entity_type | `smoke_gas_emitter` | проверено в игре |  |
-| entity_type | `smoke_grenade_projectile` | проверено в игре |  |
-| entity_type | `stone_beaver` | проверено в игре |  |
-| entity_type | `sweet_bread` | проверено в игре |  |
-| entity_type | `teapod_spider` | проверено в игре |  |
-| entity_type | `teapot_missile_entity` | проверено в игре |  |
-| entity_type | `tntpot` | проверено в игре |  |
-| entity_type | `tree_projectile` | проверено в игре |  |
-| entity_type | `zombie_beaver` | проверено в игре |  |
-| entity_type | `zombie_beaver_spawner` | проверено в игре |  |
+| entity_type | `abstract_emitter` | проверено в игре | GameTest `entitiesLiveAndSave`: спавн, 100 тиков без исключений, сохранение/загрузка; поведение и модель не проверялись |
+| entity_type | `beaver_bomb` | проверено в игре | GameTest `entitiesLiveAndSave`: спавн, 100 тиков без исключений, сохранение/загрузка; поведение и модель не проверялись |
+| entity_type | `beaver_spider` | проверено в игре | GameTest `entitiesLiveAndSave`: спавн, 100 тиков без исключений, сохранение/загрузка; поведение и модель не проверялись |
+| entity_type | `beaverzooka_entity` | проверено в игре | GameTest `entitiesLiveAndSave`: спавн, 100 тиков без исключений, сохранение/загрузка; поведение и модель не проверялись |
+| entity_type | `blabbit` | проверено в игре | GameTest `entitiesLiveAndSave`: спавн, 100 тиков без исключений, сохранение/загрузка; поведение и модель не проверялись |
+| entity_type | `black_teapod_spider` | проверено в игре | GameTest `entitiesLiveAndSave`: спавн, 100 тиков без исключений, сохранение/загрузка; поведение и модель не проверялись |
+| entity_type | `brownhole_gas_emitter` | проверено в игре | GameTest `entitiesLiveAndSave`: спавн, 100 тиков без исключений, сохранение/загрузка; поведение и модель не проверялись |
+| entity_type | `cursed_cow` | проверено в игре | GameTest `entitiesLiveAndSave`: спавн, 100 тиков без исключений, сохранение/загрузка; поведение и модель не проверялись |
+| entity_type | `drist_tnt` | проверено в игре | GameTest `entitiesLiveAndSave`: спавн, 100 тиков без исключений, сохранение/загрузка; поведение и модель не проверялись |
+| entity_type | `drist_tnt_stick` | проверено в игре | GameTest `entitiesLiveAndSave`: спавн, 100 тиков без исключений, сохранение/загрузка; поведение и модель не проверялись |
+| entity_type | `emitter_projectile` | проверено в игре | GameTest `entitiesLiveAndSave`: спавн, 100 тиков без исключений, сохранение/загрузка; поведение и модель не проверялись |
+| entity_type | `exitnguisher_projectile` | проверено в игре | GameTest `entitiesLiveAndSave`: спавн, 100 тиков без исключений, сохранение/загрузка; поведение и модель не проверялись |
+| entity_type | `fart_gas_emitter` | проверено в игре | GameTest `entitiesLiveAndSave`: спавн, 100 тиков без исключений, сохранение/загрузка; поведение и модель не проверялись |
+| entity_type | `floppa_missile` | проверено в игре | GameTest `entitiesLiveAndSave`: спавн, 100 тиков без исключений, сохранение/загрузка; поведение и модель не проверялись |
+| entity_type | `gas_emitter` | проверено в игре | GameTest `entitiesLiveAndSave`: спавн, 100 тиков без исключений, сохранение/загрузка; поведение и модель не проверялись |
+| entity_type | `gassy_grenade_projectile` | проверено в игре | GameTest `entitiesLiveAndSave`: спавн, 100 тиков без исключений, сохранение/загрузка; поведение и модель не проверялись |
+| entity_type | `gentleman` | проверено в игре | GameTest `entitiesLiveAndSave`: спавн, 100 тиков без исключений, сохранение/загрузка; поведение и модель не проверялись |
+| entity_type | `gentleman_watching` | проверено в игре | GameTest `entitiesLiveAndSave`: спавн, 100 тиков без исключений, сохранение/загрузка; поведение и модель не проверялись |
+| entity_type | `jetstream_chair` | проверено в игре | GameTest `entitiesLiveAndSave`: спавн, 100 тиков без исключений, сохранение/загрузка; поведение и модель не проверялись |
+| entity_type | `moss_elephant` | проверено в игре | GameTest `entitiesLiveAndSave`: спавн, 100 тиков без исключений, сохранение/загрузка; поведение и модель не проверялись |
+| entity_type | `nuclear_teapot` | проверено в игре | GameTest `entitiesLiveAndSave`: спавн, 100 тиков без исключений, сохранение/загрузка; поведение и модель не проверялись |
+| entity_type | `nuclear_teapot_missile_entity` | проверено в игре | GameTest `entitiesLiveAndSave`: спавн, 100 тиков без исключений, сохранение/загрузка; поведение и модель не проверялись |
+| entity_type | `plunger` | проверено в игре | GameTest `entitiesLiveAndSave`: спавн, 100 тиков без исключений, сохранение/загрузка; поведение и модель не проверялись |
+| entity_type | `ponos_grenade_projectile` | проверено в игре | GameTest `entitiesLiveAndSave`: спавн, 100 тиков без исключений, сохранение/загрузка; поведение и модель не проверялись |
+| entity_type | `pooclear_tnt` | проверено в игре | GameTest `entitiesLiveAndSave`: спавн, 100 тиков без исключений, сохранение/загрузка; поведение и модель не проверялись |
+| entity_type | `poop_gas_emitter` | проверено в игре | GameTest `entitiesLiveAndSave`: спавн, 100 тиков без исключений, сохранение/загрузка; поведение и модель не проверялись |
+| entity_type | `poopis` | проверено в игре | GameTest `entitiesLiveAndSave`: спавн, 100 тиков без исключений, сохранение/загрузка; поведение и модель не проверялись |
+| entity_type | `poops` | проверено в игре | GameTest `entitiesLiveAndSave`: спавн, 100 тиков без исключений, сохранение/загрузка; поведение и модель не проверялись |
+| entity_type | `purgative_gas_emitter` | проверено в игре | GameTest `entitiesLiveAndSave`: спавн, 100 тиков без исключений, сохранение/загрузка; поведение и модель не проверялись |
+| entity_type | `purgen_grenade_projectile` | проверено в игре | GameTest `entitiesLiveAndSave`: спавн, 100 тиков без исключений, сохранение/загрузка; поведение и модель не проверялись |
+| entity_type | `purgen_pilule_projectile` | проверено в игре | GameTest `entitiesLiveAndSave`: спавн, 100 тиков без исключений, сохранение/загрузка; поведение и модель не проверялись |
+| entity_type | `raw_teapod_spider` | проверено в игре | GameTest `entitiesLiveAndSave`: спавн, 100 тиков без исключений, сохранение/загрузка; поведение и модель не проверялись |
+| entity_type | `rocket` | проверено в игре | GameTest `entitiesLiveAndSave`: спавн, 100 тиков без исключений, сохранение/загрузка; поведение и модель не проверялись |
+| entity_type | `slon_gun_green_projectile` | проверено в игре | GameTest `entitiesLiveAndSave`: спавн, 100 тиков без исключений, сохранение/загрузка; поведение и модель не проверялись |
+| entity_type | `slon_gun_projectile` | проверено в игре | GameTest `entitiesLiveAndSave`: спавн, 100 тиков без исключений, сохранение/загрузка; поведение и модель не проверялись |
+| entity_type | `smoke_gas_emitter` | проверено в игре | GameTest `entitiesLiveAndSave`: спавн, 100 тиков без исключений, сохранение/загрузка; поведение и модель не проверялись |
+| entity_type | `smoke_grenade_projectile` | проверено в игре | GameTest `entitiesLiveAndSave`: спавн, 100 тиков без исключений, сохранение/загрузка; поведение и модель не проверялись |
+| entity_type | `stone_beaver` | проверено в игре | GameTest `entitiesLiveAndSave`: спавн, 100 тиков без исключений, сохранение/загрузка; поведение и модель не проверялись |
+| entity_type | `sweet_bread` | проверено в игре | GameTest `entitiesLiveAndSave`: спавн, 100 тиков без исключений, сохранение/загрузка; поведение и модель не проверялись |
+| entity_type | `teapod_spider` | проверено в игре | GameTest `entitiesLiveAndSave`: спавн, 100 тиков без исключений, сохранение/загрузка; поведение и модель не проверялись |
+| entity_type | `teapot_missile_entity` | проверено в игре | GameTest `entitiesLiveAndSave`: спавн, 100 тиков без исключений, сохранение/загрузка; поведение и модель не проверялись |
+| entity_type | `tntpot` | проверено в игре | GameTest `entitiesLiveAndSave`: спавн, 100 тиков без исключений, сохранение/загрузка; поведение и модель не проверялись |
+| entity_type | `tree_projectile` | проверено в игре | GameTest `entitiesLiveAndSave`: спавн, 100 тиков без исключений, сохранение/загрузка; поведение и модель не проверялись |
+| entity_type | `zombie_beaver` | проверено в игре | GameTest `entitiesLiveAndSave`: спавн, 100 тиков без исключений, сохранение/загрузка; поведение и модель не проверялись |
+| entity_type | `zombie_beaver_spawner` | проверено в игре | GameTest `entitiesLiveAndSave`: спавн, 100 тиков без исключений, сохранение/загрузка; поведение и модель не проверялись |
 | fluid | `fat` | компилируется |  |
 | fluid | `flowing_fat` | компилируется |  |
 | fluid | `flowing_ponos` | компилируется |  |
@@ -256,215 +260,215 @@
 | gamerule | `jigsaw_pp_purgen_enviroment` | компилируется |  |
 | gamerule | `poonamiSpeed` | компилируется |  |
 | gamerule | `removePoonami` | компилируется | проверить вручную (TESTING.md §5) |
-| item | `admin_stick` | проверено в игре |  |
-| item | `advanced_purgen_pilule` | проверено в игре |  |
-| item | `alcoshirt` | проверено в игре |  |
-| item | `arm` | проверено в игре |  |
-| item | `basic_purgen_pilule` | проверено в игре |  |
-| item | `batch_size_card` | проверено в игре |  |
-| item | `beaver_ammo` | проверено в игре |  |
-| item | `beaver_axe` | проверено в игре |  |
-| item | `beaver_bomb` | проверено в игре |  |
-| item | `beaver_boots` | проверено в игре |  |
-| item | `beaver_chestplate` | проверено в игре |  |
-| item | `beaver_computer` | проверено в игре |  |
-| item | `beaver_helmet` | проверено в игре |  |
-| item | `beaver_knife` | проверено в игре |  |
-| item | `beaver_spider_spawn_egg` | проверено в игре |  |
-| item | `beaver_staff` | проверено в игре |  |
-| item | `beaver_staff_honey` | проверено в игре |  |
-| item | `beaverzooka` | проверено в игре |  |
-| item | `beaweed_block` | проверено в игре |  |
-| item | `beaweed_checker` | проверено в игре |  |
-| item | `beaweed_dust` | проверено в игре |  |
-| item | `beaweed_nut` | проверено в игре |  |
-| item | `beaweed_plate` | проверено в игре |  |
-| item | `beaweed_scum` | проверено в игре |  |
-| item | `beaweed_seeds` | проверено в игре |  |
-| item | `beaweed_soup` | проверено в игре |  |
-| item | `belly` | проверено в игре |  |
-| item | `bellyjunk` | проверено в игре |  |
-| item | `big_nuclear_teapot` | проверено в игре |  |
-| item | `big_teapot` | проверено в игре |  |
-| item | `blabball` | проверено в игре |  |
-| item | `blabbit_spawn_egg` | проверено в игре |  |
-| item | `blabegg` | проверено в игре |  |
-| item | `black_teapod_spider_spawn_egg` | проверено в игре |  |
-| item | `black_teapot` | проверено в игре |  |
-| item | `bottle_o_pricel` | проверено в игре |  |
-| item | `brown_cutlass` | проверено в игре |  |
-| item | `carrot_coil` | проверено в игре |  |
-| item | `chick_mask` | проверено в игре |  |
-| item | `chocolate_block` | проверено в игре |  |
-| item | `clown_nose` | проверено в игре |  |
-| item | `coal_fossil` | проверено в игре |  |
-| item | `coprolite` | проверено в игре |  |
-| item | `creative_heat_source` | проверено в игре |  |
-| item | `cross` | проверено в игре |  |
-| item | `crystal_purgen_pilule` | проверено в игре |  |
-| item | `cursed_cow_spawn_egg` | проверено в игре |  |
-| item | `dellist` | проверено в игре |  |
-| item | `detonator` | проверено в игре |  |
-| item | `diamond_iron_block` | проверено в игре |  |
-| item | `diamond_iron_ingot` | проверено в игре |  |
-| item | `doctor_helmet` | проверено в игре |  |
-| item | `drist_button` | проверено в игре |  |
-| item | `drist_tnt` | проверено в игре |  |
-| item | `drist_tnt_stick` | проверено в игре |  |
-| item | `eggs` | проверено в игре |  |
-| item | `elephant_pickaxe` | проверено в игре |  |
-| item | `empty_bottle` | проверено в игре |  |
-| item | `empty_pilule` | проверено в игре |  |
-| item | `empty_rocket` | проверено в игре |  |
-| item | `ershik` | проверено в игре |  |
-| item | `expectorator` | проверено в игре |  |
-| item | `extinguisher` | проверено в игре |  |
-| item | `factory_heater` | проверено в игре |  |
-| item | `farfuhrer` | проверено в игре |  |
-| item | `fart_bottle` | проверено в игре |  |
-| item | `fart_gun` | проверено в игре |  |
-| item | `fat_block` | проверено в игре |  |
-| item | `fat_bucket` | проверено в игре |  |
-| item | `fitting` | проверено в игре |  |
-| item | `fork` | проверено в игре |  |
-| item | `fried_beaweed_seeds` | проверено в игре |  |
-| item | `fried_soup` | проверено в игре |  |
-| item | `friendship_fan` | проверено в игре |  |
-| item | `gas_mask_helmet` | проверено в игре |  |
-| item | `gassy_smoke_grenade` | проверено в игре |  |
-| item | `gassy_smoke_grenade_empty` | проверено в игре |  |
-| item | `gay` | проверено в игре |  |
-| item | `grenade_launcher` | проверено в игре |  |
-| item | `gruel` | проверено в игре |  |
-| item | `half_heart_of_the_sea` | проверено в игре |  |
-| item | `hazmat_boots` | проверено в игре |  |
-| item | `hazmat_chestplate` | проверено в игре |  |
-| item | `hazmat_helmet` | проверено в игре |  |
-| item | `hazmat_leggings` | проверено в игре |  |
-| item | `hitler_nose` | проверено в игре |  |
-| item | `hot_fat` | проверено в игре |  |
-| item | `jetstream_chair` | проверено в игре |  |
-| item | `joker_nose` | проверено в игре |  |
-| item | `jotaro_hat` | проверено в игре |  |
-| item | `junk` | проверено в игре |  |
-| item | `kega` | проверено в игре |  |
-| item | `kega_null` | проверено в игре |  |
-| item | `ladle` | проверено в игре |  |
-| item | `lenin_bust` | проверено в игре |  |
-| item | `marmoset` | проверено в игре |  |
-| item | `merchant_mask` | проверено в игре |  |
-| item | `military_boots` | проверено в игре |  |
-| item | `mold` | проверено в игре |  |
-| item | `mold_block` | проверено в игре |  |
-| item | `moss_elephant_pickaxe` | проверено в игре |  |
-| item | `moss_elephant_spawn_egg` | проверено в игре |  |
-| item | `moss_elephant_thumb` | проверено в игре |  |
-| item | `nuclear_purgen_pilule` | проверено в игре |  |
-| item | `nuclear_teapot` | проверено в игре |  |
-| item | `nutcracker` | проверено в игре |  |
-| item | `onion` | проверено в игре |  |
-| item | `paddle` | проверено в игре |  |
-| item | `pig_tuffyak` | проверено в игре |  |
-| item | `pigkaxe` | проверено в игре |  |
-| item | `pirate_cutlass` | проверено в игре |  |
-| item | `pizdoor` | проверено в игре |  |
-| item | `plate_bread` | проверено в игре |  |
-| item | `plate_empty` | проверено в игре |  |
-| item | `plunger` | проверено в игре |  |
-| item | `pomato` | проверено в игре |  |
-| item | `ponos_bucket` | проверено в игре |  |
-| item | `ponos_cutlass` | проверено в игре |  |
-| item | `ponos_smoke_grenade` | проверено в игре |  |
-| item | `ponos_smoke_grenade_empty` | проверено в игре |  |
-| item | `poo_pickaxe` | проверено в игре |  |
-| item | `pooclear_tnt` | проверено в игре |  |
-| item | `poonami` | проверено в игре |  |
-| item | `poop_bottle` | проверено в игре |  |
-| item | `pooped_bread` | проверено в игре |  |
-| item | `pooped_bricks` | проверено в игре |  |
-| item | `poopis` | проверено в игре |  |
-| item | `poops` | проверено в игре |  |
-| item | `pork_block` | проверено в игре |  |
-| item | `prh_clock` | проверено в игре |  |
-| item | `prh_purity` | проверено в игре |  |
-| item | `prh_tnt` | проверено в игре |  |
-| item | `pricel_rapier` | проверено в игре |  |
-| item | `psycho_stone` | проверено в игре |  |
-| item | `pudge_apron` | проверено в игре |  |
-| item | `purgen_bundle` | проверено в игре |  |
-| item | `purgen_factory` | проверено в игре |  |
-| item | `purgen_factory_big_thumb` | проверено в игре |  |
-| item | `purgen_gun` | проверено в игре |  |
-| item | `purgen_machine_gun` | проверено в игре |  |
-| item | `purgen_smoke_grenade` | проверено в игре |  |
-| item | `purgen_smoke_grenade_empty` | проверено в игре |  |
-| item | `pw_hat` | проверено в игре |  |
-| item | `radiation_catalyst_activated` | проверено в игре |  |
-| item | `radiation_catalyst_non_activated` | проверено в игре |  |
-| item | `radio_hat` | проверено в игре |  |
-| item | `randompot` | проверено в игре |  |
-| item | `raw_teapod_spider_spawn_egg` | проверено в игре |  |
-| item | `raw_teapot` | проверено в игре |  |
-| item | `road_sign` | проверено в игре |  |
-| item | `rocket` | проверено в игре |  |
-| item | `rose_bottle` | проверено в игре |  |
-| item | `sapper_shovel` | проверено в игре |  |
-| item | `sawdust_soup` | проверено в игре |  |
-| item | `shishkin` | проверено в игре |  |
-| item | `shit_block` | проверено в игре |  |
-| item | `shit_cup` | проверено в игре |  |
-| item | `shit_stick` | проверено в игре |  |
-| item | `skewer` | проверено в игре |  |
-| item | `slave_boots` | проверено в игре |  |
-| item | `slave_chestplate` | проверено в игре |  |
-| item | `slave_helmet` | проверено в игре |  |
-| item | `slave_leggings` | проверено в игре |  |
-| item | `slon_gun` | проверено в игре |  |
-| item | `slon_gun_green` | проверено в игре |  |
-| item | `slongun_costil` | проверено в игре |  |
-| item | `smart_beaweed_plate` | проверено в игре |  |
-| item | `smoke_smoke_grenade` | проверено в игре |  |
-| item | `smoke_smoke_grenade_empty` | проверено в игре |  |
-| item | `stone_beaver_spawn_egg` | проверено в игре |  |
-| item | `straps` | проверено в игре |  |
-| item | `strawberry_elephant_pickaxe` | проверено в игре |  |
-| item | `suicide_vest` | проверено в игре |  |
-| item | `sweet_bread` | проверено в игре |  |
-| item | `tallow` | проверено в игре |  |
-| item | `teapod_spider_spawn_egg` | проверено в игре |  |
-| item | `teapot` | проверено в игре |  |
-| item | `teapot_cannon` | проверено в игре |  |
-| item | `teapot_drill` | проверено в игре |  |
-| item | `teapot_hammer` | проверено в игре |  |
-| item | `teapot_launcher` | проверено в игре |  |
-| item | `teapot_rifle` | проверено в игре |  |
-| item | `teeth` | проверено в игре |  |
-| item | `thron` | проверено в игре |  |
-| item | `tntpot` | проверено в игре |  |
-| item | `totem_of_shit` | проверено в игре |  |
-| item | `tree_launcher` | проверено в игре |  |
-| item | `tube_19` | проверено в игре |  |
-| item | `underwear` | проверено в игре |  |
-| item | `unfueled_rocket` | проверено в игре |  |
-| item | `useless_pie` | проверено в игре |  |
-| item | `yoba` | проверено в игре |  |
-| item | `yoba_poop` | проверено в игре |  |
-| item | `zombie_beaver_spawn_egg` | проверено в игре |  |
-| item | `zombie_beaver_spawner_spawn_egg` | проверено в игре |  |
+| item | `admin_stick` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `advanced_purgen_pilule` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `alcoshirt` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `arm` | проверено в игре | GameTest `overstackCraftingRecipes`: крафт 2 шт. (стол, shift-клик, автокрафтер) + `itemsSaveAndLoad`; использование не проверялось |
+| item | `basic_purgen_pilule` | проверено в игре | GameTest `piluleEffects` (съесть: Purgative 200+duration_buff), `piluleStacking`, `itemsSaveAndLoad` |
+| item | `batch_size_card` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `beaver_ammo` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `beaver_axe` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `beaver_bomb` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `beaver_boots` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `beaver_chestplate` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `beaver_computer` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `beaver_helmet` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `beaver_knife` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `beaver_spider_spawn_egg` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `beaver_staff` | проверено в игре | GameTest `beaverStaffVictim`: ПКМ без жертвы / с живой / с исчезнувшей жертвой + `itemsSaveAndLoad` |
+| item | `beaver_staff_honey` | проверено в игре | GameTest `beaverStaffVictim`: ПКМ без жертвы / с живой / с исчезнувшей жертвой + `itemsSaveAndLoad` |
+| item | `beaverzooka` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `beaweed_block` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `beaweed_checker` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `beaweed_dust` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `beaweed_nut` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `beaweed_plate` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `beaweed_scum` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `beaweed_seeds` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `beaweed_soup` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `belly` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `bellyjunk` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `big_nuclear_teapot` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `big_teapot` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `blabball` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `blabbit_spawn_egg` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `blabegg` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `black_teapod_spider_spawn_egg` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `black_teapot` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `bottle_o_pricel` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `brown_cutlass` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `carrot_coil` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `chick_mask` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `chocolate_block` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `clown_nose` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `coal_fossil` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `coprolite` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `creative_heat_source` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `cross` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `crystal_purgen_pilule` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `cursed_cow_spawn_egg` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `dellist` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `detonator` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `diamond_iron_block` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `diamond_iron_ingot` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `doctor_helmet` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `drist_button` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `drist_tnt` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `drist_tnt_stick` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `eggs` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `elephant_pickaxe` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `empty_bottle` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `empty_pilule` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `empty_rocket` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `ershik` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `expectorator` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `extinguisher` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `factory_heater` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `farfuhrer` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `fart_bottle` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `fart_gun` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `fat_block` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `fat_bucket` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `fitting` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `fork` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `fried_beaweed_seeds` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `fried_soup` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `friendship_fan` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `gas_mask_helmet` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `gassy_smoke_grenade` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `gassy_smoke_grenade_empty` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `gay` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `grenade_launcher` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `gruel` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `half_heart_of_the_sea` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `hazmat_boots` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `hazmat_chestplate` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `hazmat_helmet` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `hazmat_leggings` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `hitler_nose` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `hot_fat` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `jetstream_chair` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `joker_nose` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `jotaro_hat` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `junk` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `kega` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `kega_null` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `ladle` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `lenin_bust` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `marmoset` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `merchant_mask` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `military_boots` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `mold` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `mold_block` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `moss_elephant_pickaxe` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `moss_elephant_spawn_egg` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `moss_elephant_thumb` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `nuclear_purgen_pilule` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `nuclear_teapot` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `nutcracker` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `onion` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `paddle` | проверено в игре | GameTest `overstackCraftingRecipes`: крафт 2 шт. (стол, shift-клик, автокрафтер) + `itemsSaveAndLoad`; использование не проверялось |
+| item | `pig_tuffyak` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `pigkaxe` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `pirate_cutlass` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `pizdoor` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `plate_bread` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `plate_empty` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `plunger` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `pomato` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `ponos_bucket` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `ponos_cutlass` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `ponos_smoke_grenade` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `ponos_smoke_grenade_empty` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `poo_pickaxe` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `pooclear_tnt` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `poonami` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `poop_bottle` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `pooped_bread` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `pooped_bricks` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `poopis` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `poops` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `pork_block` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `prh_clock` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `prh_purity` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `prh_tnt` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `pricel_rapier` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `psycho_stone` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `pudge_apron` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `purgen_bundle` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `purgen_factory` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `purgen_factory_big_thumb` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `purgen_gun` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `purgen_machine_gun` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `purgen_smoke_grenade` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `purgen_smoke_grenade_empty` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `pw_hat` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `radiation_catalyst_activated` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `radiation_catalyst_non_activated` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `radio_hat` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `randompot` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `raw_teapod_spider_spawn_egg` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `raw_teapot` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `road_sign` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `rocket` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `rose_bottle` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `sapper_shovel` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `sawdust_soup` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `shishkin` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `shit_block` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `shit_cup` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `shit_stick` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `skewer` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `slave_boots` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `slave_chestplate` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `slave_helmet` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `slave_leggings` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `slon_gun` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `slon_gun_green` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `slongun_costil` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `smart_beaweed_plate` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `smoke_smoke_grenade` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `smoke_smoke_grenade_empty` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `stone_beaver_spawn_egg` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `straps` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `strawberry_elephant_pickaxe` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `suicide_vest` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `sweet_bread` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `tallow` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `teapod_spider_spawn_egg` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `teapot` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `teapot_cannon` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `teapot_drill` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `teapot_hammer` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `teapot_launcher` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `teapot_rifle` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `teeth` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `thron` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `tntpot` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `totem_of_shit` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `tree_launcher` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `tube_19` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `underwear` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `unfueled_rocket` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `useless_pie` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `yoba` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `yoba_poop` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `zombie_beaver_spawn_egg` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
+| item | `zombie_beaver_spawner_spawn_egg` | проверено в игре | GameTest `itemsSaveAndLoad`: регистрация, стак с компонентами мода сохраняется/загружается; использование предмета не проверялось |
 | menu | `purgen_factory_menu` | компилируется |  |
-| mob_effect | `bvsod` | проверено в игре |  |
-| mob_effect | `egged` | проверено в игре |  |
-| mob_effect | `empregnation` | проверено в игре |  |
-| mob_effect | `meteorism` | проверено в игре |  |
-| mob_effect | `poop` | проверено в игре |  |
-| mob_effect | `poop_walking` | проверено в игре |  |
-| mob_effect | `purgative` | проверено в игре |  |
-| mob_effect | `purgenman_blessing` | проверено в игре |  |
-| mob_effect | `radiation` | проверено в игре |  |
-| mob_effect | `random_bad_effect` | проверено в игре |  |
-| mob_effect | `random_good_effect` | проверено в игре |  |
-| mob_effect | `rectal_thrust` | проверено в игре |  |
-| mob_effect | `unlevitation` | проверено в игре |  |
+| mob_effect | `bvsod` | проверено в игре | GameTest `effectsApplyAndTick`: наложение и тики без исключений; видимые последствия не проверялись |
+| mob_effect | `egged` | проверено в игре | GameTest `effectsApplyAndTick`: наложение и тики без исключений; видимые последствия не проверялись |
+| mob_effect | `empregnation` | проверено в игре | GameTest `effectsApplyAndTick`: наложение и тики без исключений; видимые последствия не проверялись |
+| mob_effect | `meteorism` | проверено в игре | GameTest `effectsApplyAndTick`: наложение и тики без исключений; видимые последствия не проверялись |
+| mob_effect | `poop` | проверено в игре | GameTest `effectsApplyAndTick`: наложение и тики без исключений; видимые последствия не проверялись |
+| mob_effect | `poop_walking` | проверено в игре | GameTest `effectsApplyAndTick`: наложение и тики без исключений; видимые последствия не проверялись |
+| mob_effect | `purgative` | проверено в игре | GameTest `effectsApplyAndTick`: наложение и тики без исключений; видимые последствия не проверялись |
+| mob_effect | `purgenman_blessing` | проверено в игре | GameTest `effectsApplyAndTick`: наложение и тики без исключений; видимые последствия не проверялись |
+| mob_effect | `radiation` | проверено в игре | GameTest `effectsApplyAndTick`: наложение и тики без исключений; видимые последствия не проверялись |
+| mob_effect | `random_bad_effect` | проверено в игре | GameTest `effectsApplyAndTick`: наложение и тики без исключений; видимые последствия не проверялись |
+| mob_effect | `random_good_effect` | проверено в игре | GameTest `effectsApplyAndTick`: наложение и тики без исключений; видимые последствия не проверялись |
+| mob_effect | `rectal_thrust` | проверено в игре | GameTest `effectsApplyAndTick`: наложение и тики без исключений; видимые последствия не проверялись |
+| mob_effect | `unlevitation` | проверено в игре | GameTest `effectsApplyAndTick`: наложение и тики без исключений; видимые последствия не проверялись |
 | painting_variant | `avebread` | перенесено в датапак |  |
 | painting_variant | `balls` | перенесено в датапак |  |
 | painting_variant | `beavernazi` | перенесено в датапак |  |
@@ -496,12 +500,12 @@
 | potion | `purgenman_blessing_potion` | компилируется |  |
 | potion | `rectal_thrust_potion` | компилируется |  |
 | potion | `unlevitation_potion` | компилируется |  |
-| recipe_serializer | `elephanting` | проверено в игре |  |
-| recipe_serializer | `purgen_catalyst` | проверено в игре |  |
-| recipe_serializer | `purgen_factory` | проверено в игре |  |
-| recipe_type_id | `elephanting` | проверено в игре |  |
-| recipe_type_id | `purgen_catalyst` | проверено в игре |  |
-| recipe_type_id | `purgen_factory` | проверено в игре |  |
+| recipe_serializer | `elephanting` | проверено в игре | GameTest `customRecipes`: рецепты загружаются, числа из JSON; `purgenFactoryRecipeNetworkCodec` — сетевой кодек фабрики |
+| recipe_serializer | `purgen_catalyst` | проверено в игре | GameTest `customRecipes`: рецепты загружаются, числа из JSON; `purgenFactoryRecipeNetworkCodec` — сетевой кодек фабрики |
+| recipe_serializer | `purgen_factory` | проверено в игре | GameTest `customRecipes`: рецепты загружаются, числа из JSON; `purgenFactoryRecipeNetworkCodec` — сетевой кодек фабрики |
+| recipe_type_id | `elephanting` | проверено в игре | GameTest `customRecipes`: рецепты типа находятся по входу |
+| recipe_type_id | `purgen_catalyst` | проверено в игре | GameTest `customRecipes`: рецепты типа находятся по входу |
+| recipe_type_id | `purgen_factory` | проверено в игре | GameTest `customRecipes`: рецепты типа находятся по входу |
 | sound_event | `alpha_bomb` | компилируется |  |
 | sound_event | `beaver_spider_ambient` | компилируется |  |
 | sound_event | `beaver_spider_chop` | компилируется |  |
@@ -526,11 +530,11 @@
 <!-- BEGIN:mixins -->
 | Mixin | Сторона | Статус | Примечание |
 |---|---|---|---|
-| `ShearsDispenserItemBehaviorMixin` | mixins | проверено в игре | tryShearBeehive: применился (сервер/клиент); поведение — TESTING.md §8 |
-| `LivingEntityCanStandOnFluidMixin` | mixins | проверено в игре | canStandOnFluid HEAD: применился |
-| `client.PlayerRendererMixin` | client | проверено в игре | getArmPose INVOKE_ASSIGN getItemInHand: применился |
-| `client.LevelRendererMixin` | client | проверено в игре | renderSky(Matrix4f…) и renderSectionLayer: инъекции применились (defaultRequire 1), код неба выполнялся в runClientTest без ошибок; картинка глазами не проверена |
-| `client.FogRendererMixin` | client | проверено в игре | setupColor/clearColor: применился; визуально не проверено |
+| `ShearsDispenserItemBehaviorMixin` | mixins | компилируется | tryShearBeehive: применился (сервер/клиент); поведение — TESTING.md §8 |
+| `LivingEntityCanStandOnFluidMixin` | mixins | компилируется | canStandOnFluid HEAD: применился |
+| `client.PlayerRendererMixin` | client | компилируется | getArmPose INVOKE_ASSIGN getItemInHand: применился |
+| `client.LevelRendererMixin` | client | компилируется | renderSky(Matrix4f…) и renderSectionLayer: инъекции применились (defaultRequire 1), код неба выполнялся в runClientTest без ошибок; картинка глазами не проверена |
+| `client.FogRendererMixin` | client | компилируется | setupColor/clearColor: применился; визуально не проверено |
 <!-- END:mixins -->
 
 ### Access transformer
@@ -642,7 +646,7 @@
 
 | Файл | Статус | Примечание |
 |---|---|---|
-| `JigsawPpMod.java` | проверено в игре |  |
+| `JigsawPpMod.java` | проверено в игре | запуск сервера, клиента и GameTest-сервера |
 | `block/BeaverComputerBlock.java` | компилируется |  |
 | `block/BeaweedBlock.java` | компилируется |  |
 | `block/BlabeggBlock.java` | компилируется |  |
@@ -671,20 +675,20 @@
 | `block/drist_tnt/PooclearTntBlock.java` | компилируется |  |
 | `block/drist_tnt/PooclearTntItemExtension.java` | компилируется |  |
 | `block/entity/FactoryHeaterBlockEntity.java` | компилируется |  |
-| `block/entity/LeninBustBlockEntity.java` | компилируется |  |
-| `block/entity/PurgenFactoryBlockEntity.java` | проверено в игре |  |
-| `block/entity/init/ModBlockEntities.java` | проверено в игре |  |
+| `block/entity/LeninBustBlockEntity.java` | проверено в игре | GameTest `leninBustKeepsBees` |
+| `block/entity/PurgenFactoryBlockEntity.java` | проверено в игре | GameTest `purgenFactoryCycle` (без катализатора в слоте 4) |
+| `block/entity/init/ModBlockEntities.java` | проверено в игре | регистрация и capabilities; GameTest `purgenFactoryCycle` |
 | `block/factory_heater/FactoryHeatProducer.java` | компилируется |  |
 | `block/factory_heater/FactoryHeaterBlock.java` | компилируется |  |
 | `block/init/ItemBlockRenders.java` | компилируется |  |
-| `block/init/ModBlocks.java` | проверено в игре |  |
+| `block/init/ModBlocks.java` | проверено в игре | регистрация при каждом запуске; GameTest `blocksPlaceAndBreak` |
 | `block/kega/Goon.java` | компилируется |  |
 | `block/kega/KegaBlock.java` | компилируется |  |
 | `block/kega/KegaNullBlock.java` | компилируется |  |
-| `block/lenin_bust/LeninBustBlock.java` | проверено в игре |  |
-| `block/purgen_factory/PurgenCatalystRecipeReader.java` | проверено в игре |  |
+| `block/lenin_bust/LeninBustBlock.java` | проверено в игре | GameTest `blocksPlaceAndBreak` (было падение регистрации из-за своего `honey_level` — исправлено) |
+| `block/purgen_factory/PurgenCatalystRecipeReader.java` | компилируется | вызывается фабрикой только при катализаторе в слоте 4; ни один запуск этого не делал |
 | `block/purgen_factory/PurgenFactoryBlock.java` | компилируется |  |
-| `block/purgen_factory/PurgenPiluleBuilder.java` | проверено в игре |  |
+| `block/purgen_factory/PurgenPiluleBuilder.java` | проверено в игре | GameTest `purgenFactoryCycle`: собирает пилюлю |
 | `block/teapot/BlackTeapotBlock.java` | компилируется |  |
 | `block/teapot/FarFuhrerBlock.java` | компилируется |  |
 | `block/teapot/RawTeapotBlock.java` | компилируется |  |
@@ -721,7 +725,7 @@
 | `effect/RandomGoodEffect.java` | компилируется |  |
 | `effect/RectalThrustEffect.java` | компилируется |  |
 | `effect/UnlevitationEffect.java` | компилируется |  |
-| `effect/init/ModEffects.java` | проверено в игре |  |
+| `effect/init/ModEffects.java` | проверено в игре | регистрация при каждом запуске; GameTest `effectsApplyAndTick` |
 | `enchantment/ModEnchantments.java` | компилируется |  |
 | `enchantment/PurgenArmorPiercing.java` | компилируется |  |
 | `entity/armor/BellyJunkModel.java` | компилируется |  |
@@ -750,7 +754,7 @@
 | `entity/beaver_zombie/AbstractBeaverZombieRenderer.java` | компилируется |  |
 | `entity/beaver_zombie/BeaverZombieAttackGoal.java` | компилируется |  |
 | `entity/beaver_zombie/BeaverZombieEatTreeGoal.java` | компилируется |  |
-| `entity/beaver_zombie/BeaverZombieEntity.java` | проверено в игре |  |
+| `entity/beaver_zombie/BeaverZombieEntity.java` | проверено в игре | GameTest `entitiesLiveAndSave` (было падение синхронизируемых данных — исправлено) |
 | `entity/beaver_zombie/BeaverZombieGoToWoodGoal.java` | компилируется |  |
 | `entity/beaver_zombie/BeaverZombieModel.java` | компилируется |  |
 | `entity/beaver_zombie/BeaverZombieRenderer.java` | компилируется |  |
@@ -789,7 +793,7 @@
 | `entity/gentleman/model/GentleManWatchingRenderer.java` | компилируется |  |
 | `entity/gentleman/model/GentlemanModel.java` | компилируется |  |
 | `entity/init/EntityRenders.java` | компилируется |  |
-| `entity/init/ModEntities.java` | проверено в игре |  |
+| `entity/init/ModEntities.java` | проверено в игре | регистрация при каждом запуске; GameTest `entitiesLiveAndSave` |
 | `entity/init/ModModelLayers.java` | компилируется |  |
 | `entity/jetstream_chair/JetstreamChairEntity.java` | компилируется |  |
 | `entity/jetstream_chair/JetstreamChairItem.java` | компилируется |  |
@@ -836,7 +840,7 @@
 | `entity/teapod/rawTeapodSpider/RawTeapodSpider.java` | компилируется |  |
 | `entity/teapod/rawTeapodSpider/RawTeapodSpiderRender.java` | компилируется |  |
 | `entity/teapod/teapodSpider/TeapodAtackGoal.java` | компилируется |  |
-| `entity/teapod/teapodSpider/TeapodSpider.java` | проверено в игре |  |
+| `entity/teapod/teapodSpider/TeapodSpider.java` | проверено в игре | GameTest `entitiesLiveAndSave` (было падение синхронизируемых данных — исправлено) |
 | `entity/teapod/teapodSpider/TeapodSpiderGoals.java` | компилируется |  |
 | `entity/teapod/teapodSpider/TeapodSpiderModel.java` | компилируется |  |
 | `entity/teapod/teapodSpider/TeapodSpiderRender.java` | компилируется |  |
@@ -973,11 +977,11 @@
 | `item/init/ModCompostableItems.java` | компилируется |  |
 | `item/init/ModFuels.java` | компилируется |  |
 | `item/init/ModItemProperties.java` | компилируется |  |
-| `item/init/ModItems.java` | проверено в игре |  |
+| `item/init/ModItems.java` | проверено в игре | регистрация при каждом запуске; GameTest `itemsSaveAndLoad` |
 | `item/materials/FittingItem.java` | компилируется |  |
 | `item/materials/RadiationCatalystActivatedItem.java` | компилируется |  |
 | `item/materials/RadiationCatalystNonActivatedItem.java` | компилируется |  |
-| `item/pilule/AbstractPiluleItem.java` | проверено в игре |  |
+| `item/pilule/AbstractPiluleItem.java` | проверено в игре | GameTest `piluleEffects`, `piluleStacking` |
 | `item/pilule/AdvancedPurgenPiluleItem.java` | компилируется |  |
 | `item/pilule/BasicPurgenPiluleItem.java` | компилируется |  |
 | `item/pilule/CrystalPurgenPiluleItem.java` | компилируется |  |
@@ -990,8 +994,8 @@
 | `item/poops/PoopsItem.java` | компилируется |  |
 | `item/poops/PoopsItemExtension.java` | компилируется |  |
 | `item/pspack/ArmItem.java` | компилируется |  |
-| `item/pspack/BeaverStaffHoneyItem.java` | компилируется |  |
-| `item/pspack/BeaverStaffItem.java` | компилируется |  |
+| `item/pspack/BeaverStaffHoneyItem.java` | проверено в игре | GameTest `beaverStaffVictim` (только ПКМ; удар с отбрасыванием не проверялся) |
+| `item/pspack/BeaverStaffItem.java` | проверено в игре | GameTest `beaverStaffVictim` |
 | `item/pspack/BeaweedCheckerItem.java` | компилируется |  |
 | `item/pspack/BrownCutlassItem.java` | компилируется |  |
 | `item/pspack/CrossItem.java` | компилируется |  |
@@ -1070,9 +1074,9 @@
 | `procedures/ut/TeapotExplosion.java` | компилируется |  |
 | `procedures/ut/TreeSaplingFinder.java` | компилируется |  |
 | `procedures/ut/Washing.java` | компилируется |  |
-| `recipe/ElephantingRecipe.java` | проверено в игре |  |
+| `recipe/ElephantingRecipe.java` | проверено в игре | GameTest `customRecipes` |
 | `recipe/ModRecipes.java` | компилируется |  |
-| `recipe/ParsePotion.java` | проверено в игре |  |
-| `recipe/PurgenCatalystRecipe.java` | проверено в игре |  |
-| `recipe/PurgenFactoryRecipe.java` | проверено в игре |  |
+| `recipe/ParsePotion.java` | проверено в игре | GameTest `customRecipes`: эффекты катализатора blaze_powder |
+| `recipe/PurgenCatalystRecipe.java` | проверено в игре | GameTest `customRecipes`: числа blaze_powder |
+| `recipe/PurgenFactoryRecipe.java` | проверено в игре | GameTest `customRecipes`, `purgenFactoryCycle`, `purgenFactoryRecipeNetworkCodec` |
 <!-- END:java -->

@@ -11,6 +11,7 @@ Only the text between <!-- BEGIN:name --> and <!-- END:name --> markers is rewri
 import json, os, re, subprocess, sys
 
 port, ref = sys.argv[1], sys.argv[2]
+# 'проверено в игре' only for what ran in a launched game (server, client or GameTest); the note says which run checked what
 STATUSES = ('не начато', 'компилируется', 'проверено в игре', 'перенесено в датапак', 'удалено (см. причину)')
 st_path = os.path.join(port, 'tools/porting_status.json')
 status = json.load(open(st_path, encoding='utf-8')) if os.path.exists(st_path) else {}
@@ -26,6 +27,17 @@ def get(key):
         if k.endswith('*') and key.startswith(k[:-1]) and (best is None or len(k) > len(best[0])):
             best = (k, v)
     return best[1] if best else 'не начато'
+
+
+def note(key):
+    """Note for a key; like statuses, a key ending in '*' gives a note to every item under that prefix."""
+    if key in notes:
+        return notes[key]
+    best = None
+    for k, v in notes.items():
+        if k.endswith('*') and key.startswith(k[:-1]) and (best is None or len(k) > len(best[0])):
+            best = (k, v)
+    return best[1] if best else ''
 
 
 def table(header, rows):
@@ -48,7 +60,7 @@ for line in ids:
     key = f'reg:{reg}:{rid}'
     s = get(key)
     counts[s] = counts.get(s, 0) + 1
-    rows.append((reg, f'`{rid}`', s, notes.get(key, '')))
+    rows.append((reg, f'`{rid}`', s, note(key)))
 blocks['registry'] = table(('Реестр', 'ID', 'Статус', 'Примечание'), rows)
 
 # Java files
@@ -65,7 +77,7 @@ for rel in rows:
     key = f'java:{rel}'
     s = get(key)
     counts[s] = counts.get(s, 0) + 1
-    trows.append((f'`{rel}`', s, notes.get(key, '')))
+    trows.append((f'`{rel}`', s, note(key)))
 blocks['java'] = f'Всего файлов в эталоне: {len(rows)}\n\n' + table(('Файл', 'Статус', 'Примечание'), trows)
 
 # Mixins
@@ -76,7 +88,7 @@ for side in ('mixins', 'client', 'server'):
         key = f'mixin:{m}'
         s = get(key)
         counts[s] = counts.get(s, 0) + 1
-        trows.append((f'`{m}`', side, s, notes.get(key, '')))
+        trows.append((f'`{m}`', side, s, note(key)))
 blocks['mixins'] = table(('Mixin', 'Сторона', 'Статус', 'Примечание'), trows)
 
 # Access transformer
@@ -89,7 +101,7 @@ for line in open(os.path.join(ref, 'src/main/resources/META-INF/accesstransforme
     key = f'at:{entry}'
     s = get(key)
     counts[s] = counts.get(s, 0) + 1
-    trows.append((f'`{entry}`', s, notes.get(key, '')))
+    trows.append((f'`{entry}`', s, note(key)))
 blocks['at'] = table(('Строка 1.20.1', 'Статус', 'Что стало'), trows)
 
 # Resource folders
@@ -105,7 +117,7 @@ for dp, dn, fn in sorted(os.walk(rroot)):
     key = f'res:{rel}'
     s = get(key)
     counts[s] = counts.get(s, 0) + 1
-    trows.append((f'`{rel}`', str(len(files)), s, notes.get(key, '')))
+    trows.append((f'`{rel}`', str(len(files)), s, note(key)))
 blocks['resources'] = table(('Папка 1.20.1', 'Файлов', 'Статус', 'Примечание'), trows)
 
 blocks['summary'] = table(('Статус', 'Пунктов'), [(k, str(v)) for k, v in sorted(counts.items())])
