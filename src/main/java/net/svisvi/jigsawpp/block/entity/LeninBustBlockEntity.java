@@ -3,7 +3,10 @@ package net.svisvi.jigsawpp.block.entity;
 import com.google.common.collect.Lists;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.sounds.SoundEvents;
@@ -220,6 +223,41 @@ public class LeninBustBlockEntity extends BeehiveBlockEntity {
     public void storeBee(CompoundTag pEntityData, int pTicksInHive, boolean pHasNectar) {
         this.stored.add(new BeeData(pEntityData, pTicksInHive, pHasNectar ? 2400 : 600));
 
+    }
+
+    /*
+     * The bees are kept in this class's own list, which 1.20.1 never wrote to NBT: they were lost when the chunk
+     * unloaded (original bug, fixed, see PORTING.md). Saved in the 1.20.1 BeehiveBlockEntity format under the keys of
+     * the constants above ("Bees": EntityData/TicksInHive/MinOccupationTicks, "FlowerPos"), apart from the
+     * superclass's own "bees"/"flower_pos" (its list is never used here and stays empty).
+     */
+    @Override
+    protected void loadAdditional(CompoundTag pTag, HolderLookup.Provider pRegistries) {
+        super.loadAdditional(pTag, pRegistries);
+        this.stored.clear();
+        ListTag bees = pTag.getList(BEES, Tag.TAG_COMPOUND);
+        for (int i = 0; i < bees.size(); i++) {
+            CompoundTag bee = bees.getCompound(i);
+            this.stored.add(new BeeData(bee.getCompound(ENTITY_DATA).copy(), bee.getInt(TICKS_IN_HIVE), bee.getInt(MIN_OCCUPATION_TICKS)));
+        }
+        this.savedFlowerPos = NbtUtils.readBlockPos(pTag, TAG_FLOWER_POS).orElse(null);
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag pTag, HolderLookup.Provider pRegistries) {
+        super.saveAdditional(pTag, pRegistries);
+        ListTag bees = new ListTag();
+        for (BeeData data : this.stored) {
+            CompoundTag bee = new CompoundTag();
+            bee.put(ENTITY_DATA, data.entityData.copy());
+            bee.putInt(TICKS_IN_HIVE, data.ticksInHive);
+            bee.putInt(MIN_OCCUPATION_TICKS, data.minOccupationTicks);
+            bees.add(bee);
+        }
+        pTag.put(BEES, bees);
+        if (this.hasSavedFlowerPos()) {
+            pTag.put(TAG_FLOWER_POS, NbtUtils.writeBlockPos(this.savedFlowerPos));
+        }
     }
 
     private boolean hasSavedFlowerPos() {

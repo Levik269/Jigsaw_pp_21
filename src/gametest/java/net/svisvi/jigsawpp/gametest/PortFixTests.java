@@ -3,6 +3,8 @@ package net.svisvi.jigsawpp.gametest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.FrontAndTop;
 import net.minecraft.core.NonNullList;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
@@ -298,5 +300,40 @@ public class PortFixTests {
         }
         if (recipes.isEmpty()) failures.add("no purgen_factory recipes");
         JigsawGameTests.report(helper, "purgen_factory network codec", failures, recipes.size());
+    }
+
+    /**
+     * Lenin bust keeps its bees over save -> load (the path a chunk takes when it unloads and loads again):
+     * two bees go in, the block entity is saved and loaded into a new one, which then releases both bees.
+     */
+    @GameTest(template = "arena")
+    public static void leninBustKeepsBees(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos bustPos = new BlockPos(4, 1, 4);
+        helper.setBlock(bustPos, net.svisvi.jigsawpp.block.init.ModBlocks.LENIN_BUST.get());
+        net.svisvi.jigsawpp.block.entity.LeninBustBlockEntity bust = helper.getBlockEntity(bustPos);
+        BlockPos flower = helper.absolutePos(new BlockPos(1, 1, 1));
+        for (int i = 0; i < 2; i++) {
+            net.minecraft.world.entity.animal.Bee bee = helper.spawn(net.minecraft.world.entity.EntityType.BEE, new BlockPos(4, 2, 2));
+            bee.setSavedFlowerPos(flower);
+            bust.addOccupant(bee);
+            helper.assertTrue(bee.isRemoved(), "bee " + i + " did not go into the bust");
+        }
+        CompoundTag saved = bust.saveWithFullMetadata(level.registryAccess());
+        net.minecraft.world.level.block.entity.BlockEntity loaded = net.minecraft.world.level.block.entity.BlockEntity.loadStatic(
+                helper.absolutePos(bustPos), bust.getBlockState(), saved, level.registryAccess());
+        helper.assertTrue(loaded instanceof net.svisvi.jigsawpp.block.entity.LeninBustBlockEntity, "reload type: " + loaded);
+        net.svisvi.jigsawpp.block.entity.LeninBustBlockEntity copy = (net.svisvi.jigsawpp.block.entity.LeninBustBlockEntity) loaded;
+        helper.assertTrue(copy.saveWithFullMetadata(level.registryAccess()).equals(saved), "save -> load -> save changed the data");
+        copy.setLevel(level);
+        List<net.minecraft.world.entity.Entity> released = copy.releaseAllOccupants(copy.getBlockState(),
+                net.minecraft.world.level.block.entity.BeehiveBlockEntity.BeeReleaseStatus.EMERGENCY);
+        JigsawPpMod.LOGGER.info("[gametest] lenin bust: saved {}, released after reload {}", saved.getList("Bees", Tag.TAG_COMPOUND).size(), released.size());
+        helper.assertTrue(released.size() == 2, "bees released after reload: " + released.size());
+        for (net.minecraft.world.entity.Entity e : released) {
+            helper.assertTrue(e instanceof net.minecraft.world.entity.animal.Bee b && flower.equals(b.getSavedFlowerPos()), "released bee lost its flower: " + e);
+            e.discard();
+        }
+        helper.succeed();
     }
 }
