@@ -71,16 +71,41 @@
 
 | Класс | 1.20.1 | 1.21.1 | Почему |
 |---|---|---|---|
+| `event/PigkaxeRecipe` | `LivingAttackEvent` | `LivingIncomingDamageEvent` | оба — самое начало `hurt`, до кадров неуязвимости и брони. Отличие: в 1.21 не срабатывает для неуязвимых/мёртвых/огнестойких-при-огне целей (свинья от игрока — не затронуто) |
+| `event/EntityHurtWithBeaverKnife` | `LivingHurtEvent` | `LivingDamageEvent.Pre` | `LivingHurtEvent` стоял в начале `actuallyHurt` (после кадров неуязвимости, до брони); `Pre` — тоже в `actuallyHurt`, те же правила кадров, но после брони. Обработчик сумму урона не читает. `LivingIncomingDamageEvent` срабатывал бы и при ударах в кадрах неуязвимости |
+| `event/DamagedWithVestEvent` | `LivingDamageEvent` | `LivingDamageEvent.Pre` | то же место (после брони/поглощения, до изменения здоровья); сумма не используется |
 
 ## Тики (TickEvent → Pre/Post)
 
 | Класс | 1.20.1 | 1.21.1 | Частота |
 |---|---|---|---|
+| `JigsawPpMod#tick` (`queueServerWork`) | `TickEvent.ServerTickEvent`, `phase == END` | `ServerTickEvent.Post` | 1 раз за тик, как было |
+| анонимные таймеры MCreator (`BeaverzookaEntity`, `EntityHurtWithBeaverKnife`, `FatFluidBlock`, `EggsItem`, …) | `ServerTickEvent`, `phase == END` | `ServerTickEvent.Post` | 1 раз за тик |
+| `event/apoocalypse/LivingEntityTickUpdate` | `LivingEvent.LivingTickEvent` (начало `LivingEntity#tick`, фазы нет) | `EntityTickEvent.Pre` + `instanceof LivingEntity` | 1 раз за тик сущности (`LivingTickEvent` не имел фаз, двойного срабатывания не было) |
+
+Других обработчиков `TickEvent` без проверки фазы в коде нет.
 
 ## NBT стаков → Data Components
 
 | Ключ | Тип | Кто пишет | Кто читает | Дефолт | Компонент |
 |---|---|---|---|---|---|
+| `purity` | int | `AbstractPiluleItem.setPurity`, `PurgenPiluleBuilder`, JEI `PurgenFactoryCategory` | `AbstractPiluleItem` (тултип, `purity`, `comparePilules`), `PurgenPiluleBuilder` | 0 | `jigsaw_pp:purity` |
+| `duration_buff` | int | `setDurationBuff`, `PurgenPiluleBuilder`, JEI | `AbstractPiluleItem` (тултип, `finishUsingItem`, `comparePilules`), `PurgenPiluleBuilder` | 0 | `jigsaw_pp:duration_buff` |
+| `CustomPotionEffects` (`PotionUtils`) | список эффектов | `PurgenPiluleBuilder`, `ParsePotion`, `MossElephantThumbItem`, JEI | пилюли, рецепты, фабрика | пусто | `minecraft:potion_contents` через `LegacyPotionUtils` (дописывание, копии) |
+| `amplifier` | int | `PurgenGrenadeItem.setPurity`, рецепты гранат (`nbt` → `components`) | `PurgenGrenadeItem` | 0 | `jigsaw_pp:amplifier` |
+| `to_display` / `int` / `float` / `float_alt` | String / int / float / float | `AbstractPurgenRecipeHelperItem` (JEI) | его тултип | "" / 0 / 0 / 0 | `jigsaw_pp:to_display`, `:int`, `:float`, `:float_alt` |
+| `penis` / `sus` / `chick` | double / bool / double | `ChickMaskItem`, `procedures/Honk` | они же | 0 / false / 0 | `jigsaw_pp:penis`, `:sus`, `:chick` |
+| `cc2` | double | `OnionItem` | он же | 0 | `jigsaw_pp:cc2` |
+| `DigSpeed` | double | `ElephantPickaxeItem` | он же | 0 | `jigsaw_pp:dig_speed` (путь ID должен быть в нижнем регистре) |
+| `chance` | bool | `BeaverKnifeItem` | `EntityHurtWithBeaverKnife` | false | `jigsaw_pp:chance` |
+| `victim` | UUID | `BeaverStaffItem.setVictim` | `BeaverStaffItem.victim` | нет (NPE, см. баги) | `jigsaw_pp:victim` |
+| `jigsaw_pp:pilules` | список стаков | `PurgenBundleItem` | он же | ключа нет | `jigsaw_pp:pilules` (значение `BundleContents`) |
+| `patchouli:book` | строка | `PatchouliGiving` | Patchouli | — | компонент Patchouli через `PatchouliAPI.getBookStack` |
+| `EntityTag` (спавн из предмета) | — | — | `RocketItem`, `JetstreamChairItem` | — | `EntityType.createDefaultStackConfig` (компонент `entity_data`) |
+
+Не NBT стака (остались `getPersistentData` сущностей, без изменений): `fused`, `fall_rocket`, `rocket_counter1` (`RocketEntity`), `counter1`, `counter2` (`JetstreamChairEntity`), `health_d`, `health_i` и т. п.
+
+Проверка складывания: значения компонентов участвуют в `equals`, поэтому стаки с разными значениями не складываются, с одинаковыми — складываются; `BundleContents` сравнивает стаки по содержимому.
 
 ## Баги оригинала
 
@@ -91,6 +116,14 @@
 - **`purgen_armor_piercing` на столе зачарования.** В 1.20.1 категория была `BOW`, а `canEnchant` — только `PurgenGunItem`: стол предлагал чары для **луков** (где они ничего не делают), наковальня — только для пушек. В 1.21 «предлагается на столе» = `primary_items ⊂ supported_items`, такое расхождение данными не выражается. Перенесено: `supported_items` = пушки, на столе — книги (как и раньше); луки больше не получают бесполезные чары. Если нужно вернуть луки — добавить их в `supported_items` (тогда их можно будет и на наковальне).
 
 ## Непереносимое / отложенное
+
+- **`paddle` и `arm`: рецепт давал 2 штуки нештабелируемого предмета** (`stacksTo(1)`). Forge 1.20.1 не проверял `count` и выдавал «перестак» из 2 предметов; кодек результата 1.21 (`ItemStack.STRICT_CODEC`) такие рецепты не загружает — рецепт пропал бы целиком. Поставлено `count: 1`. **Нужно решение владельца**: оставить 1 или выдавать 2 отдельных предмета (это потребует своего типа рецепта).
+- **`patchouli:shapeless_book_recipe`** в Patchouli 1.21.1 удалён. Рецепт книги — ванильный `crafting_shapeless` с результатом `patchouli:guide_book` и компонентом `patchouli:book = jigsaw_pp:kapital` (те же ингредиенты), под условием `neoforge:mod_loaded patchouli` (без Patchouli рецепт и раньше не загружался, только с ошибкой в логе).
+- **Конфиг Forge `zombieBabyChance`/`zombieBaseSummonChance`** в NeoForge 21.1 отсутствует: `BeaverZombieEntity` использует значения по умолчанию Forge (0.05 и 0.1).
+- **`ForgeEventFactory.onBucketUse` (FillBucketEvent)** в NeoForge 21.1 удалён: `ShitCupItem`, `AbstractGasBottleItem` ведут себя так, будто ни один слушатель не вмешался (как без других модов в 1.20.1).
+- **Цвет частицы `ENTITY_EFFECT` у газов.** В 1.20.1 цвет брался из скорости частицы (у эмиттеров ≈ гаусс×0.01, т. е. почти чёрный); в 1.21 цвет — часть опции. Задан чёрный `ColorParticleOption`.
+- **Отступы пассажиров.** `getPassengersRidingOffset`/`getMyRidingOffset` (1.20.1) заменены точками крепления (1.20.2). Для транспорта мода (ракета, кресло, пауки) позиция пересчитана так, чтобы совпадать с 1.20.1 для игрока, скелета, зомби, чешуйницы, эндермита и бобра-зомби; для прочих пассажиров 1.21 использует свои точки крепления, точного совпадения с 1.20.1 нет.
+- **`MeleeAttackGoal`**: в 1.21 атака проверяется пересечением хитбоксов и прямой видимостью. Для мобов мода сохранена проверка 1.20.1 (квадрат дистанции и `getAttackReachSqr`, без проверки видимости) — `procedures/ut/LegacyMeleeAttackGoal`. Порог пересчёта пути в `tick()` теперь считается по обычной, а не «воспринимаемой» дистанции (поля приватные).
 
 ## Чеклист
 

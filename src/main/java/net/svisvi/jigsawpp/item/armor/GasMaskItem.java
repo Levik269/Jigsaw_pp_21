@@ -1,5 +1,6 @@
 
 package net.svisvi.jigsawpp.item.armor;
+import net.svisvi.jigsawpp.client.extensions.ClientExtensionsProvider;
 
 import net.svisvi.jigsawpp.item.init.ModArmorMaterials;
 
@@ -54,13 +55,14 @@ public abstract class GasMaskItem extends ArmorItem implements IPoopProtective {
         PoopProtectionArmorConditions.defaultAction(entity, itemStack, "liquid");
     }
 
-    public static class Helmet extends GasMaskItem implements IPoopProtective{
+    public static class Helmet extends GasMaskItem implements ClientExtensionsProvider<IClientItemExtensions>, IPoopProtective{
         public Helmet() {
             super(ArmorItem.Type.HELMET, new Item.Properties());
         }
 
         @Override
-        public void initializeClient(Consumer<IClientItemExtensions> consumer) {
+        // 1.20.1 initializeClient (Forge); registered through RegisterClientExtensionsEvent since NeoForge 21
+        public void registerClientExtensions(Consumer<IClientItemExtensions> consumer) {
             consumer.accept(new IClientItemExtensions() {
                 @Override
                 public HumanoidModel getHumanoidArmorModel(LivingEntity living, ItemStack stack, EquipmentSlot slot, HumanoidModel defaultModel) {

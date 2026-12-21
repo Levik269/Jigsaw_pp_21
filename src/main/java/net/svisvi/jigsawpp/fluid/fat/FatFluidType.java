@@ -1,4 +1,5 @@
 package net.svisvi.jigsawpp.fluid.fat;
+import net.svisvi.jigsawpp.client.extensions.ClientExtensionsProvider;
 
 import com.mojang.blaze3d.shaders.FogShape;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -16,7 +17,7 @@ import org.joml.Vector3f;
 
 import java.util.function.Consumer;
 
-public class FatFluidType extends FluidType {
+public class FatFluidType extends FluidType implements ClientExtensionsProvider<IClientFluidTypeExtensions> {
 //    private final ResourceLocation stillTexture; //текстуры и дрисня кароче нахой
 //    private final ResourceLocation flowingTexure;
 //    private final ResourceLocation overlayTexture;
@@ -43,7 +44,8 @@ public class FatFluidType extends FluidType {
 
 
     @Override
-    public void initializeClient(Consumer<IClientFluidTypeExtensions> consumer) {
+    // 1.20.1 initializeClient (Forge); registered through RegisterClientExtensionsEvent since NeoForge 21
+        public void registerClientExtensions(Consumer<IClientFluidTypeExtensions> consumer) {
         consumer.accept(new IClientFluidTypeExtensions() {
             private static final ResourceLocation STILL_TEXTURE = ResourceLocation.parse("jigsaw_pp:block/fat_still"),
                     FLOWING_TEXTURE = ResourceLocation.parse("jigsaw_pp:block/fat_flow");

@@ -7,8 +7,6 @@ import java.util.Random;
 
 import com.google.common.eventbus.DeadEvent;
 
-import net.minecraft.client.gui.font.providers.UnihexProvider.Dimensions;
-import net.minecraft.client.multiplayer.chat.LoggedChatMessage.Player;
 import net.minecraft.data.worldgen.DimensionTypes;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.levelgen.Heightmap;

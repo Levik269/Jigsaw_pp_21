@@ -1,5 +1,6 @@
 
 package net.svisvi.jigsawpp.item.armor;
+import net.svisvi.jigsawpp.client.extensions.ClientExtensionsProvider;
 
 import net.svisvi.jigsawpp.item.init.ModArmorMaterials;
 import net.minecraft.world.item.Item;
@@ -46,13 +47,14 @@ public abstract class JunkItem extends ArmorItem {
         return new int[]{0, 0, 3, 0}[type.getSlot().getIndex()];
     }
 
-    public static class Chestplate extends JunkItem {
+    public static class Chestplate extends JunkItem implements ClientExtensionsProvider<IClientItemExtensions> {
         public Chestplate() {
             super(Type.CHESTPLATE, new Properties());
         }
 
         @Override
-        public void initializeClient(Consumer<IClientItemExtensions> consumer) {
+        // 1.20.1 initializeClient (Forge); registered through RegisterClientExtensionsEvent since NeoForge 21
+        public void registerClientExtensions(Consumer<IClientItemExtensions> consumer) {
             consumer.accept(new IClientItemExtensions() {
                 @Override
                 public HumanoidModel getHumanoidArmorModel(LivingEntity living, ItemStack stack, EquipmentSlot slot, HumanoidModel defaultModel) {

@@ -49,7 +49,10 @@ import java.util.List;
 public class LeninBustBlock extends BeehiveBlock {
 
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;;
-    public static final IntegerProperty HONEY_LEVEL = IntegerProperty.create("honey_level", 0, 5);;
+    // 1.20.1: IntegerProperty.create("honey_level", 0, 5) - a separate object equal to BeehiveBlock.HONEY_LEVEL. 1.20.1 state maps
+    // compared properties with equals; since 1.20.5 they compare identity, and BeehiveBlock's constructor sets its own
+    // HONEY_LEVEL, so a second object crashes block registration. Same name and values, the vanilla object.
+    public static final IntegerProperty HONEY_LEVEL = BeehiveBlock.HONEY_LEVEL;
     public static final int MAX_HONEY_LEVELS = 5;
     private static final int SHEARED_HONEYCOMB_COUNT = 3;
 

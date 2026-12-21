@@ -1,5 +1,6 @@
 
 package net.svisvi.jigsawpp.item.armor;
+import net.svisvi.jigsawpp.client.extensions.ClientExtensionsProvider;
 
 import net.svisvi.jigsawpp.item.init.ModArmorMaterials;
 import net.minecraft.world.item.Item;
@@ -70,13 +71,14 @@ public abstract class SuicideVestItem extends ArmorItem implements IRadioActivat
 
 
 
-    public static class Chestplate extends SuicideVestItem {
+    public static class Chestplate extends SuicideVestItem implements ClientExtensionsProvider<IClientItemExtensions> {
         public Chestplate() {
             super(Type.CHESTPLATE, new Properties());
         }
 
         @Override
-        public void initializeClient(Consumer<IClientItemExtensions> consumer) {
+        // 1.20.1 initializeClient (Forge); registered through RegisterClientExtensionsEvent since NeoForge 21
+        public void registerClientExtensions(Consumer<IClientItemExtensions> consumer) {
             consumer.accept(new IClientItemExtensions() {
                 @Override
                 public HumanoidModel getHumanoidArmorModel(LivingEntity living, ItemStack stack, EquipmentSlot slot, HumanoidModel defaultModel) {

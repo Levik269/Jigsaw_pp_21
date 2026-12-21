@@ -2,7 +2,6 @@ package net.svisvi.jigsawpp.effect;
 
 import com.mojang.blaze3d.shaders.Effect;
 import com.mojang.blaze3d.systems.RenderSystem;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
@@ -12,7 +11,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
-import net.minecraft.client.gui.Gui;
 import net.svisvi.jigsawpp.procedures.ut.PoopProtectionArmorConditions;
 
 public class PoopEffect extends MobEffect {

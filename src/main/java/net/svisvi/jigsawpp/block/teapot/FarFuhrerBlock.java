@@ -2,7 +2,6 @@
 package net.svisvi.jigsawpp.block.teapot;
 
 import net.minecraft.world.item.Item;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;

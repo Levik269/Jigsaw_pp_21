@@ -3,7 +3,6 @@ package net.svisvi.jigsawpp.entity.beaver_zombie;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.ZombieRenderer;
 import net.svisvi.jigsawpp.entity.init.ModModelLayers;
 
 /**

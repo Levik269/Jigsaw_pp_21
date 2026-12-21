@@ -5,9 +5,6 @@ import net.minecraft.world.item.ArmorMaterial;
 import net.svisvi.jigsawpp.item.init.ModArmorMaterials;
 
 import com.google.common.collect.Iterables;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;

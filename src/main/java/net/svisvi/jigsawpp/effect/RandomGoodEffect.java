@@ -1,4 +1,6 @@
 package net.svisvi.jigsawpp.effect;
+import java.util.function.Consumer;
+import net.svisvi.jigsawpp.client.extensions.ClientExtensionsProvider;
 
 import com.google.common.collect.ImmutableList;
 import net.minecraft.client.gui.GuiGraphics;
@@ -14,7 +16,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import java.util.List;
 import java.util.Random;
 
-public class RandomGoodEffect extends MobEffect {
+public class RandomGoodEffect extends MobEffect implements ClientExtensionsProvider<IClientMobEffectExtensions> {
     public static int color = -16777012;
     public RandomGoodEffect(MobEffectCategory mobEffectCategory) {
         super(MobEffectCategory.BENEFICIAL, color);
@@ -51,7 +53,8 @@ public class RandomGoodEffect extends MobEffect {
     }
 
         @Override
-    public void initializeClient(java.util.function.Consumer<IClientMobEffectExtensions> consumer) {
+    // 1.20.1 initializeClient (Forge); registered through RegisterClientExtensionsEvent since NeoForge 21
+        public void registerClientExtensions(Consumer<IClientMobEffectExtensions> consumer) {
         consumer.accept(new IClientMobEffectExtensions() {
             @Override
             public boolean isVisibleInInventory(MobEffectInstance effect) {

@@ -1,7 +1,6 @@
 package net.svisvi.jigsawpp.gas;
 
 import net.minecraft.core.particles.ColorParticleOption;
-import net.minecraft.client.particle.Particle;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.ParticleTypes;

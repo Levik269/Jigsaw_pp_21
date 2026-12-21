@@ -1,4 +1,5 @@
 package net.svisvi.jigsawpp.fluid.ponos;
+import net.svisvi.jigsawpp.client.extensions.ClientExtensionsProvider;
 
 import com.mojang.blaze3d.shaders.FogShape;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -18,7 +19,7 @@ import org.joml.Vector3f;
 
 import java.util.function.Consumer;
 
-public class PonosFluidType extends FluidType {
+public class PonosFluidType extends FluidType implements ClientExtensionsProvider<IClientFluidTypeExtensions> {
 //    private final ResourceLocation stillTexture; //текстуры и дрисня кароче нахой
 //    private final ResourceLocation flowingTexure;
 //    private final ResourceLocation overlayTexture;
@@ -45,7 +46,8 @@ public class PonosFluidType extends FluidType {
 
 
     @Override
-    public void initializeClient(Consumer<IClientFluidTypeExtensions> consumer) {
+    // 1.20.1 initializeClient (Forge); registered through RegisterClientExtensionsEvent since NeoForge 21
+        public void registerClientExtensions(Consumer<IClientFluidTypeExtensions> consumer) {
         consumer.accept(new IClientFluidTypeExtensions() {
             private static final ResourceLocation STILL_TEXTURE = ResourceLocation.parse("jigsaw_pp:block/drist_ponos_still"),
                     FLOWING_TEXTURE = ResourceLocation.parse("jigsaw_pp:block/drist_ponos_flow");
