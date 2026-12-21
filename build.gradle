@@ -1,97 +1,143 @@
 plugins {
+    id 'java-library'
     id 'eclipse'
     id 'idea'
-    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
-    id 'org.parchmentmc.librarian.forgegradle' version '1.+'
-    id 'org.spongepowered.mixin' version '0.7.+'
+    id 'net.neoforged.moddev' version '2.0.151'
 }
 
 version = 'Beta-0.3x'
 group = 'net.svisvi.jigsawpp'
-archivesBaseName = 'jigsawPP'
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+base {
+    archivesName = 'jigsawPP'
+}
 
-minecraft {
-    mappings channel: 'parchment', version: '2023.09.03-1.20.1'
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
-    accessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
+sourceSets {
+    // GameTests live apart from the mod code and are never packed into the jar.
+    gametest {
+        compileClasspath += main.output
+        runtimeClasspath += main.output
+    }
+}
 
-    copyIdeResources = true
+configurations {
+    // Mods that only the local runs need (optional integrations, Create for its recipes, ...)
+    localRuntime
+    runtimeClasspath.extendsFrom localRuntime
+    gametestImplementation.extendsFrom implementation
+    gametestCompileOnly.extendsFrom compileOnly
+    gametestRuntimeOnly.extendsFrom localRuntime
+}
+
+neoForge {
+    version = project.neo_version
+
+    parchment {
+        mappingsVersion = project.parchment_mappings_version
+        minecraftVersion = project.parchment_minecraft_version
+    }
+
+    accessTransformers = files('src/main/resources/META-INF/accesstransformer.cfg')
+
+    addModdingDependenciesTo(sourceSets.gametest)
 
     runs {
-        client {
-            workingDirectory project.file('run')
-
-            property 'forge.logging.markers', 'REGISTRIES'
-            property 'forge.logging.console.level', 'debug'
-
-            mods {
-                examplemod {
-                    source sourceSets.main
-                }
-            }
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.DEBUG
         }
-
+        client {
+            client()
+            gameDirectory = project.file('run')
+        }
         server {
-            workingDirectory project.file('run')
+            server()
+            gameDirectory = project.file('run-server')
+            programArgument '--nogui'
+        }
+        data {
+            data()
+            gameDirectory = project.file('run-data')
+            programArguments.addAll '--mod', 'jigsaw_pp', '--all',
+                    '--output', file('src/generated/resources/').getAbsolutePath(),
+                    '--existing', file('src/main/resources/').getAbsolutePath()
+        }
+        gameTestServer {
+            type = 'gameTestServer'
+            gameDirectory = project.file('run-gametest')
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'jigsaw_pp'
+            sourceSet = sourceSets.gametest
+        }
+    }
 
-            property 'forge.logging.markers', 'REGISTRIES'
-            property 'forge.logging.console.level', 'debug'
-
-            mods {
-                examplemod {
-                    source sourceSets.main
-                }
-            }
+    mods {
+        jigsaw_pp {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.gametest
         }
     }
 }
 
 repositories {
     maven {
-        // location of the maven that hosts JEI files since January 2023
-        name = "Jared's maven"
+        name = "Jared's maven" // JEI, Patchouli
         url = "https://maven.blamejared.com/"
     }
-    maven { url = "https://maven.createmod.net" } // Create, Ponder, Flywheel
-    maven { url = "https://maven.ithundxr.dev/mirror" } // Registrate
-    maven { url = "https://raw.githubusercontent.com/Fuzss/modresources/main/maven/" } // ForgeConfigAPIPort
+    maven { url = "https://maven.createmod.net" } // Create, Ponder, Flywheel, Registrate
+    exclusiveContent {
+        forRepository { maven { url = "https://api.modrinth.com/maven" } }
+        filter { includeGroup "maven.modrinth" }
+    }
 }
 
 dependencies {
-    implementation 'org.jetbrains:annotations:24.0.0'
-    //implementation 'org.jetbrains:annotations:24.0.0'
-    minecraft 'net.minecraftforge:forge:1.20.1-47.2.0'
-    // compile against the JEI API but do not include it at runtime
-    compileOnly(fg.deobf("mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"))
-    compileOnly(fg.deobf("mezz.jei:jei-${minecraft_version}-forge-api:${jei_version}"))
-    // at runtime, use the full JEI jar for Forge
-    runtimeOnly(fg.deobf("mezz.jei:jei-${minecraft_version}-forge:${jei_version}"))
-    //mixin))
-    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
-    compileOnly fg.deobf("vazkii.patchouli:Patchouli:1.20.1-84-FORGE:api")
-    runtimeOnly fg.deobf("vazkii.patchouli:Patchouli:1.20.1-84-FORGE")
+    compileOnly 'org.jetbrains:annotations:24.0.0'
 
-    //create
-    implementation(fg.deobf("com.simibubi.create:create-${minecraft_version}:${create_version}:slim") { transitive = false })
-    implementation(fg.deobf("net.createmod.ponder:Ponder-Forge-${minecraft_version}:${ponder_version}"))
-    compileOnly(fg.deobf("dev.engine-room.flywheel:flywheel-forge-api-${minecraft_version}:${flywheel_version}"))
-    runtimeOnly(fg.deobf("dev.engine-room.flywheel:flywheel-forge-${minecraft_version}:${flywheel_version}"))
-    implementation(fg.deobf("com.tterrag.registrate:Registrate:${registrate_version}"))
-    compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:0.4.1"))
-    implementation("io.github.llamalad7:mixinextras-forge:0.4.1")
+    // JEI: compile against the API only
+    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
+    if (project.with_jei.toBoolean()) {
+        localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
+    }
+
+    // Patchouli
+    compileOnly "vazkii.patchouli:Patchouli:${patchouli_version}:api"
+    if (project.with_patchouli.toBoolean()) {
+        localRuntime "vazkii.patchouli:Patchouli:${patchouli_version}"
+    }
+
+    // Create is not used by the code, only by JSON recipes: runtime only, for checking them.
+    if (project.with_create.toBoolean()) {
+        localRuntime("com.simibubi.create:create-${minecraft_version}:${create_version}") { transitive = false }
+        localRuntime("net.createmod.ponder:ponder-neoforge:${ponder_version}") { transitive = false }
+        localRuntime("dev.engine-room.flywheel:flywheel-neoforge-${minecraft_version}:${flywheel_version}") { transitive = false }
+        localRuntime("com.tterrag.registrate:Registrate:${registrate_version}") { transitive = false }
+    }
+
+    // Better Combat only reads weapon_attributes / attack_animations JSON.
+    if (project.with_bettercombat.toBoolean()) {
+        localRuntime "maven.modrinth:better-combat:${bettercombat_version}"
+        localRuntime "maven.modrinth:cloth-config:${cloth_config_version}"
+        localRuntime "maven.modrinth:playeranimator:${playeranimator_version}"
+    }
 }
 
-mixin {
-    // MixinGradle Settings
-    add sourceSets.main, 'mixins.jigsaw_pp.refmap.json'
-    config 'jigsaw_pp.mixins.json'
+var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
+    var replaceProperties = [
+            minecraft_version_range: minecraft_version_range,
+            neo_version_range      : neo_version_range,
+            loader_version_range   : loader_version_range,
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from "src/main/templates"
+    into "build/generated/sources/modMetadata"
 }
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
 }
-
-
-

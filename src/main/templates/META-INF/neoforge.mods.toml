@@ -1,0 +1,31 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="Academic Free License v3.0"
+
+[[mods]]
+modId="jigsaw_pp"
+version="1.0.0"
+displayName="Jigsaw Things II"
+displayURL="https://discord.gg/ufabWE3YvQ"
+credits="Created NOT using mod maker MCreator"
+authors="Tsyganistantsy"
+
+[[mixins]]
+config="jigsaw_pp.mixins.json"
+
+[[accessTransformers]]
+file="META-INF/accesstransformer.cfg"
+
+[[dependencies.jigsaw_pp]]
+    modId="neoforge"
+    type="required"
+    versionRange="${neo_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.jigsaw_pp]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"

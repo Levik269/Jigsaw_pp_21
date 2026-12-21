@@ -35,3 +35,8 @@ gradle-app.setting
 .idea/modules.xml
 .idea/modules.xml
 /.idea
+
+# NeoForge port: extra run directories
+**/run-server/
+**/run-data/
+**/run-gametest/
