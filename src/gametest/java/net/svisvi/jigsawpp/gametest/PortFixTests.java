@@ -224,4 +224,49 @@ public class PortFixTests {
             }
         });
     }
+
+    /**
+     * Beaver staff right-click with no marked victim, with a victim that is gone and with a living victim:
+     * no exception; the beavers around get no target, no target, the victim.
+     */
+    @GameTest(template = "arena")
+    public static void beaverStaffVictim(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        net.svisvi.jigsawpp.entity.stone_beaver.StoneBeaverEntity beaver = helper.spawn(net.svisvi.jigsawpp.entity.init.ModEntities.STONE_BEAVER.get(), new BlockPos(4, 1, 4));
+        beaver.setNoAi(true);
+        net.minecraft.world.entity.player.Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        Vec3 at = helper.absoluteVec(new Vec3(4.5, 1, 5.5));
+        player.moveTo(at.x, at.y, at.z);
+        List<String> failures = new ArrayList<>();
+        for (Item staffItem : new Item[]{ModItems.BEAVER_STAFF.get(), ModItems.BEAVER_STAFF_HONEY.get()}) {
+            String name = staffItem.toString();
+            ItemStack staff = new ItemStack(staffItem);
+            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, staff);
+
+            try {
+                staffItem.use(level, player, net.minecraft.world.InteractionHand.MAIN_HAND);
+                if (beaver.getTarget() != null) failures.add(name + ": no victim -> target " + beaver.getTarget());
+            } catch (RuntimeException e) {
+                failures.add(name + ": no victim -> " + e);
+            }
+
+            net.minecraft.world.entity.animal.Pig pig = helper.spawn(net.minecraft.world.entity.EntityType.PIG, new BlockPos(2, 1, 2));
+            net.svisvi.jigsawpp.item.pspack.BeaverStaffItem.setVictim(staff, pig);
+            try {
+                staffItem.use(level, player, net.minecraft.world.InteractionHand.MAIN_HAND);
+                if (beaver.getTarget() != pig) failures.add(name + ": living victim -> target " + beaver.getTarget());
+            } catch (RuntimeException e) {
+                failures.add(name + ": living victim -> " + e);
+            }
+
+            pig.discard();
+            try {
+                staffItem.use(level, player, net.minecraft.world.InteractionHand.MAIN_HAND);
+                if (beaver.getTarget() != null) failures.add(name + ": victim gone -> target " + beaver.getTarget());
+            } catch (RuntimeException e) {
+                failures.add(name + ": victim gone -> " + e);
+            }
+        }
+        JigsawGameTests.report(helper, "beaver staff", failures, 2);
+    }
 }

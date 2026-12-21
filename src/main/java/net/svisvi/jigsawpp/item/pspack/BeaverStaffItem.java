@@ -35,8 +35,11 @@ public class BeaverStaffItem extends SwordItem {
         super(tier, new Properties().attributes(SwordItem.createAttributes(tier, 3, -3.4f)));
     }
 
-    // 1.20.1 CompoundTag#getUUID threw a NullPointerException when "victim" was never set; kept (see PORTING.md, bugs)
-    public static Entity victim(ItemStack itemStack, ServerLevel level){return level.getEntity(java.util.Objects.requireNonNull(itemStack.get(ModDataComponents.VICTIM)));}
+    // null when no victim was marked yet (1.20.1 threw a NullPointerException here, fixed, see PORTING.md) or it is gone
+    public static Entity victim(ItemStack itemStack, ServerLevel level){
+        java.util.UUID id = itemStack.get(ModDataComponents.VICTIM);
+        return id == null ? null : level.getEntity(id);
+    }
     public static void setVictim(ItemStack itemStack, LivingEntity entity){itemStack.set(ModDataComponents.VICTIM, entity.getUUID());}
 
     @Override
@@ -51,7 +54,7 @@ public class BeaverStaffItem extends SwordItem {
             for (Entity entityiterator : _entfound) {
                 if (entityiterator instanceof StoneBeaverEntity beaver){
                     if (pLevel instanceof ServerLevel _level) {
-                        beaver.setTarget((LivingEntity) victim(staff, _level));
+                        beaver.setTarget(victim(staff, _level) instanceof LivingEntity living ? living : null);
                         _level.sendParticles(ParticleTypes.ANGRY_VILLAGER, beaver.getX(), beaver.getY(), beaver.getZ(), 10, 0.5, 0.5, 0.5, 0);
                     }
                     if (!pLevel.isClientSide()) {

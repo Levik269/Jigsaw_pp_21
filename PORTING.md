@@ -98,7 +98,7 @@
 | `cc2` | double | `OnionItem` | он же | 0 | `jigsaw_pp:cc2` |
 | `DigSpeed` | double | `ElephantPickaxeItem` | он же | 0 | `jigsaw_pp:dig_speed` (путь ID должен быть в нижнем регистре) |
 | `chance` | bool | `BeaverKnifeItem` | `EntityHurtWithBeaverKnife` | false | `jigsaw_pp:chance` |
-| `victim` | UUID | `BeaverStaffItem.setVictim` | `BeaverStaffItem.victim` | нет (NPE, см. баги) | `jigsaw_pp:victim` |
+| `victim` | UUID | `BeaverStaffItem.setVictim` | `BeaverStaffItem.victim` | нет → `null` (NPE оригинала исправлен, см. баги) | `jigsaw_pp:victim` |
 | `jigsaw_pp:pilules` | список стаков | `PurgenBundleItem` | он же | ключа нет | `jigsaw_pp:pilules` (значение `BundleContents`) |
 | `patchouli:book` | строка | `PatchouliGiving` | Patchouli | — | компонент Patchouli через `PatchouliAPI.getBookStack` |
 | `EntityTag` (спавн из предмета) | — | — | `RocketItem`, `JetstreamChairItem` | — | `EntityType.createDefaultStackConfig` (компонент `entity_data`) |
@@ -111,7 +111,7 @@
 
 <!-- не чинить молча; исключение — то, что роняет игру на 1.21.1 -->
 - **Чтение NBT создавало пустой тег.** `getOrCreateTag()` в «читающих» местах (`AbstractPiluleItem#purity`, тултип, `comparePilules`, `PurgenPiluleBuilder` и др.) вешал на стак пустой `{}`; стак с `{}` не складывался со стаком без тега. У компонентов чтение побочных эффектов не имеет, воспроизвести «пустой тег» нечем — это единственное отличие в складывании (стаки с разными значениями по-прежнему не складываются, с одинаковыми — складываются).
-- **`BeaverStaffItem#victim`** при неустановленной жертве: `CompoundTag#getUUID` бросал `NullPointerException` (задача сервера падала с ошибкой в логе). Сохранено через `Objects.requireNonNull`.
+- **`BeaverStaffItem#victim`** при неустановленной жертве: `CompoundTag#getUUID` бросал `NullPointerException` (задача сервера падала с ошибкой в логе; на клиенте при этом звучал рёв). **Исправлено по решению владельца:** `victim` возвращает `null`, если жертва не отмечена или её нет в мире; бобры вокруг получают `setTarget(null)` — так же, как в 1.20.1 при исчезнувшей жертве (частицы и рёв как обычно). Приведение к `LivingEntity` заменено на проверку типа. Тест: GameTest `beaverStaffVictim` (оба посоха: без жертвы, живая жертва, исчезнувшая жертва); на старом коде падает с NPE.
 - **`EntityHurtWithBeaverKnife`** пишет компонент в `ItemStack.EMPTY`, если атакующий не `LivingEntity` (в 1.20.1 так же создавался тег у общего `EMPTY`). Не исправлено.
 - **Ресурсы, дающие предупреждения в логе (как и в 1.20.1):** нет модели `models/item/gay.json`; `models/block/kega.json` ссылается на `"parent": "kega"` (без пространства имён → `minecraft:kega`); в `blockstates/beaweed.json` есть вариант `age=5`, а у блока `AGE_4`; у жидкостных блоков `ponos_fluid_block`/`fat_fluid_block` нет blockstate-файлов (на рендер жидкостей не влияет); в `textures/block` лежат `drist_ponos_still - Copy.png` и `drist_ponos_flow - Copy.png` (пробелы в пути — игнорируются игрой). Не исправлено.
 - **Сеть `purgen_factory`:** `toNetwork` писал `purity`/`additionalTime` через `writeFloat`, а `fromNetwork` читал `readInt` — клиент на выделенном сервере получает мусорные числа (видно только в JEI). Сохранено как было.
