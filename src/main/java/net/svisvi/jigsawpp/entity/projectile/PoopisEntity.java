@@ -11,10 +11,10 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.projectile.ItemSupplier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraftforge.network.PlayMessages;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.svisvi.jigsawpp.entity.init.ModEntities;
 import net.svisvi.jigsawpp.item.init.ModItems;
 import net.svisvi.jigsawpp.particles.ModParticleTypes;
@@ -57,9 +57,9 @@ public class PoopisEntity extends PoopsEntity{
         int y = pos.getY();
         int z = pos.getZ();
         if (!world.isClientSide()) {
-            world.playSound(null, pos, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.dragon_fireball.explode")), SoundSource.NEUTRAL, 1, 1);
+            world.playSound(null, pos, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.dragon_fireball.explode")), SoundSource.NEUTRAL, 1, 1);
         } else {
-            world.playLocalSound(pos, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.dragon_fireball.explode")), SoundSource.NEUTRAL, 1, 1, false);
+            world.playLocalSound(pos, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.dragon_fireball.explode")), SoundSource.NEUTRAL, 1, 1, false);
         }
         if (world instanceof ServerLevel _level)
             _level.sendParticles(ModParticleTypes.POOP_BUBBLE.get(), x, y, z, 20, 1, 1, 1, 0.1);
@@ -83,7 +83,7 @@ public class PoopisEntity extends PoopsEntity{
         entityarrow.setBaseDamage(damage);
         entityarrow.setKnockback(knockback);
         world.addFreshEntity(entityarrow);
-        world.playSound(null, entity.getX(), entity.getY(), entity.getZ(), ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.villager.no")), SoundSource.PLAYERS, 1, 1f / (random.nextFloat() * 0.5f + 1) + (power / 2));
+        world.playSound(null, entity.getX(), entity.getY(), entity.getZ(), BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.villager.no")), SoundSource.PLAYERS, 1, 1f / (random.nextFloat() * 0.5f + 1) + (power / 2));
         return entityarrow;
     }
 
@@ -98,7 +98,7 @@ public class PoopisEntity extends PoopsEntity{
         entityarrow.setKnockback(0);
         entityarrow.setCritArrow(false);
         entity.level().addFreshEntity(entityarrow);
-        entity.level().playSound(null, entity.getX(), entity.getY(), entity.getZ(), ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.villager.no")), SoundSource.PLAYERS, 1, 1f / (new Random().nextFloat() * 0.5f + 1));
+        entity.level().playSound(null, entity.getX(), entity.getY(), entity.getZ(), BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.villager.no")), SoundSource.PLAYERS, 1, 1f / (new Random().nextFloat() * 0.5f + 1));
         return entityarrow;
     }
 }

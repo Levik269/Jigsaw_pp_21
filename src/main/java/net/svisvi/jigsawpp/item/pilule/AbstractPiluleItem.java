@@ -1,5 +1,6 @@
 package net.svisvi.jigsawpp.item.pilule;
 
+import net.svisvi.jigsawpp.init.ModDataComponents;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.CompoundTag;
@@ -20,9 +21,9 @@ import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.event.entity.living.MobEffectEvent;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import net.svisvi.jigsawpp.effect.PurgativeEffect;
 import net.svisvi.jigsawpp.effect.init.ModEffects;
 import net.svisvi.jigsawpp.item.init.ModItems;
@@ -46,13 +47,13 @@ public class AbstractPiluleItem extends Item {
 
     public AbstractPiluleItem(MobEffectInstance _effect) {
         super(new Item.Properties().stacksTo(16).rarity(Rarity.COMMON)
-                .food((new FoodProperties.Builder()).nutrition(1).saturationMod(0f).alwaysEat().meat()
+                .food((new FoodProperties.Builder()).nutrition(1).saturationModifier(0f).alwaysEdible()/* .meat(): since 1.20.5 -> item tag #minecraft:meat */
                         .effect(_effect, 1F)
                         .build()));
     }
 //    public AbstractPiluleItem(MobEffectInstance effect, MobEffectInstance second_effect) {
 //        super(new Item.Properties().stacksTo(16).rarity(Rarity.COMMON)
-//                .food((new FoodProperties.Builder()).nutrition(0).saturationMod(0f).alwaysEat().meat()
+//                .food((new FoodProperties.Builder()).nutrition(0).saturationModifier(0f).alwaysEdible()/* .meat(): since 1.20.5 -> item tag #minecraft:meat */
 //                        .effect(effect, 1F)
 //                        .effect(second_effect, 1F)
 //                        .build()));
@@ -60,7 +61,7 @@ public class AbstractPiluleItem extends Item {
 //    }
 
     @Override
-    public int getUseDuration(ItemStack itemstack) {
+    public int getUseDuration(ItemStack itemstack, LivingEntity entity) {
         return 16;
     }
 
@@ -70,7 +71,7 @@ public class AbstractPiluleItem extends Item {
 
     @Override
     @OnlyIn(Dist.CLIENT)
-    public void appendHoverText(ItemStack itemstack, Level world, List<Component> list, TooltipFlag flag) {
+    public void appendHoverText(ItemStack itemstack, Item.TooltipContext world, List<Component> list, TooltipFlag flag) {
 
         Player player = Minecraft.getInstance().player;
         boolean isCreative = player != null && player.isCreative();
@@ -81,7 +82,7 @@ public class AbstractPiluleItem extends Item {
         list.add(Component.literal(Integer.toString(this.duration()/20))
                 .append(Component.translatable("misc.jigsaw_pp.second"))
                 .append(Component.literal("§7 + "))
-                .append(Component.literal(Integer.toString(itemstack.getOrCreateTag().getInt("duration_buff")/20)))
+                .append(Component.literal(Integer.toString(itemstack.getOrDefault(ModDataComponents.DURATION_BUFF, 0)/20)))
                 .append(Component.translatable("misc.jigsaw_pp.second")));
 
         list.add(Component.translatable("item.jigsaw_pp.pilule.purity"));
@@ -124,21 +125,21 @@ public class AbstractPiluleItem extends Item {
     }
     public int amplifier(){return this.amplifier;}
     public MobEffectInstance effect(){return this.effect;}
-    public int purity(ItemStack itemStack){return itemStack.getOrCreateTag().getInt("purity");}
+    public int purity(ItemStack itemStack){return itemStack.getOrDefault(ModDataComponents.PURITY, 0);}
 
     public static void setDurationBuff(int durationBuff, ItemStack itemStack){
-        itemStack.getOrCreateTag().putInt("duration_buff", durationBuff);
+        itemStack.set(ModDataComponents.DURATION_BUFF, durationBuff);
 
     }
     public static void setPurity(int purity, ItemStack itemStack){
-        itemStack.getOrCreateTag().putInt("purity", purity);
+        itemStack.set(ModDataComponents.PURITY, purity);
 
     }
 
     @Override
     public ItemStack finishUsingItem(ItemStack itemstack, Level world, LivingEntity entity) {
 
-        PurgativeEffect.addEffectInnerWay(entity, new MobEffectInstance(this.effect().getEffect(), this.duration()+itemstack.getOrCreateTag().getInt("duration_buff"), amplifier()));
+        PurgativeEffect.addEffectInnerWay(entity, new MobEffectInstance(this.effect().getEffect(), this.duration()+itemstack.getOrDefault(ModDataComponents.DURATION_BUFF, 0), amplifier()));
         //probably do разводка for effects
 
 
@@ -154,7 +155,7 @@ public class AbstractPiluleItem extends Item {
             }
             for(MobEffectInstance mobeffectinstance : PotionUtils.getMobEffects(itemstack)) {
                 if (mobeffectinstance.getEffect().isInstantenous()) {
-                    if (mobeffectinstance.getEffect().equals(ModEffects.BAD_EFFECT.get())){
+                    if (mobeffectinstance.getEffect().is(ModEffects.BAD_EFFECT)){
                         mobeffectinstance.getEffect().applyInstantenousEffect(player, player, entity, mobeffectinstance.getAmplifier(), mobeffectinstance.getDuration());
                     } else {
                         mobeffectinstance.getEffect().applyInstantenousEffect(player, player, entity, mobeffectinstance.getAmplifier(), 1.0D);
@@ -185,10 +186,10 @@ public class AbstractPiluleItem extends Item {
         Iterator<MobEffectInstance> itr = entityLiving.getActiveEffectsMap().values().iterator();
         while (itr.hasNext()) {
             MobEffectInstance effect = itr.next();
-//            if (MinecraftForge.EVENT_BUS.post(new PotionEvent.PotionRemoveEvent(entityLiving, effect))) {
+//            if (NeoForge.EVENT_BUS.post(new PotionEvent.PotionRemoveEvent(entityLiving, effect))) {
 //                continue;
 //            }
-            if (effect.getEffect().isBeneficial() == false && effect.getEffect() != ModEffects.PURGATIVE.get()) {
+            if (effect.getEffect().isBeneficial() == false && !effect.getEffect().is(ModEffects.PURGATIVE)) {
                 //dont remove beneficial potions though such as speed, fire prot, night vision
                 effect.getEffect().removeAttributeModifiers(entityLiving, entityLiving.getAttributes(), effect.getAmplifier());
                 itr.remove();
@@ -204,11 +205,11 @@ public class AbstractPiluleItem extends Item {
 
     public static boolean comparePilules(ItemStack first, ItemStack second){
         boolean logic = true;
-        if (first.getOrCreateTag().getInt("duration_buff") != second.getOrCreateTag().getInt("duration_buff")){
+        if (first.getOrDefault(ModDataComponents.DURATION_BUFF, 0) != second.getOrDefault(ModDataComponents.DURATION_BUFF, 0)){
             logic = false;
             return logic;
         }
-        if (first.getOrCreateTag().getInt("purity") != second.getOrCreateTag().getInt("purity")){
+        if (first.getOrDefault(ModDataComponents.PURITY, 0) != second.getOrDefault(ModDataComponents.PURITY, 0)){
             logic = false;
             return logic;
         }

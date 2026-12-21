@@ -35,16 +35,18 @@ public class UnlevitationEffect extends MobEffect {
     }
 
     @Override
-    public void applyEffectTick(LivingEntity pLivingEntity, int pAmplifier) {
+    public boolean applyEffectTick(LivingEntity pLivingEntity, int pAmplifier) {
         //pDuration is just a random number))) Don't use it in the logic
         pLivingEntity.setDeltaMovement(new Vec3(pLivingEntity.getDeltaMovement().x, -0.8 * (pAmplifier + 1 * 0.6), pLivingEntity.getDeltaMovement().z));
 
 
         super.applyEffectTick(pLivingEntity, pAmplifier);
+            // 1.20.1 returned void: the effect was never removed from here
+        return true;
     }
 
     @Override
-    public boolean isDurationEffectTick(int pDuration, int pAmplifier) {
+    public boolean shouldApplyEffectTickThisTick(int pDuration, int pAmplifier) {
         return true;
     }
 

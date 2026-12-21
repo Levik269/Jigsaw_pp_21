@@ -13,8 +13,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DirectionalBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
-//import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.registries.ForgeRegistries;
+//import net.neoforged.fml.common.Mod;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.svisvi.jigsawpp.block.drist_tnt.IPoopExplosive;
 import net.svisvi.jigsawpp.block.init.ModBlocks;
 import net.svisvi.jigsawpp.init.ModDatas;
@@ -67,9 +67,9 @@ public class TeapotExplosion {
                             world.addFreshEntity(falling);
                             world.addParticle(ParticleTypes.FALLING_WATER, x + sx, y + sy, z + sz, 0, 0, 0);
                             if (!world.isClientSide()) {
-                                world.playSound(null, BlockPos.containing(x + sx, y + sy, z + sz), ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("jigsaw_pp:whistle")), SoundSource.BLOCKS, 0.1f, 1);
+                                world.playSound(null, BlockPos.containing(x + sx, y + sy, z + sz), BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("jigsaw_pp:whistle")), SoundSource.BLOCKS, 0.1f, 1);
                             } else {
-                                world.playLocalSound(x + sx, y + sy, z + sz, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("jigsaw_pp:whistle")), SoundSource.BLOCKS, 0.1f, 1, false);
+                                world.playLocalSound(x + sx, y + sy, z + sz, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("jigsaw_pp:whistle")), SoundSource.BLOCKS, 0.1f, 1, false);
                             }
                         }
                     }

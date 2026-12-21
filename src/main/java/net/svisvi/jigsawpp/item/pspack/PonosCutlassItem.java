@@ -1,5 +1,9 @@
 package net.svisvi.jigsawpp.item.pspack;
 
+import net.minecraft.world.level.block.Block;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -21,15 +25,14 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.svisvi.jigsawpp.effect.init.ModEffects;
 import net.svisvi.jigsawpp.particles.ModParticleTypes;
 
 import java.util.List;
 
 public class PonosCutlassItem extends SwordItem {
-    public PonosCutlassItem() {
-        super(new Tier() {
+    private static final Tier TIER = new Tier() {
             public int getUses() {
                 return 2384;
             }
@@ -42,9 +45,10 @@ public class PonosCutlassItem extends SwordItem {
                 return 4f;
             }
 
-            public int getLevel() {
-                return 2;
-            }
+            // 1.20.1: getLevel() = 2; Forge 1.20.1 treated an unsorted tier by vanilla level rules
+			public TagKey<Block> getIncorrectBlocksForDrops() {
+				return BlockTags.INCORRECT_FOR_IRON_TOOL;
+			}
 
             public int getEnchantmentValue() {
                 return 2;
@@ -53,7 +57,10 @@ public class PonosCutlassItem extends SwordItem {
             public Ingredient getRepairIngredient() {
                 return Ingredient.of(new ItemStack(Blocks.ANCIENT_DEBRIS));
             }
-        }, 3, -2.4f, new Properties());
+        };
+
+    public PonosCutlassItem() {
+        super(TIER, new Properties().attributes(SwordItem.createAttributes(TIER, 3, -2.4f)));
     }
 
     @Override
@@ -64,7 +71,7 @@ public class PonosCutlassItem extends SwordItem {
         return retval;
     }
     @Override
-    public void appendHoverText(ItemStack itemstack, Level world, List<Component> list, TooltipFlag flag) {
+    public void appendHoverText(ItemStack itemstack, Item.TooltipContext world, List<Component> list, TooltipFlag flag) {
         super.appendHoverText(itemstack, world, list, flag);
         list.add(Component.translatable("item.jigsaw_pp.ponos_cutlass.desc"));
     }
@@ -80,12 +87,12 @@ public class PonosCutlassItem extends SwordItem {
         double Xo = 0;
         double Ya = 0;
         double Xa = 0;
-        if (entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(ModEffects.PURGATIVE.get()) : false) {
+        if (entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(ModEffects.PURGATIVE) : false) {
             if (entity instanceof LivingEntity _entity)
-                _entity.removeEffect(ModEffects.PURGATIVE.get());
+                _entity.removeEffect(ModEffects.PURGATIVE);
             if (sourceentity instanceof LivingEntity _entity) {
                 _entity.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 400, 1, (false), (true)));
-                _entity.addEffect(new MobEffectInstance(ModEffects.GOOD_EFFECT.get(), 300, 1, (false), (true)));
+                _entity.addEffect(new MobEffectInstance(ModEffects.GOOD_EFFECT, 300, 1, (false), (true)));
             }
             if (world instanceof ServerLevel _level)
                 _level.sendParticles((SimpleParticleType) (ModParticleTypes.POOP_BUBBLE.get()), (entity.getX()), (entity.getY()), (entity.getZ()), 50, 0.7, 0.7, 0.7, 0.2);
@@ -93,24 +100,24 @@ public class PonosCutlassItem extends SwordItem {
                 _level.sendParticles((SimpleParticleType) (ModParticleTypes.POOP.get()), ((int)entity.getX()), ((int)entity.getY()), ((int)entity.getZ()), 20, 1, 1, 1, 0.1);
             if (world instanceof Level _level) {
                 if (!_level.isClientSide()) {
-                    _level.playSound(null, new BlockPos((int)entity.getX(), (int)entity.getY(), (int)entity.getZ()), ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("jigsaw_pp:clown_horn")), SoundSource.PLAYERS, 1, -1);
+                    _level.playSound(null, new BlockPos((int)entity.getX(), (int)entity.getY(), (int)entity.getZ()), BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("jigsaw_pp:clown_horn")), SoundSource.PLAYERS, 1, -1);
                 } else {
-                    _level.playLocalSound((entity.getX()), (entity.getY()), (entity.getZ()), ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("jigsaw_pp:clown_horn")), SoundSource.PLAYERS, 1, -1, false);
+                    _level.playLocalSound((entity.getX()), (entity.getY()), (entity.getZ()), BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("jigsaw_pp:clown_horn")), SoundSource.PLAYERS, 1, -1, false);
                 }
             }
         }
-        else if (entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(ModEffects.POOP.get()) : false) {
+        else if (entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(ModEffects.POOP) : false) {
             if (entity instanceof LivingEntity _entity)
-                _entity.removeEffect(ModEffects.POOP.get());
+                _entity.removeEffect(ModEffects.POOP);
             if (sourceentity instanceof LivingEntity _entity)
                 _entity.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 60, 2, (false), (true)));
             if (world instanceof ServerLevel _level)
                 _level.sendParticles((SimpleParticleType) (ModParticleTypes.POOP_BUBBLE.get()), (entity.getX()), (entity.getY()), (entity.getZ()), 20, 0.7, 0.7, 0.7, 0.2);
             if (world instanceof Level _level) {
                 if (!_level.isClientSide()) {
-                    _level.playSound(null, new BlockPos((int)x, (int)y, (int)z), ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("jigsaw_pp:clown_horn")), SoundSource.PLAYERS, 1, -1);
+                    _level.playSound(null, new BlockPos((int)x, (int)y, (int)z), BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("jigsaw_pp:clown_horn")), SoundSource.PLAYERS, 1, -1);
                 } else {
-                    _level.playLocalSound(x, y, z, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("jigsaw_pp:clown_horn")), SoundSource.PLAYERS, 1, -1, false);
+                    _level.playLocalSound(x, y, z, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("jigsaw_pp:clown_horn")), SoundSource.PLAYERS, 1, -1, false);
                 }
             }
         }  else if (entity instanceof Player) {
@@ -121,9 +128,9 @@ public class PonosCutlassItem extends SwordItem {
                     _level.sendParticles(ParticleTypes.ASH, (entity.getX()), (entity.getY()), (entity.getZ()), 15, 0.7, 0.7, 0.7, 0.2);
                 if (world instanceof Level _level) {
                     if (!_level.isClientSide()) {
-                        _level.playSound(null, new BlockPos((int)entity.getX(), (int)entity.getY(), (int)entity.getZ()), ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.player.burp")), SoundSource.PLAYERS, 1, -1);
+                        _level.playSound(null, new BlockPos((int)entity.getX(), (int)entity.getY(), (int)entity.getZ()), BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.player.burp")), SoundSource.PLAYERS, 1, -1);
                     } else {
-                        _level.playLocalSound((entity.getX()), (entity.getY()), (entity.getZ()), ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.player.burp")), SoundSource.PLAYERS, 1, -1, false);
+                        _level.playLocalSound((entity.getX()), (entity.getY()), (entity.getZ()), BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.player.burp")), SoundSource.PLAYERS, 1, -1, false);
                     }
                 }
             }

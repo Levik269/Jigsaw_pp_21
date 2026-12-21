@@ -1,5 +1,8 @@
 package net.svisvi.jigsawpp.item.pspack;
 
+import net.minecraft.world.level.block.Block;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -15,8 +18,7 @@ import net.svisvi.jigsawpp.item.init.ModItemProperties;
 import net.svisvi.jigsawpp.item.init.ModItems;
 
 public class ShitStickItem extends SwordItem {
-    public ShitStickItem() {
-        super(new Tier() {
+    private static final Tier TIER = new Tier() {
             public int getUses() {
                 return 20;
             }
@@ -29,9 +31,10 @@ public class ShitStickItem extends SwordItem {
                 return 1f;
             }
 
-            public int getLevel() {
-                return 1;
-            }
+            // 1.20.1: getLevel() = 1; Forge 1.20.1 treated an unsorted tier by vanilla level rules
+			public TagKey<Block> getIncorrectBlocksForDrops() {
+				return BlockTags.INCORRECT_FOR_STONE_TOOL;
+			}
 
             public int getEnchantmentValue() {
                 return 12;
@@ -40,7 +43,10 @@ public class ShitStickItem extends SwordItem {
             public Ingredient getRepairIngredient() {
                 return Ingredient.of(new ItemStack(ModItems.SWEET_BREAD.get()));
             }
-        }, 3, -2.4f, new Properties());
+        };
+
+    public ShitStickItem() {
+        super(TIER, new Properties().attributes(SwordItem.createAttributes(TIER, 3, -2.4f)));
     }
     @Override
     public boolean hurtEnemy(ItemStack itemstack, LivingEntity entity, LivingEntity sourceentity) {
@@ -53,7 +59,7 @@ public class ShitStickItem extends SwordItem {
             if (entity == null)
                 return;
             if (entity instanceof LivingEntity _entity && !_entity.level().isClientSide())
-                _entity.addEffect(new MobEffectInstance(ModEffects.POOP.get(), 160, 1));
+                _entity.addEffect(new MobEffectInstance(ModEffects.POOP, 160, 1));
         }
     }
 }

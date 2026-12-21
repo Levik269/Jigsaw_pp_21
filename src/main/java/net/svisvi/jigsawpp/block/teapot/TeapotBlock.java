@@ -1,6 +1,7 @@
 
 package net.svisvi.jigsawpp.block.teapot;
 
+import net.minecraft.world.item.Item;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundSource;
@@ -35,7 +36,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.core.Direction;
 import net.minecraft.core.BlockPos;
 
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.List;
 import java.util.Collections;
@@ -50,7 +51,7 @@ public class TeapotBlock extends Block {
     }
 
     @Override
-    public void appendHoverText(ItemStack itemstack, BlockGetter world, List<Component> list, TooltipFlag flag) {
+    public void appendHoverText(ItemStack itemstack, Item.TooltipContext world, List<Component> list, TooltipFlag flag) {
         super.appendHoverText(itemstack, world, list, flag);
     }
 
@@ -173,9 +174,9 @@ public class TeapotBlock extends Block {
         double particleAmount = 0;
         if (world instanceof Level level) {
             if (!level.isClientSide()) {
-                level.playSound(null, BlockPos.containing(x, y, z), ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("jigsaw_pp:whistle")), SoundSource.BLOCKS, 1, 1);
+                level.playSound(null, BlockPos.containing(x, y, z), BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("jigsaw_pp:whistle")), SoundSource.BLOCKS, 1, 1);
             } else {
-                level.playLocalSound(x, y, z, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("jigsaw_pp:whistle")), SoundSource.BLOCKS, 1, 1, false);
+                level.playLocalSound(x, y, z, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("jigsaw_pp:whistle")), SoundSource.BLOCKS, 1, 1, false);
             }
         }
 

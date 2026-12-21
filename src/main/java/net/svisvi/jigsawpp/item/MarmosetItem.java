@@ -11,11 +11,11 @@ import java.util.List;
 
 public class MarmosetItem extends Item {
     public MarmosetItem() {
-        super(new Properties().stacksTo(64).rarity(Rarity.COMMON).food((new FoodProperties.Builder()).nutrition(3).saturationMod(0.3f).alwaysEat().meat().build()));
+        super(new Properties().stacksTo(64).rarity(Rarity.COMMON).food((new FoodProperties.Builder()).nutrition(3).saturationModifier(0.3f).alwaysEdible()/* .meat(): since 1.20.5 -> item tag #minecraft:meat */.build()));
     }
 
     @Override
-    public void appendHoverText(ItemStack itemstack, Level world, List<Component> list, TooltipFlag flag) {
+    public void appendHoverText(ItemStack itemstack, Item.TooltipContext world, List<Component> list, TooltipFlag flag) {
         super.appendHoverText(itemstack, world, list, flag);
     }
 

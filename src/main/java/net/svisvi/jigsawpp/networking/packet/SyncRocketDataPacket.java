@@ -1,45 +1,31 @@
 package net.svisvi.jigsawpp.networking.packet;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.Level;
-import net.minecraftforge.network.NetworkEvent;
-import net.svisvi.jigsawpp.entity.rocket.RocketEntity;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.svisvi.jigsawpp.JigsawPpMod;
+import net.svisvi.jigsawpp.networking.ClientPacketHandlers;
 
-import java.util.function.Supplier;
+public record SyncRocketDataPacket(int entityId, CompoundTag data) implements CustomPacketPayload {
+    public static final CustomPacketPayload.Type<SyncRocketDataPacket> TYPE =
+            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JigsawPpMod.MODID, "sync_rocket_data"));
 
-public class SyncRocketDataPacket {
-    private final int entityId;
-    private final CompoundTag data;
+    // FriendlyByteBuf#readNbt in 1.20.1 used the same 2 MiB accounter as ByteBufCodecs.COMPOUND_TAG
+    public static final StreamCodec<RegistryFriendlyByteBuf, SyncRocketDataPacket> STREAM_CODEC = StreamCodec.composite(
+            ByteBufCodecs.VAR_INT, SyncRocketDataPacket::entityId,
+            ByteBufCodecs.COMPOUND_TAG, SyncRocketDataPacket::data,
+            SyncRocketDataPacket::new);
 
-    public SyncRocketDataPacket(int entityId, CompoundTag data) {
-        this.entityId = entityId;
-        this.data = data;
+    @Override
+    public Type<? extends CustomPacketPayload> type() {
+        return TYPE;
     }
 
-    public SyncRocketDataPacket(FriendlyByteBuf buf) {
-        this.entityId = buf.readVarInt();
-        this.data = buf.readNbt();
-    }
-
-    public void toBytes(FriendlyByteBuf buf) {
-        buf.writeVarInt(entityId);
-        buf.writeNbt(data);
-    }
-
-    public boolean handle(Supplier<NetworkEvent.Context> supplier) {
-        NetworkEvent.Context ctx = supplier.get();
-        ctx.enqueueWork(() -> {
-            // Client-side handling
-            if (net.minecraft.client.Minecraft.getInstance().level != null) {
-                Entity entity = net.minecraft.client.Minecraft.getInstance().level.getEntity(entityId);
-                if (entity instanceof RocketEntity rocket) {
-                    rocket.getPersistentData().merge(data);
-                }
-            }
-        });
-        return true;
+    public static void handle(SyncRocketDataPacket packet, IPayloadContext context) {
+        context.enqueueWork(() -> ClientPacketHandlers.handleSyncRocketData(packet));
     }
 }

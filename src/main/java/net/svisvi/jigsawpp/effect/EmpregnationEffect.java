@@ -72,7 +72,7 @@ public class EmpregnationEffect extends MobEffect {
     }
 
     @Override
-    public void applyEffectTick(LivingEntity pLivingEntity, int pAmplifier) {
+    public boolean applyEffectTick(LivingEntity pLivingEntity, int pAmplifier) {
         super.applyEffectTick(pLivingEntity, pAmplifier);
         if (pLivingEntity.getEffect(this).getDuration() <= 1){
             pLivingEntity.removeEffect(this);
@@ -84,10 +84,12 @@ public class EmpregnationEffect extends MobEffect {
                 born(level, pos);
             }
         }
+            // 1.20.1 returned void: the effect was never removed from here
+        return true;
     }
 
     @Override
-    public boolean isDurationEffectTick(int pDuration, int pAmplifier) {
+    public boolean shouldApplyEffectTickThisTick(int pDuration, int pAmplifier) {
         return true;
     }
 }

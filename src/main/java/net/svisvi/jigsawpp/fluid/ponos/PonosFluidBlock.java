@@ -9,7 +9,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.svisvi.jigsawpp.effect.PoopEffect;
 import net.svisvi.jigsawpp.effect.init.ModEffects;
 import net.svisvi.jigsawpp.fluid.init.ModFluids;
@@ -56,13 +56,13 @@ public class PonosFluidBlock extends LiquidBlock {
     @Override
     public void entityInside(BlockState blockstate, Level world, BlockPos pos, Entity entity) {
         super.entityInside(blockstate, world, pos, entity);
-        if(PoopEffect.addEffectLiquidWay(entity, new MobEffectInstance(ModEffects.POOP.get(), 10, 0, false, false, false))){
+        if(PoopEffect.addEffectLiquidWay(entity, new MobEffectInstance(ModEffects.POOP, 10, 0, false, false, false))){
             if (entity instanceof Player) {
                 if (world instanceof ServerLevel _level) {
                     if (!_level.isClientSide()) {
-                        _level.playSound(null, pos, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.cow.milk")), SoundSource.BLOCKS, 0.1F, 1);
+                        _level.playSound(null, pos, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.cow.milk")), SoundSource.BLOCKS, 0.1F, 1);
                     } else {
-                        _level.playLocalSound((double) pos.getX(), pos.getY(), pos.getZ(), ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.cow.milk")), SoundSource.BLOCKS, 0.1F, 1, false);
+                        _level.playLocalSound((double) pos.getX(), pos.getY(), pos.getZ(), BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.cow.milk")), SoundSource.BLOCKS, 0.1F, 1, false);
                     }
                 }
             }
@@ -70,7 +70,7 @@ public class PonosFluidBlock extends LiquidBlock {
         }
 
         if (entity instanceof LivingEntity livingEntity){
-            if (livingEntity.hasEffect(ModEffects.POOP_WALKING.get())){
+            if (livingEntity.hasEffect(ModEffects.POOP_WALKING)){
                 if (!blockstate.getFluidState().isSource()){
                     livingEntity.setDeltaMovement(new Vec3(livingEntity.getDeltaMovement().x,+ 0.01, livingEntity.getDeltaMovement().z));
                 }

@@ -8,8 +8,8 @@ import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraftforge.client.extensions.common.IClientMobEffectExtensions;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.client.extensions.common.IClientMobEffectExtensions;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.ai.attributes.AttributeMap;
 import net.svisvi.jigsawpp.effect.init.ModEffects;
 
@@ -34,7 +34,7 @@ public class RandomBadEffect extends MobEffect {
     }
 
     @Override
-    public boolean isDurationEffectTick(int duration, int amplifier) {
+    public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
         return true;
     }
     @Override
@@ -44,7 +44,7 @@ public class RandomBadEffect extends MobEffect {
 
     @Override
     public void applyInstantenousEffect(Entity source, Entity indirectSource, LivingEntity entity, int amplifier, double health) {
-        List<MobEffect> all_effects = ImmutableList.copyOf(ForgeRegistries.MOB_EFFECTS.getValues());
+        List<MobEffect> all_effects = ImmutableList.copyOf(BuiltInRegistries.MOB_EFFECT.getValues());
         Random rand = new Random();
         MobEffect ef = all_effects.get(rand.nextInt(all_effects.size()));
         for(;ef.isBeneficial() || ef.equals(ModEffects.PURGATIVE.get());){

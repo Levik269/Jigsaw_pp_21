@@ -1,5 +1,6 @@
 package net.svisvi.jigsawpp.block.yoba;
 
+import net.minecraft.world.item.Item;
 import com.google.common.collect.ImmutableMap;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -33,7 +34,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.svisvi.jigsawpp.block.init.ModBlocks;
 
 import java.lang.reflect.Array;
@@ -122,7 +123,7 @@ public class YobaBlock extends Block implements Equipable {
 
 
     @Override
-    public void appendHoverText(ItemStack itemstack, BlockGetter world, List<Component> list, TooltipFlag flag) {
+    public void appendHoverText(ItemStack itemstack, Item.TooltipContext world, List<Component> list, TooltipFlag flag) {
         super.appendHoverText(itemstack, world, list, flag);
     }
 
@@ -145,9 +146,9 @@ public class YobaBlock extends Block implements Equipable {
         if (entity instanceof Fox){
             world.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
             if (!world.isClientSide()) {
-                world.playSound(null, pos, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.fox.eat")), SoundSource.HOSTILE, 1, 1);
+                world.playSound(null, pos, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.fox.eat")), SoundSource.HOSTILE, 1, 1);
             } else {
-                world.playLocalSound(pos, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.fox.eat")), SoundSource.HOSTILE, 1, 1, false);
+                world.playLocalSound(pos, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.fox.eat")), SoundSource.HOSTILE, 1, 1, false);
             }
         } else {
         entity.hurt(new DamageSource(world.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(DamageTypes.CRAMMING)), 20);
@@ -217,9 +218,9 @@ public class YobaBlock extends Block implements Equipable {
             pLevel.setBlock(pPos.relative(pState.getValue(REAL_FACING), 1), roll(pState, pLevel, pState.getValue(REAL_FACING)), 3);
             pLevel.setBlock(pPos, getTrace().defaultBlockState(), 3);
             if (!pLevel.isClientSide()) {
-                pLevel.playSound(null, pPos, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation(MOVE_SOUND())), SoundSource.BLOCKS, 1, 1);
+                pLevel.playSound(null, pPos, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse(MOVE_SOUND())), SoundSource.BLOCKS, 1, 1);
             } else {
-                pLevel.playLocalSound(pPos, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation(MOVE_SOUND())), SoundSource.BLOCKS, 1, 1, false);
+                pLevel.playLocalSound(pPos, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse(MOVE_SOUND())), SoundSource.BLOCKS, 1, 1, false);
             }
         } else {
             die(pState, pLevel, pPos);

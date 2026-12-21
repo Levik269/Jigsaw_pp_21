@@ -1,6 +1,8 @@
 
 package net.svisvi.jigsawpp.item.armor;
 
+import net.svisvi.jigsawpp.item.init.ModArmorMaterials;
+import net.minecraft.world.item.Item;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
@@ -17,8 +19,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.client.extensions.common.IClientItemExtensions;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.svisvi.jigsawpp.entity.armor.DoctorHelmetModel;
 import net.svisvi.jigsawpp.entity.armor.JotaroHatModel;
 import net.svisvi.jigsawpp.entity.init.ModModelLayers;
@@ -30,47 +32,17 @@ import java.util.function.Consumer;
 
 public abstract class DoctorHelmetItem extends ArmorItem {
     public DoctorHelmetItem(Type type, Properties properties) {
-        super(new ArmorMaterial() {
-            @Override
-            public int getDurabilityForType(Type type) {
-                return new int[]{13, 15, 16, 11}[type.getSlot().getIndex()] * 5;
-            }
+        super(ModArmorMaterials.DOCTOR_HELMET, type, ModArmorMaterials.durability(properties, getDurabilityForType(type)));
+    }
 
-            @Override
-            public int getDefenseForType(Type type) {
-                return new int[]{0, 0, 0, 1}[type.getSlot().getIndex()];
-            }
+    // 1.20.1: ArmorMaterial#getDurabilityForType; since 1.21 durability is set in Item.Properties
+    public static int getDurabilityForType(ArmorItem.Type type) {
+        return new int[]{13, 15, 16, 11}[type.getSlot().getIndex()] * 5;
+    }
 
-            @Override
-            public int getEnchantmentValue() {
-                return 4;
-            }
-
-            @Override
-            public SoundEvent getEquipSound() {
-                return ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("item.armor.equip_leather"));
-            }
-
-            @Override
-            public Ingredient getRepairIngredient() {
-                return Ingredient.of();
-            }
-
-            @Override
-            public String getName() {
-                return "doctor_helmet";
-            }
-
-            @Override
-            public float getToughness() {
-                return 0f;
-            }
-
-            @Override
-            public float getKnockbackResistance() {
-                return 0f;
-            }
-        }, type, properties);
+    // 1.20.1: ArmorMaterial#getDefenseForType; used by ModArmorMaterials.DOCTOR_HELMET
+    public static int getDefenseForType(ArmorItem.Type type) {
+        return new int[]{0, 0, 0, 1}[type.getSlot().getIndex()];
     }
 
     public static class Helmet extends DoctorHelmetItem {
@@ -97,14 +69,14 @@ public abstract class DoctorHelmetItem extends ArmorItem {
         }
 
         @Override
-        public void appendHoverText(ItemStack itemstack, Level world, List<Component> list, TooltipFlag flag) {
+        public void appendHoverText(ItemStack itemstack, Item.TooltipContext world, List<Component> list, TooltipFlag flag) {
             super.appendHoverText(itemstack, world, list, flag);
             list.add(Component.translatable("item.jigsaw_pp.doctor_helmet.desc"));
         }
 
         @Override
-        public String getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, String type) {
-            return "jigsaw_pp:textures/models/armor/doctor_helmet.png";
+        public ResourceLocation getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer, boolean innerModel) {
+            return ResourceLocation.parse("jigsaw_pp:textures/models/armor/doctor_helmet.png");
         }
 
     }

@@ -6,30 +6,30 @@
 package net.svisvi.jigsawpp;
 
 
-import net.minecraft.client.gui.screens.MenuScreens;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.fml.ModLoadingContext;
-import net.minecraftforge.fml.config.ModConfig;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.minecraftforge.fml.event.lifecycle.FMLDedicatedServerSetupEvent;
-import net.minecraftforge.fml.loading.FMLLoader;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.fml.event.lifecycle.FMLDedicatedServerSetupEvent;
+import net.neoforged.fml.loading.FMLLoader;
 import net.svisvi.jigsawpp.block.entity.init.ModBlockEntities;
 import net.svisvi.jigsawpp.client.screen.ModMenuTypes;
 import net.svisvi.jigsawpp.client.screen.purgen_factory.PurgenFactoryScreen;
 import net.svisvi.jigsawpp.config.ModServerConfigs;
 import net.svisvi.jigsawpp.effect.init.ModEffects;
-import net.svisvi.jigsawpp.enchantment.ModEnchantments;
 import net.svisvi.jigsawpp.event.PonosFluidInteractionHandler;
 import net.svisvi.jigsawpp.fluid.init.ModFluids;
 import net.svisvi.jigsawpp.fluid.init.ModFluidTypes;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.svisvi.jigsawpp.entity.init.EntityRenders;
 import net.svisvi.jigsawpp.entity.init.ModEntities;
 import net.svisvi.jigsawpp.block.init.ItemBlockRenders;
 import net.svisvi.jigsawpp.block.init.ModBlocks;
 import net.svisvi.jigsawpp.gamerules.ModGameRules;
-import net.svisvi.jigsawpp.init.ModPaintings;
+import net.svisvi.jigsawpp.init.ModDataComponents;
 import net.svisvi.jigsawpp.init.ModSounds;
 import net.svisvi.jigsawpp.item.init.ModItemProperties;
 import net.svisvi.jigsawpp.networking.ModMessages;
@@ -41,11 +41,11 @@ import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.LogManager;
 import net.svisvi.jigsawpp.init.ModTabs;
 import net.svisvi.jigsawpp.item.init.ModItems;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.common.MinecraftForge;
+import net.svisvi.jigsawpp.item.init.ModArmorMaterials;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.NeoForge;
 import java.util.AbstractMap;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -58,16 +58,14 @@ public class JigsawPpMod {
 	public static final Logger LOGGER = LogManager.getLogger(JigsawPpMod.class);
 	public static final String MODID = "jigsaw_pp";
 
-	public JigsawPpMod() {
-
-		IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
+	public JigsawPpMod(IEventBus bus, ModContainer container) {
 
 		ModItems.REGISTRY.register(bus);
 		ModBlocks.REGISTRY.register(bus);
 		ModTabs.REGISTRY.register(bus);
 		ModFluidTypes.REGISTRY.register(bus);
 		//ModParticles.REGISTRY.register(bus);
-		ModPaintings.REGISTRY.register(bus);
+		// ModPaintings: painting variants are a datapack registry since 1.21 (data/jigsaw_pp/painting_variant)
 		ModParticleTypes.REGISTRY.register(bus);
 		ModFluids.REGISTRY.register(bus);
 		ModSounds.REGISTRY.register(bus);
@@ -78,11 +76,13 @@ public class JigsawPpMod {
 		ModMenuTypes.REGISTRY.register(bus);
 		ModPoiTypes.POI_TYPES.register(bus);
 		ModPotions.register(bus);
+		ModArmorMaterials.register(bus);
 		ModMessages.register();
 		ModGameRules.register();
-		ModEnchantments.register(bus);
-		MinecraftForge.EVENT_BUS.register(this);
-		ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, ModServerConfigs.SPEC, "jigsaw-server.toml");
+		// ModEnchantments: enchantments are a datapack registry since 1.21 (data/jigsaw_pp/enchantment)
+		ModDataComponents.REGISTRY.register(bus);
+		NeoForge.EVENT_BUS.register(this);
+		container.registerConfig(ModConfig.Type.COMMON, ModServerConfigs.SPEC, "jigsaw-server.toml");
 
 
 
@@ -93,9 +93,10 @@ public class JigsawPpMod {
 	public static void queueServerWork(int tick, Runnable action) {
 		workQueue.add(new AbstractMap.SimpleEntry(action, tick));
 	}
+	// 1.20.1: TickEvent.ServerTickEvent with phase END -> ServerTickEvent.Post
 	@SubscribeEvent
-	public void tick(TickEvent.ServerTickEvent event) {
-		if (event.phase == TickEvent.Phase.END) {
+	public void tick(ServerTickEvent.Post event) {
+		{
 			List<AbstractMap.SimpleEntry<Runnable, Integer>> actions = new ArrayList<>();
 			workQueue.forEach(work -> {
 				work.setValue(work.getValue() - 1);
@@ -108,7 +109,7 @@ public class JigsawPpMod {
 	}
 
 
-	@Mod.EventBusSubscriber(modid = MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+	@EventBusSubscriber(modid = MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 	public static class ClientModEvents {
 		/**
 		 * @param event
@@ -120,12 +121,16 @@ public class JigsawPpMod {
             EntityRenders.registerEntityRenders();
 
             ItemBlockRenders.registerItemBlockRenders();
+		}
 
-			MenuScreens.register(ModMenuTypes.PURGEN_FACTORY_MENU.get(), PurgenFactoryScreen::new);
+		// 1.20.1: MenuScreens.register(...) in FMLClientSetupEvent
+		@SubscribeEvent
+		public static void onRegisterMenuScreens(RegisterMenuScreensEvent event) {
+			event.register(ModMenuTypes.PURGEN_FACTORY_MENU.get(), PurgenFactoryScreen::new);
 		}
 	}
 
-	@Mod.EventBusSubscriber(modid = MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.DEDICATED_SERVER)
+	@EventBusSubscriber(modid = MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.DEDICATED_SERVER)
 	public static class ServerModEvents {
 		@SubscribeEvent
 		public static void onServerSetup(FMLDedicatedServerSetupEvent event) {
@@ -135,8 +140,8 @@ public class JigsawPpMod {
 		}
 	}
 
-	@Mod.EventBusSubscriber(modid = MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
-	public class ModSetup {
+	@EventBusSubscriber(modid = MODID, bus = EventBusSubscriber.Bus.MOD)
+	public static class ModSetup {
 		@SubscribeEvent
 		public static void onCommonSetup(FMLCommonSetupEvent event) {
 			event.enqueueWork(PonosFluidInteractionHandler::registerInteractions);

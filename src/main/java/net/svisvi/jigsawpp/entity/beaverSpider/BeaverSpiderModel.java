@@ -134,18 +134,18 @@ public class BeaverSpiderModel<T extends Entity> extends HierarchicalModel<T> {
   }
 
 	@Override
-	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
-		head.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-		neck.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-		body.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-		rightHindLeg.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-		leftHindLeg.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-		rightMiddleHindLeg.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-		leftMiddleHindLeg.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-		rightMiddleFrontLeg.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-		leftMiddleFrontLeg.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-		rightFrontLeg.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-		leftFrontLeg.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
+		head.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
+		neck.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
+		body.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
+		rightHindLeg.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
+		leftHindLeg.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
+		rightMiddleHindLeg.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
+		leftMiddleHindLeg.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
+		rightMiddleFrontLeg.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
+		leftMiddleFrontLeg.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
+		rightFrontLeg.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
+		leftFrontLeg.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
 	}
 
 	@Override

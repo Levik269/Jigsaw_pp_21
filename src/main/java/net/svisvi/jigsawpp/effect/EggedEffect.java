@@ -19,15 +19,17 @@ public class EggedEffect extends MobEffect {
     }
 
     @Override
-    public void applyEffectTick(LivingEntity entity, int amplifier) {
+    public boolean applyEffectTick(LivingEntity entity, int amplifier) {
         if (entity.level().getBlockState(entity.getOnPos().below(2)).canOcclude()) {
             entity.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 10, 0, (false), (false)));
-            entity.removeEffect(ModEffects.EGGED.get());
+            entity.removeEffect(ModEffects.EGGED);
         }
+            // 1.20.1 returned void: the effect was never removed from here
+        return true;
     }
 
     @Override
-    public boolean isDurationEffectTick(int duration, int amplifier) {
+    public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
         return true;
     }
 }

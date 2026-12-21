@@ -1,5 +1,6 @@
 package net.svisvi.jigsawpp.item.slon_gun;
 
+import net.svisvi.jigsawpp.procedures.ut.LegacyItemHurt;
 import net.minecraft.advancements.critereon.ItemDurabilityTrigger;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -26,7 +27,7 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
-import net.minecraftforge.entity.IEntityAdditionalSpawnData;
+import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
 import net.svisvi.jigsawpp.entity.init.ModEntities;
 import net.svisvi.jigsawpp.entity.projectile.ExtinguisherProjectile;
 import net.svisvi.jigsawpp.entity.projectile.SlonProjectile;
@@ -58,7 +59,7 @@ public class SlonGunItem extends Item implements CustomArmPoseItem {
         return null;
     }
     @Override
-    public void appendHoverText(ItemStack itemstack, Level world, List<Component> list, TooltipFlag flag) {
+    public void appendHoverText(ItemStack itemstack, Item.TooltipContext world, List<Component> list, TooltipFlag flag) {
         super.appendHoverText(itemstack, world, list, flag);
         list.add(Component.translatable("item.jigsaw_pp.slon_gun.desc"));
     }
@@ -91,7 +92,7 @@ public class SlonGunItem extends Item implements CustomArmPoseItem {
         } else {
             int damage = itemuse.getDamageValue();
             if (damage < 999) {
-                if (itemuse.hurt(100, RandomSource.create(), null)) {
+                if (LegacyItemHurt.hurt(itemuse, 100, RandomSource.create(), null)) {
                     itemuse.shrink(0);
                     itemuse.setDamageValue(-10);
                 }

@@ -13,14 +13,14 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.projectile.ThrownTrident;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import net.svisvi.jigsawpp.JigsawPpMod;
 import net.svisvi.jigsawpp.entity.init.ModModelLayers;
 
 @OnlyIn(Dist.CLIENT)
 public class ThrownPlungerRenderer extends EntityRenderer<ThrownPlungerEntity> {
-    public static final ResourceLocation PLUNGER_LOCATION = new ResourceLocation("jigsaw_pp:textures/entity/plunger.png");
+    public static final ResourceLocation PLUNGER_LOCATION = ResourceLocation.parse("jigsaw_pp:textures/entity/plunger.png");
     private final PlungerModel model;
 
     public ThrownPlungerRenderer(EntityRendererProvider.Context pContext) {
@@ -33,7 +33,7 @@ public class ThrownPlungerRenderer extends EntityRenderer<ThrownPlungerEntity> {
         pPoseStack.mulPose(Axis.YP.rotationDegrees(Mth.lerp(pPartialTicks, pEntity.yRotO, pEntity.getYRot()) - 90.0F));
         pPoseStack.mulPose(Axis.ZP.rotationDegrees(Mth.lerp(pPartialTicks, pEntity.xRotO, pEntity.getXRot()) + 90.0F));
         VertexConsumer $$6 = ItemRenderer.getFoilBufferDirect(pBuffer, this.model.renderType(this.getTextureLocation(pEntity)), false, pEntity.isFoil());
-        this.model.renderToBuffer(pPoseStack, $$6, pPackedLight, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+        this.model.renderToBuffer(pPoseStack, $$6, pPackedLight, OverlayTexture.NO_OVERLAY, -1);
         pPoseStack.popPose();
         super.render(pEntity, pEntityYaw, pPartialTicks, pPoseStack, pBuffer, pPackedLight);
     }

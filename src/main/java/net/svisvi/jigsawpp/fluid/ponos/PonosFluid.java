@@ -6,7 +6,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.fluids.ForgeFlowingFluid;
+import net.neoforged.neoforge.fluids.BaseFlowingFluid;
 
 import net.svisvi.jigsawpp.fluid.init.ModFluidTypes;
 import net.svisvi.jigsawpp.fluid.init.ModFluids;
@@ -21,8 +21,8 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.svisvi.jigsawpp.item.init.ModItems;
 import net.svisvi.jigsawpp.particles.ModParticleTypes;
 
-public abstract class PonosFluid extends ForgeFlowingFluid {
-    public static final ForgeFlowingFluid.Properties PROPERTIES = new ForgeFlowingFluid.Properties(() -> ModFluidTypes.PONOS_TYPE.get(), () -> ModFluids.PONOS.get(), () -> ModFluids.FLOWING_PONOS.get())
+public abstract class PonosFluid extends BaseFlowingFluid {
+    public static final BaseFlowingFluid.Properties PROPERTIES = new BaseFlowingFluid.Properties(() -> ModFluidTypes.PONOS_TYPE.get(), () -> ModFluids.PONOS.get(), () -> ModFluids.FLOWING_PONOS.get())
             .explosionResistance(100f).tickRate(20).levelDecreasePerBlock(2).slopeFindDistance(6).bucket(() -> ModItems.PONOS_BUCKET.get()).block(() -> (LiquidBlock) ModBlocks.PONOS_FLUID_BLOCK.get());
 
     private PonosFluid() {

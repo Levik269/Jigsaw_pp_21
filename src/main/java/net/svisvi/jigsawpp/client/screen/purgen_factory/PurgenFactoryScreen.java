@@ -10,7 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraftforge.fluids.capability.templates.FluidTank;
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import net.svisvi.jigsawpp.JigsawPpMod;
 import net.svisvi.jigsawpp.client.screen.FluidTankRenderer;
 import net.svisvi.jigsawpp.procedures.ut.MouseUtil;
@@ -19,7 +19,7 @@ import java.util.Optional;
 
 public class PurgenFactoryScreen extends AbstractContainerScreen<PurgenFactoryMenu> {
     private static final ResourceLocation TEXTURE =
-            new ResourceLocation(JigsawPpMod.MODID, "textures/gui/purgen_factory_gui.png");
+            ResourceLocation.fromNamespaceAndPath(JigsawPpMod.MODID, "textures/gui/purgen_factory_gui.png");
     private FluidTankRenderer renderer;
 
     public PurgenFactoryScreen(PurgenFactoryMenu pMenu, Inventory pPlayerInventory, Component pTitle) {
@@ -47,7 +47,7 @@ public class PurgenFactoryScreen extends AbstractContainerScreen<PurgenFactoryMe
 
         pGuiGraphics.blit(TEXTURE, x, y, 0, 0, imageWidth, imageHeight);
         renderer.render(pGuiGraphics.pose(), x + 62, y + 11, menu.getFluidStack());
-        //pGuiGraphics.blit(new ResourceLocation(JigsawPpMod.MODID, "textures/gui/wide.png"), x+ 62, y+ 11, 0, 0, imageWidth, imageHeight);
+        //pGuiGraphics.blit(ResourceLocation.fromNamespaceAndPath(JigsawPpMod.MODID, "textures/gui/wide.png"), x+ 62, y+ 11, 0, 0, imageWidth, imageHeight);
     }
 
     private void renderProgressArrow(GuiGraphics pGuiGraphics, int x, int y){

@@ -101,12 +101,12 @@ public class AbstractEmitterEntity extends Entity implements TraceableEntity {
 
     // ========== Synced Data Setup ==========
     @Override
-    protected void defineSynchedData() {
-        this.entityData.define(DATA_RADIUS, DEFAULT_RADIUS);
-        this.entityData.define(DATA_DURATION, DEFAULT_DURATION);
-        this.entityData.define(DATA_WAITING, false);
-        this.entityData.define(DATA_PARTICLE, DEFAULT_PARTICLE);
-        this.entityData.define(DEBUG_MODE, false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(DATA_RADIUS, DEFAULT_RADIUS);
+        builder.define(DATA_DURATION, DEFAULT_DURATION);
+        builder.define(DATA_WAITING, false);
+        builder.define(DATA_PARTICLE, DEFAULT_PARTICLE);
+        builder.define(DEBUG_MODE, false);
     }
 
     // ========== Debug Mode ==========

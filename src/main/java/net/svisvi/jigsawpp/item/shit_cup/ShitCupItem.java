@@ -17,8 +17,8 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
-import net.minecraftforge.event.ForgeEventFactory;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.event.EventHooks;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.function.Supplier;
 
@@ -29,7 +29,7 @@ public class ShitCupItem extends BucketItem implements DispensibleContainerItem 
     public ShitCupItem(Fluid pContent, Item.Properties pProperties) {
         super(pContent, pProperties);
         this.content = pContent;
-        this.fluidSupplier = ForgeRegistries.FLUIDS.getDelegateOrThrow(pContent);
+        this.fluidSupplier = BuiltInRegistries.FLUID.getDelegateOrThrow(pContent);
     }
 
     public ShitCupItem(Supplier<? extends Fluid> supplier, Item.Properties builder) {
@@ -46,7 +46,7 @@ public class ShitCupItem extends BucketItem implements DispensibleContainerItem 
     public InteractionResultHolder<ItemStack> use(Level pLevel, Player pPlayer, InteractionHand pHand) {
         ItemStack itemstack = pPlayer.getItemInHand(pHand);
         BlockHitResult blockhitresult = getPlayerPOVHitResult(pLevel, pPlayer, this.content == Fluids.EMPTY ? net.minecraft.world.level.ClipContext.Fluid.SOURCE_ONLY : net.minecraft.world.level.ClipContext.Fluid.NONE);
-        InteractionResultHolder<ItemStack> ret = ForgeEventFactory.onBucketUse(pPlayer, pLevel, itemstack, blockhitresult);
+        InteractionResultHolder<ItemStack> ret = EventHooks.onBucketUse(pPlayer, pLevel, itemstack, blockhitresult);
         if (ret != null) {
             return ret;
         } else if (blockhitresult.getType() == HitResult.Type.MISS) {

@@ -12,7 +12,7 @@ import net.svisvi.jigsawpp.entity.init.ModModelLayers;
 public class BeaverSpiderRenderer extends MobRenderer <BeaverSpiderEntity, BeaverSpiderModel<BeaverSpiderEntity>>{
 
   
-	protected static final ResourceLocation Texture = new ResourceLocation(JigsawPpMod.MODID, "textures/entity/beaver_spider_model.png");
+	protected static final ResourceLocation Texture = ResourceLocation.fromNamespaceAndPath(JigsawPpMod.MODID, "textures/entity/beaver_spider_model.png");
 	public BeaverSpiderRenderer(Context context) {
 		super(context, new BeaverSpiderModel<>(context.bakeLayer(ModModelLayers.BEAVER_SPIDER_LAYER)), 1f);
 	}

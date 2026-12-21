@@ -18,7 +18,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.svisvi.jigsawpp.block.init.ModBlocks;
 import net.svisvi.jigsawpp.effect.init.ModEffects;
 import net.svisvi.jigsawpp.particles.ModParticleTypes;
@@ -45,7 +45,7 @@ public class RectalThrustEffect extends MobEffect {
     }
 
     @Override
-    public void applyEffectTick(LivingEntity pLivingEntity, int pAmplifier) {
+    public boolean applyEffectTick(LivingEntity pLivingEntity, int pAmplifier) {
         //pDuration is just a random number))) Don't use it in the logic
         if (workConditions(pLivingEntity)) {
             pLivingEntity.setDeltaMovement(new Vec3(pLivingEntity.getDeltaMovement().x, 1 * (pAmplifier + 1 * 0.4), pLivingEntity.getDeltaMovement().z));
@@ -56,17 +56,19 @@ public class RectalThrustEffect extends MobEffect {
 
 
                 if (!pLivingEntity.level().isClientSide()) {
-                    pLivingEntity.level().playSound(null, new BlockPos((int)pLivingEntity.getX(), (int)pLivingEntity.getY(), (int)pLivingEntity.getZ()), ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.ghast.shoot")), SoundSource.PLAYERS, 1, 1);
+                    pLivingEntity.level().playSound(null, new BlockPos((int)pLivingEntity.getX(), (int)pLivingEntity.getY(), (int)pLivingEntity.getZ()), BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.ghast.shoot")), SoundSource.PLAYERS, 1, 1);
                 } else {
-                    pLivingEntity.level().playLocalSound(pLivingEntity.getX(), pLivingEntity.getY(), pLivingEntity.getZ(), ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.ghast.shoot")), SoundSource.PLAYERS, 1, 1, false);
+                    pLivingEntity.level().playLocalSound(pLivingEntity.getX(), pLivingEntity.getY(), pLivingEntity.getZ(), BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.ghast.shoot")), SoundSource.PLAYERS, 1, 1, false);
                 }
         }
 
         super.applyEffectTick(pLivingEntity, pAmplifier);
+            // 1.20.1 returned void: the effect was never removed from here
+        return true;
     }
 
     @Override
-    public boolean isDurationEffectTick(int pDuration, int pAmplifier) {
+    public boolean shouldApplyEffectTickThisTick(int pDuration, int pAmplifier) {
         return true;
     }
 
@@ -80,8 +82,8 @@ public class RectalThrustEffect extends MobEffect {
         Level level = entity.level();
         boolean logic = false;
         if (entity instanceof LivingEntity le){
-            if (le.hasEffect(ModEffects.PURGATIVE.get())){
-                if (PurgativeEffect.shitConditions(le, le.getEffect(ModEffects.PURGATIVE.get()))){
+            if (le.hasEffect(ModEffects.PURGATIVE)){
+                if (PurgativeEffect.shitConditions(le, le.getEffect(ModEffects.PURGATIVE))){
                     return true;
                 }
             }

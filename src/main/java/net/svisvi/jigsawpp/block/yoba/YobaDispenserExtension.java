@@ -1,7 +1,8 @@
 package net.svisvi.jigsawpp.block.yoba;
 
+import net.neoforged.fml.common.EventBusSubscriber;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.BlockSource;
+import net.minecraft.core.dispenser.BlockSource;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
 import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
@@ -16,28 +17,28 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CarvedPumpkinBlock;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.svisvi.jigsawpp.block.init.ModBlocks;
 import net.svisvi.jigsawpp.entity.init.ModEntities;
 import net.svisvi.jigsawpp.entity.projectile.ExtinguisherProjectile;
 import net.svisvi.jigsawpp.item.init.ModItems;
 
-@Mod.EventBusSubscriber(bus = Mod.EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(bus = EventBusSubscriber.Bus.MOD)
 public class YobaDispenserExtension {
 
     static DispenseItemBehavior dispenseitembehavior1 = new DefaultDispenseItemBehavior() {
         public ItemStack execute(BlockSource p_123437_, ItemStack p_123438_) {
-            Level level = p_123437_.getLevel();
-            BlockPos blockpos = p_123437_.getPos().relative(p_123437_.getBlockState().getValue(DispenserBlock.FACING));
+            Level level = p_123437_.level();
+            BlockPos blockpos = p_123437_.pos().relative(p_123437_.state().getValue(DispenserBlock.FACING));
             YobaBlock carvedpumpkinblock = (YobaBlock) ModBlocks.YOBA.get();
             if (p_123438_.getItem() == ModItems.YOBA_POOP.get()) {
                 carvedpumpkinblock = (YobaPoopBlock) ModBlocks.YOBA_POOP.get();
             }
             if (level.isEmptyBlock(blockpos)) {
                 if (!level.isClientSide) {
-                    Direction facing = p_123437_.getBlockState().getValue(DispenserBlock.FACING); //костыльчик, потом надо пофиксить up & down колобку
+                    Direction facing = p_123437_.state().getValue(DispenserBlock.FACING); //костыльчик, потом надо пофиксить up & down колобку
                     if (facing == Direction.UP || facing == Direction.DOWN) {
                         Direction[] horizontalDirs = {Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST};
                         facing = horizontalDirs[level.random.nextInt(horizontalDirs.length)];
@@ -57,7 +58,7 @@ public class YobaDispenserExtension {
          * Play the dispense sound from the specified block.
          */
         protected void playSound(BlockSource p_123554_) {
-            p_123554_.getLevel().levelEvent(1018, p_123554_.getPos(), 0);
+            p_123554_.level().levelEvent(1018, p_123554_.pos(), 0);
         }
     };
 

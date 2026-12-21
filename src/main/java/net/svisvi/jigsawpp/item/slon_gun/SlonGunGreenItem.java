@@ -1,5 +1,6 @@
 package net.svisvi.jigsawpp.item.slon_gun;
 
+import net.svisvi.jigsawpp.procedures.ut.LegacyItemHurt;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.core.BlockPos;
@@ -53,7 +54,7 @@ public class SlonGunGreenItem extends Item implements CustomArmPoseItem {
         return null;
     }
     @Override
-    public void appendHoverText(ItemStack itemstack, Level world, List<Component> list, TooltipFlag flag) {
+    public void appendHoverText(ItemStack itemstack, Item.TooltipContext world, List<Component> list, TooltipFlag flag) {
         super.appendHoverText(itemstack, world, list, flag);
         list.add(Component.translatable("item.jigsaw_pp.slon_gun_green.desc"));
     }
@@ -87,7 +88,7 @@ public class SlonGunGreenItem extends Item implements CustomArmPoseItem {
         } else {
             int damage = itemuse.getDamageValue();
             if (damage < 999) {
-                if (itemuse.hurt(100, RandomSource.create(), null)) {
+                if (LegacyItemHurt.hurt(itemuse, 100, RandomSource.create(), null)) {
                     itemuse.shrink(0);
                     itemuse.setDamageValue(-10);
                 }

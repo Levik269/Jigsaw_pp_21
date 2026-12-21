@@ -8,7 +8,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.svisvi.jigsawpp.block.drist_tnt.IPoopExplosive;
 import net.svisvi.jigsawpp.block.init.ModBlocks;
 import net.svisvi.jigsawpp.particles.ModParticleTypes;
@@ -56,9 +56,9 @@ public class DristExplosion {
                             world.setBlock(BlockPos.containing(x + sx, y + sy, z + sz), ModBlocks.PONOS_FLUID_BLOCK.get().defaultBlockState(), 3);
                             world.addParticle(ModParticleTypes.POOP_BUBBLE.get(), x + sx, y + sy, z + sz, 0, 0, 0);
                             if (!world.isClientSide()) {
-                                world.playSound(null, BlockPos.containing(x + sx, y + sy, z + sz), ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.cow.milk")), SoundSource.BLOCKS, 0.1f, 1);
+                                world.playSound(null, BlockPos.containing(x + sx, y + sy, z + sz), BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.cow.milk")), SoundSource.BLOCKS, 0.1f, 1);
                             } else {
-                                world.playLocalSound(x + sx, y + sy, z + sz, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.cow.milk")), SoundSource.BLOCKS, 0.1f, 1, false);
+                                world.playLocalSound(x + sx, y + sy, z + sz, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.cow.milk")), SoundSource.BLOCKS, 0.1f, 1, false);
                             }
                         }
                     } else if ((world.getBlockState(BlockPos.containing(x + sx, y + sy, z + sz))).getBlock() instanceof IPoopExplosive pooper){

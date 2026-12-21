@@ -10,8 +10,8 @@ import net.minecraft.client.renderer.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import net.svisvi.jigsawpp.effect.init.ModEffects;
 import net.svisvi.jigsawpp.procedures.ut.PurgenApocalypseUtils;
 //import net.svisvi.jigsawpp.procedures.ut.PurgenEnvironmentHandler;
@@ -25,7 +25,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(LevelRenderer.class)
 public abstract class LevelRendererMixin {
     private static final ResourceLocation CUSTOM_SUN =
-            new ResourceLocation("jigsaw_pp:textures/environment/purgen_sun.png");
+            ResourceLocation.parse("jigsaw_pp:textures/environment/purgen_sun.png");
     private static final Vec3 BROWN_SKY_COLOR = new Vec3(0.4, 0.2, 0.0);
 
     @Shadow private ClientLevel level;

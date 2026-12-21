@@ -52,9 +52,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.IMinecartCollisionHandler;
-import net.minecraftforge.network.PacketDistributor;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.common.IMinecartCollisionHandler;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.svisvi.jigsawpp.block.init.ModBlocks;
 import net.svisvi.jigsawpp.entity.init.ModEntities;
 import net.svisvi.jigsawpp.item.init.ModItems;
@@ -296,16 +296,16 @@ public class RocketEntity extends Entity implements IRadioActivatable {
     }
 
     @Override
-    protected void defineSynchedData() {
-        this.entityData.define(DATA_ID_HURT, 0);
-        this.entityData.define(DATA_ID_HURTDIR, 1);
-        this.entityData.define(DATA_ID_DAMAGE, 0.0F);
-        this.entityData.define(DATA_ID_DISPLAY_BLOCK, Block.getId(Blocks.AIR.defaultBlockState()));
-        this.entityData.define(DATA_ID_DISPLAY_OFFSET, 6);
-        this.entityData.define(DATA_ID_CUSTOM_DISPLAY, false);
-        this.entityData.define(DATA_ID_POOPS, ItemStack.EMPTY);
-        this.entityData.define(DATA_ID_BOMB, ItemStack.EMPTY);
-        this.entityData.define(DATA_ID_NAMETAG, ItemStack.EMPTY);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(DATA_ID_HURT, 0);
+        builder.define(DATA_ID_HURTDIR, 1);
+        builder.define(DATA_ID_DAMAGE, 0.0F);
+        builder.define(DATA_ID_DISPLAY_BLOCK, Block.getId(Blocks.AIR.defaultBlockState()));
+        builder.define(DATA_ID_DISPLAY_OFFSET, 6);
+        builder.define(DATA_ID_CUSTOM_DISPLAY, false);
+        builder.define(DATA_ID_POOPS, ItemStack.EMPTY);
+        builder.define(DATA_ID_BOMB, ItemStack.EMPTY);
+        builder.define(DATA_ID_NAMETAG, ItemStack.EMPTY);
     }
 
     public boolean canCollideWith(Entity pEntity) {
@@ -668,9 +668,9 @@ public class RocketEntity extends Entity implements IRadioActivatable {
                     _level.sendParticles((SimpleParticleType) (ModParticleTypes.POOP.get()), x, (y - 4), z, 80, 0.3, 2, 0.3, 0.1);
                 if (this.getPersistentData().getDouble("rocket_counter1") % 5 == 0) {
                         if (!this.level().isClientSide()) {
-                            this.level().playSound(null, thisPos, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.cow.milk")), SoundSource.BLOCKS, 1, -1);
+                            this.level().playSound(null, thisPos, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.cow.milk")), SoundSource.BLOCKS, 1, -1);
                         } else {
-                            this.level().playLocalSound(x, y, z, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.cow.milk")), SoundSource.BLOCKS, 1, -1, false);
+                            this.level().playLocalSound(x, y, z, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.cow.milk")), SoundSource.BLOCKS, 1, -1, false);
                         }
 
                     if ((this.level().getBlockState(thisPos)).getBlock() instanceof AirBlock) {
@@ -707,9 +707,9 @@ public class RocketEntity extends Entity implements IRadioActivatable {
                     _level.sendParticles(ParticleTypes.POOF, x, y, z, 60, 2, 0.4, 2, 0.1);
                 if (this.getPersistentData().getDouble("rocket_counter1") % 5 == 0) {
                         if (!this.level().isClientSide()) {
-                            this.level().playSound(null, thisPos, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("block.wool.break")), SoundSource.BLOCKS, 1, -1);
+                            this.level().playSound(null, thisPos, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("block.wool.break")), SoundSource.BLOCKS, 1, -1);
                         } else {
-                            this.level().playLocalSound(x, y, z, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("block.wool.break")), SoundSource.BLOCKS, 1, -1, false);
+                            this.level().playLocalSound(x, y, z, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("block.wool.break")), SoundSource.BLOCKS, 1, -1, false);
                         }
 
                 }

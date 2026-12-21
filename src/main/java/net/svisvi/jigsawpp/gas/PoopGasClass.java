@@ -20,10 +20,10 @@ public class PoopGasClass extends EffectGasClass{
     public ParticleOptions particle = ModParticleTypes.POOP_CLOUD.get();
     public SoundEvent sound = SoundEvents.COW_MILK;
 
-    public List<MobEffectInstance> effectList = new ArrayList<MobEffectInstance>(Arrays.asList(new MobEffectInstance(ModEffects.POOP.get(), 60, 0)));
+    public List<MobEffectInstance> effectList = new ArrayList<MobEffectInstance>(Arrays.asList(new MobEffectInstance(ModEffects.POOP, 60, 0)));
 
     public PoopGasClass(){
-        this(ModParticleTypes.POOP_CLOUD.get(), SoundEvents.COW_MILK, new ArrayList<MobEffectInstance>(Arrays.asList(new MobEffectInstance(ModEffects.POOP.get(), 21, 0))));
+        this(ModParticleTypes.POOP_CLOUD.get(), SoundEvents.COW_MILK, new ArrayList<MobEffectInstance>(Arrays.asList(new MobEffectInstance(ModEffects.POOP, 21, 0))));
     }
 
     public PoopGasClass(MobEffectInstance poopEffect){
@@ -48,7 +48,7 @@ public class PoopGasClass extends EffectGasClass{
     @Override
     public boolean gasApplyCondition(Entity entity){
         if (entity instanceof LivingEntity livingEntity){
-            if (PoopEffect.poopAdditionConditionGasWay(entity, new MobEffectInstance(ModEffects.POOP.get()))){
+            if (PoopEffect.poopAdditionConditionGasWay(entity, new MobEffectInstance(ModEffects.POOP))){
                 return true;
             }
         }

@@ -1,5 +1,6 @@
 package net.svisvi.jigsawpp.block.factory_heater;
 
+import net.minecraft.world.item.Item;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -53,7 +54,7 @@ public class FactoryHeaterBlock extends Block implements FactoryHeatProducer {
         this.registerDefaultState(this.stateDefinition.any().setValue(IS_FURNACED, 0));
     }
     @Override
-    public void appendHoverText(ItemStack itemstack, BlockGetter world, List<Component> list, TooltipFlag flag) {
+    public void appendHoverText(ItemStack itemstack, Item.TooltipContext world, List<Component> list, TooltipFlag flag) {
         super.appendHoverText(itemstack, world, list, flag);
         list.add(Component.translatable("block.jigsaw_pp.factory_heater.desc"));
     }

@@ -74,11 +74,11 @@ import net.minecraft.world.level.NaturalSpawner;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.ForgeConfig;
-import net.minecraftforge.event.ForgeEventFactory;
+import net.neoforged.neoforge.common.NeoForgeConfig;
+import net.neoforged.neoforge.event.EventHooks;
 import net.minecraftforge.event.entity.living.ZombieEvent;
-import net.minecraftforge.eventbus.api.Event.Result;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.bus.api.Event.Result;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.svisvi.jigsawpp.entity.blabbit.BlabbitEntity;
 import net.svisvi.jigsawpp.entity.moss_elephant.MossElephantEntity;
 import net.svisvi.jigsawpp.item.init.ModItems;
@@ -132,11 +132,11 @@ public class BeaverZombieEntity extends Monster {
       return Monster.createMonsterAttributes().add(Attributes.FOLLOW_RANGE, 35.0).add(Attributes.MOVEMENT_SPEED, 0.23000000417232513).add(Attributes.ATTACK_DAMAGE, 3.0).add(Attributes.ARMOR, 2.0).add(Attributes.SPAWN_REINFORCEMENTS_CHANCE);
    }
 
-   protected void defineSynchedData() {
-      super.defineSynchedData();
-      this.getEntityData().define(DATA_BABY_ID, false);
-      this.getEntityData().define(DATA_SPECIAL_TYPE_ID, 0);
-      this.getEntityData().define(DATA_DROWNED_CONVERSION_ID, false);
+   protected void defineSynchedData(SynchedEntityData.Builder builder) {
+      super.defineSynchedData(builder);
+      builder.define(DATA_BABY_ID, false);
+      builder.define(DATA_SPECIAL_TYPE_ID, 0);
+      builder.define(DATA_DROWNED_CONVERSION_ID, false);
    }
 
    public boolean isUnderWaterConverting() {
@@ -251,26 +251,26 @@ public class BeaverZombieEntity extends Monster {
       int i = rand.nextInt(1, 3);
       switch (i) {
         case 1:
-          return ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("jigsaw_pp:beaverzombie_ambient_1"));
+          return BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("jigsaw_pp:beaverzombie_ambient_1"));
         
         case 2:
-          return ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("jigsaw_pp:beaverzombie_ambient_2"));
+          return BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("jigsaw_pp:beaverzombie_ambient_2"));
      
         case 3:
-          return ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("jigsaw_pp:beaverzombie_ambient_5"));
+          return BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("jigsaw_pp:beaverzombie_ambient_5"));
 
         default:
           break;
       }
-      return ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("jigsaw_pp:beaverzombie_ambient_1"));
+      return BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("jigsaw_pp:beaverzombie_ambient_1"));
   }
 
    protected SoundEvent getHurtSound(DamageSource pDamageSource) {
-      return ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("jigsaw_pp:beaverzombie_ambient_3"));
+      return BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("jigsaw_pp:beaverzombie_ambient_3"));
    }
 
    protected SoundEvent getDeathSound() {
-      return ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("jigsaw_pp:beaverzombie_ambient_4"));
+      return BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("jigsaw_pp:beaverzombie_ambient_4"));
    }
 
    protected SoundEvent getStepSound() {
@@ -319,7 +319,7 @@ public class BeaverZombieEntity extends Monster {
    public boolean killedEntity(ServerLevel pLevel, LivingEntity pEntity) {
       boolean flag = super.killedEntity(pLevel, pEntity);
       if ((pLevel.getDifficulty() == Difficulty.NORMAL || pLevel.getDifficulty() == Difficulty.HARD) && pEntity instanceof Villager villager) {
-         if (ForgeEventFactory.canLivingConvert(pEntity, EntityType.ZOMBIE_VILLAGER, (timer) -> {
+         if (EventHooks.canLivingConvert(pEntity, EntityType.ZOMBIE_VILLAGER, (timer) -> {
          })) {
             if (pLevel.getDifficulty() != Difficulty.HARD && this.random.nextBoolean()) {
                return flag;
@@ -332,7 +332,7 @@ public class BeaverZombieEntity extends Monster {
                zombievillager.setGossips((Tag)villager.getGossips().store(NbtOps.INSTANCE));
                zombievillager.setTradeOffers(villager.getOffers().createTag());
                zombievillager.setVillagerXp(villager.getVillagerXp());
-               ForgeEventFactory.onLivingConvert(pEntity, zombievillager);
+               EventHooks.onLivingConvert(pEntity, zombievillager);
                if (!this.isSilent()) {
                   pLevel.levelEvent((Player)null, 1026, this.blockPosition(), 0);
                }

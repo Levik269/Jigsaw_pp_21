@@ -16,9 +16,8 @@ import net.svisvi.jigsawpp.item.init.ModItems;
 import net.svisvi.jigsawpp.recipe.ElephantingRecipe;
 
 public class ElephantingCategory implements IRecipeCategory<ElephantingRecipe> {
-    public static final ResourceLocation UID = new ResourceLocation(JigsawPpMod.MODID, "elephanting");
-    public static final ResourceLocation TEXTURE = new ResourceLocation(JigsawPpMod.MODID,
-            "textures/gui/elephanting_gui.png");
+    public static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath(JigsawPpMod.MODID, "elephanting");
+    public static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(JigsawPpMod.MODID, "textures/gui/elephanting_gui.png");
     public static final RecipeType<ElephantingRecipe> ELEPHANTING_TYPE =
             new RecipeType<>(UID, ElephantingRecipe.class);
     private final IDrawable background;

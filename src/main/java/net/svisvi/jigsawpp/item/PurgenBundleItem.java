@@ -41,7 +41,7 @@ public class PurgenBundleItem extends BundleItem {
 
     public PurgenBundleItem() {
         super(new Item.Properties().stacksTo(1).rarity(Rarity.COMMON)
-                .food((new FoodProperties.Builder()).nutrition(0).saturationMod(0f).alwaysEat().meat()
+                .food((new FoodProperties.Builder()).nutrition(0).saturationModifier(0f).alwaysEdible()/* .meat(): since 1.20.5 -> item tag #minecraft:meat */
                         .build()));
     }
 
@@ -60,7 +60,7 @@ public class PurgenBundleItem extends BundleItem {
                     add(pStack, pSlot.safeInsert(p_150740_));
                 });
             } else if (itemstack.getItem().canFitInsideContainerItems()) {
-                if (itemstack.is(ItemTags.create(new ResourceLocation("jigsaw_pp:pilules")))) {
+                if (itemstack.is(ItemTags.create(ResourceLocation.parse("jigsaw_pp:pilules")))) {
                     int i = (MAX_WEIGHT - getContentWeight(pStack)) / getWeight(itemstack);
                     int j = add(pStack, pSlot.safeTake(itemstack.getCount(), i, pPlayer));
                     if (j > 0) {
@@ -82,7 +82,7 @@ public class PurgenBundleItem extends BundleItem {
                     pAccess.set(p_186347_);
                 });
             } else {
-                if (pOther.is(ItemTags.create(new ResourceLocation("jigsaw_pp:pilules")))) {
+                if (pOther.is(ItemTags.create(ResourceLocation.parse("jigsaw_pp:pilules")))) {
                     int i = add(pStack, pOther);
                     if (i > 0) {
                         this.playInsertSound(pPlayer);
@@ -201,7 +201,7 @@ public class PurgenBundleItem extends BundleItem {
     }
 
     private static int add(ItemStack pBundleStack, ItemStack pInsertedStack) {
-        if (!pInsertedStack.isEmpty() && pInsertedStack.is(ItemTags.create(new ResourceLocation("jigsaw_pp:pilules"))) && pInsertedStack.getItem().canFitInsideContainerItems()) {
+        if (!pInsertedStack.isEmpty() && pInsertedStack.is(ItemTags.create(ResourceLocation.parse("jigsaw_pp:pilules"))) && pInsertedStack.getItem().canFitInsideContainerItems()) {
             CompoundTag compoundtag = pBundleStack.getOrCreateTag();
             if (!compoundtag.contains(TAG_ITEMS)) {
                 compoundtag.put(TAG_ITEMS, new ListTag());
@@ -327,7 +327,7 @@ public class PurgenBundleItem extends BundleItem {
     /**
      * Allows items to add custom lines of information to the mouseover description.
      */
-    public void appendHoverText(ItemStack pStack, Level pLevel, List<Component> pTooltipComponents, TooltipFlag pIsAdvanced) {
+    public void appendHoverText(ItemStack pStack, Item.TooltipContext pLevel, List<Component> pTooltipComponents, TooltipFlag pIsAdvanced) {
         pTooltipComponents.add(Component.translatable("item.minecraft.bundle.fullness", getContentWeight(pStack), MAX_WEIGHT).withStyle(ChatFormatting.GRAY));
     }
 
@@ -352,7 +352,7 @@ public class PurgenBundleItem extends BundleItem {
 
     //Usage anim
     @Override
-    public int getUseDuration(ItemStack itemstack) {
+    public int getUseDuration(ItemStack itemstack, LivingEntity entity) {
         return 32;
     }
     public UseAnim getUseAnimation(ItemStack pStack) {

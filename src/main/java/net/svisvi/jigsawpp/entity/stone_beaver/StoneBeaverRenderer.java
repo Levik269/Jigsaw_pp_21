@@ -14,13 +14,13 @@ public class StoneBeaverRenderer extends MobRenderer<StoneBeaverEntity, StoneBea
         this.addLayer(new EyesLayer<StoneBeaverEntity, StoneBeaverModel<StoneBeaverEntity>>(this) {
             @Override
             public RenderType renderType() {
-                return RenderType.eyes(new ResourceLocation("jigsaw_pp:textures/entity/stone_beaver_2.png"));
+                return RenderType.eyes(ResourceLocation.parse("jigsaw_pp:textures/entity/stone_beaver_2.png"));
             }
         });
     }
 
     @Override
     public ResourceLocation getTextureLocation(StoneBeaverEntity entity) {
-        return new ResourceLocation("jigsaw_pp:textures/entity/stone_beaver.png");
+        return ResourceLocation.parse("jigsaw_pp:textures/entity/stone_beaver.png");
     }
 }

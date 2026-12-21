@@ -19,7 +19,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.svisvi.jigsawpp.procedures.radio.RadioUtils;
 
 import java.util.List;
@@ -31,7 +31,7 @@ public class DetonatorItem extends Item {
 
     }
     @Override
-    public void appendHoverText(ItemStack itemstack, Level world, List<Component> list, TooltipFlag flag) {
+    public void appendHoverText(ItemStack itemstack, Item.TooltipContext world, List<Component> list, TooltipFlag flag) {
         super.appendHoverText(itemstack, world, list, flag);
         list.add(Component.translatable("item.jigsaw_pp.detonator.desc"));
     }
@@ -41,9 +41,9 @@ public class DetonatorItem extends Item {
         RadioUtils.activateWithItem(pPlayer.getItemInHand(pUsedHand), pLevel, pPlayer.getOnPos(), pPlayer);
         pPlayer.getCooldowns().addCooldown(this, 150);
             if (!pLevel.isClientSide()) {
-                pLevel.playSound(null, pPlayer.getOnPos(), ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.villager.yes")), SoundSource.PLAYERS, 1, -1);
+                pLevel.playSound(null, pPlayer.getOnPos(), BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.villager.yes")), SoundSource.PLAYERS, 1, -1);
             } else {
-                pLevel.playLocalSound(pPlayer.getOnPos(), ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.villager.yes")), SoundSource.PLAYERS, 1, -1, false);
+                pLevel.playLocalSound(pPlayer.getOnPos(), BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.villager.yes")), SoundSource.PLAYERS, 1, -1, false);
             }
 
         if (pLevel instanceof ServerLevel _level)

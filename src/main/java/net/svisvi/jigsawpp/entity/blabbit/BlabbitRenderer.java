@@ -15,7 +15,7 @@ public class BlabbitRenderer extends MobRenderer<BlabbitEntity, BlabbitModel<Bla
     }
     @Override
     public ResourceLocation getTextureLocation(BlabbitEntity pEntity) {
-        return new ResourceLocation(JigsawPpMod.MODID, "textures/entity/blabbit.png");
+        return ResourceLocation.fromNamespaceAndPath(JigsawPpMod.MODID, "textures/entity/blabbit.png");
     }
 
     @Override

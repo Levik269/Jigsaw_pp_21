@@ -1,10 +1,11 @@
 package net.svisvi.jigsawpp.event;
 
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.eventbus.api.Event;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.bus.api.Event;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.block.Blocks;
@@ -32,14 +33,14 @@ import javax.annotation.Nullable;
 
 //ACHTUNG!!! VERY FUCKING MCREATOR LEGACY CODE!!! VERY SHITTY!!!!
 
-@Mod.EventBusSubscriber
+@EventBusSubscriber
 public class DiedWithPurgativeEvent {
     @SubscribeEvent
     public static void onEntityDeath(LivingDeathEvent event) {
         if (event != null && event.getEntity() != null) {
-            if (event.getEntity().hasEffect(ModEffects.PURGATIVE.get())){
+            if (event.getEntity().hasEffect(ModEffects.PURGATIVE)){
                 int amp = 2;
-                int effect_level = event.getEntity().getEffect(ModEffects.PURGATIVE.get()).getAmplifier() + 1;
+                int effect_level = event.getEntity().getEffect(ModEffects.PURGATIVE).getAmplifier() + 1;
                 if (!event.getEntity().level().isClientSide()) {
                     DristExplosion.harmfulDristExplode(event.getEntity().level(), event.getEntity().getOnPos(), amp * effect_level, Level.ExplosionInteraction.NONE, event.getEntity());
                 }

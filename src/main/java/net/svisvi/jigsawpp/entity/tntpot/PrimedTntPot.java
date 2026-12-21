@@ -37,8 +37,8 @@ public class PrimedTntPot extends Entity implements TraceableEntity {
         this.owner = pOwner;
     }
 
-    protected void defineSynchedData() {
-        this.entityData.define(DATA_FUSE_ID, 80);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(DATA_FUSE_ID, 80);
     }
 
     protected MovementEmission getMovementEmission() {

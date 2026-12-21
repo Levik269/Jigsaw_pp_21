@@ -1,5 +1,6 @@
 package net.svisvi.jigsawpp.item.pspack;
 
+import net.svisvi.jigsawpp.init.ModDataComponents;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -20,7 +21,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.svisvi.jigsawpp.entity.init.ModEntities;
 import net.svisvi.jigsawpp.entity.stone_beaver.StoneBeaverEntity;
 import net.svisvi.jigsawpp.item.init.ModItems;
@@ -34,8 +35,9 @@ public class BeaverStaffItem extends SwordItem {
         super(tier, 3, -3.4f, new Properties());
     }
 
-    public static Entity victim(ItemStack itemStack, ServerLevel level){return level.getEntity(itemStack.getOrCreateTag().getUUID("victim"));}
-    public static void setVictim(ItemStack itemStack, LivingEntity entity){itemStack.getOrCreateTag().putUUID("victim", entity.getUUID());}
+    // 1.20.1 CompoundTag#getUUID threw a NullPointerException when "victim" was never set; kept (see PORTING.md, bugs)
+    public static Entity victim(ItemStack itemStack, ServerLevel level){return level.getEntity(java.util.Objects.requireNonNull(itemStack.get(ModDataComponents.VICTIM)));}
+    public static void setVictim(ItemStack itemStack, LivingEntity entity){itemStack.set(ModDataComponents.VICTIM, entity.getUUID());}
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level pLevel, Player pPlayer, InteractionHand pUsedHand) {
@@ -53,9 +55,9 @@ public class BeaverStaffItem extends SwordItem {
                         _level.sendParticles(ParticleTypes.ANGRY_VILLAGER, beaver.getX(), beaver.getY(), beaver.getZ(), 10, 0.5, 0.5, 0.5, 0);
                     }
                     if (!pLevel.isClientSide()) {
-                        pLevel.playSound(null, beaver.getOnPos(), ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.ravager.roar")), SoundSource.BLOCKS, 1, 1);
+                        pLevel.playSound(null, beaver.getOnPos(), BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.ravager.roar")), SoundSource.BLOCKS, 1, 1);
                     } else {
-                        pLevel.playLocalSound(beaver.getOnPos(), ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.ravager.roar")), SoundSource.BLOCKS, 1, 1, false);
+                        pLevel.playLocalSound(beaver.getOnPos(), BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.ravager.roar")), SoundSource.BLOCKS, 1, 1, false);
 
                     }
                 }
@@ -74,9 +76,9 @@ public class BeaverStaffItem extends SwordItem {
                 _level.sendParticles(ParticleTypes.FLASH, pTarget.getX(), pTarget.getY(), pTarget.getZ(), 10, 0.5, 0.5, 0.5, 0);
 
             if (!level.isClientSide()) {
-                level.playSound(null, pTarget.getOnPos(), ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("block.respawn_anchor.charge")), SoundSource.BLOCKS, 1, 1);
+                level.playSound(null, pTarget.getOnPos(), BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("block.respawn_anchor.charge")), SoundSource.BLOCKS, 1, 1);
             } else {
-                level.playLocalSound(pTarget.getOnPos(), ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("block.respawn_anchor.charge")), SoundSource.BLOCKS, 1, 1, false);
+                level.playLocalSound(pTarget.getOnPos(), BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("block.respawn_anchor.charge")), SoundSource.BLOCKS, 1, 1, false);
 
             }
         }
@@ -84,7 +86,7 @@ public class BeaverStaffItem extends SwordItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack itemstack, Level world, List<Component> list, TooltipFlag flag) {
+    public void appendHoverText(ItemStack itemstack, Item.TooltipContext world, List<Component> list, TooltipFlag flag) {
         super.appendHoverText(itemstack, world, list, flag);
         list.add(Component.translatable("item.jigsaw_pp.beaver_staff.desc"));
     }

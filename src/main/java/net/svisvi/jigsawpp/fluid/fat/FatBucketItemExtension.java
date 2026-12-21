@@ -1,7 +1,8 @@
 package net.svisvi.jigsawpp.fluid.fat;
 
+import net.neoforged.fml.common.EventBusSubscriber;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.BlockSource;
+import net.minecraft.core.dispenser.BlockSource;
 import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
 import net.minecraft.core.dispenser.DispenseItemBehavior;
 import net.minecraft.world.entity.player.Player;
@@ -11,12 +12,12 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.svisvi.jigsawpp.item.init.ModItems;
 
-@Mod.EventBusSubscriber(bus = Mod.EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(bus = EventBusSubscriber.Bus.MOD)
 public class FatBucketItemExtension {
 
     static DispenseItemBehavior dispenseitembehavior1 = new DefaultDispenseItemBehavior() {
@@ -27,8 +28,8 @@ public class FatBucketItemExtension {
          */
         public ItemStack execute(BlockSource p_123561_, ItemStack p_123562_) {
             DispensibleContainerItem dispensiblecontaineritem = (DispensibleContainerItem)p_123562_.getItem();
-            BlockPos blockpos = p_123561_.getPos().relative(p_123561_.getBlockState().getValue(DispenserBlock.FACING));
-            Level level = p_123561_.getLevel();
+            BlockPos blockpos = p_123561_.pos().relative(p_123561_.state().getValue(DispenserBlock.FACING));
+            Level level = p_123561_.level();
             if (dispensiblecontaineritem.emptyContents((Player)null, level, blockpos, (BlockHitResult)null, p_123562_)) {
                 dispensiblecontaineritem.checkExtraContent((Player)null, level, p_123562_, blockpos);
                 return new ItemStack(Items.BUCKET);

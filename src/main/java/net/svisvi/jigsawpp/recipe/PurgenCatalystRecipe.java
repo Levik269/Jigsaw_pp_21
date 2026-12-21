@@ -112,7 +112,7 @@ public class PurgenCatalystRecipe implements Recipe<SimpleContainer> {
     }
     public static class Serializer implements RecipeSerializer<PurgenCatalystRecipe> {
         public static final Serializer INSTANCE = new Serializer();
-        public static final ResourceLocation ID = new ResourceLocation(JigsawPpMod.MODID, "purgen_catalyst");
+        public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(JigsawPpMod.MODID, "purgen_catalyst");
 
         @Override
         public PurgenCatalystRecipe fromJson(ResourceLocation pRecipeId, JsonObject pSerializedRecipe) {

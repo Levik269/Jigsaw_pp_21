@@ -13,14 +13,14 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.MinecraftForge;
+import net.neoforged.neoforge.common.NeoForge;
 import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraftforge.network.PlayMessages;
 import net.minecraftforge.network.NetworkHooks;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
 
 import net.minecraft.world.level.Level;
 import net.minecraft.world.item.ItemStack;
@@ -95,7 +95,7 @@ public class BeaverzookaEntity extends AbstractArrow implements ItemSupplier {
         entityarrow.setBaseDamage(damage);
         entityarrow.setKnockback(knockback);
         world.addFreshEntity(entityarrow);
-        world.playSound(null, entity.getX(), entity.getY(), entity.getZ(), ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.ghast.shoot")), SoundSource.PLAYERS, 1, 1f / (random.nextFloat() * 0.5f + 1) + (power / 2));
+        world.playSound(null, entity.getX(), entity.getY(), entity.getZ(), BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.ghast.shoot")), SoundSource.PLAYERS, 1, 1f / (random.nextFloat() * 0.5f + 1) + (power / 2));
         return entityarrow;
     }
 
@@ -110,7 +110,7 @@ public class BeaverzookaEntity extends AbstractArrow implements ItemSupplier {
         entityarrow.setKnockback(1);
         entityarrow.setCritArrow(false);
         entity.level().addFreshEntity(entityarrow);
-        entity.level().playSound(null, entity.getX(), entity.getY(), entity.getZ(), ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.ghast.shoot")), SoundSource.PLAYERS, 1, 1f / (new Random().nextFloat() * 0.5f + 1));
+        entity.level().playSound(null, entity.getX(), entity.getY(), entity.getZ(), BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.ghast.shoot")), SoundSource.PLAYERS, 1, 1f / (new Random().nextFloat() * 0.5f + 1));
         return entityarrow;
     }
 
@@ -135,7 +135,7 @@ public class BeaverzookaEntity extends AbstractArrow implements ItemSupplier {
 
             public void start(LevelAccessor world, int waitTicks) {
                 this.waitTicks = waitTicks;
-                MinecraftForge.EVENT_BUS.register(this);
+                NeoForge.EVENT_BUS.register(this);
                 this.world = world;
             }
 
@@ -151,7 +151,7 @@ public class BeaverzookaEntity extends AbstractArrow implements ItemSupplier {
             private void run() {
                 if (!immediatesourceentity.level().isClientSide())
                     immediatesourceentity.discard();
-                MinecraftForge.EVENT_BUS.unregister(this);
+                NeoForge.EVENT_BUS.unregister(this);
             }
         }.start(world, 110);
         immediatesourceentity.setNoGravity((true));
@@ -177,8 +177,8 @@ public class BeaverzookaEntity extends AbstractArrow implements ItemSupplier {
     }
     public static HashSet<TagKey<Block>> notReplaceableTags = new HashSet<TagKey<Block>>();
     static {
-        notReplaceableTags.add(BlockTags.create(new ResourceLocation("forge:barrels/wooden")));
-        notReplaceableTags.add(BlockTags.create(new ResourceLocation("forge:chests/wooden")));
+        notReplaceableTags.add(BlockTags.create(ResourceLocation.parse("forge:barrels/wooden")));
+        notReplaceableTags.add(BlockTags.create(ResourceLocation.parse("forge:chests/wooden")));
     }
     public static HashSet<SoundType> replaceableSoundTypes = new HashSet<SoundType>();
     static {
@@ -245,9 +245,9 @@ public class BeaverzookaEntity extends AbstractArrow implements ItemSupplier {
 
                 world.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
                 if (!world.isClientSide()) {
-                    world.playSound(null, pos, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("block.wood.step")), SoundSource.BLOCKS, 1, 1);
+                    world.playSound(null, pos, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("block.wood.step")), SoundSource.BLOCKS, 1, 1);
                 } else {
-                    world.playLocalSound(pos, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("block.wood.step")), SoundSource.BLOCKS, 1, 1, false);
+                    world.playLocalSound(pos, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("block.wood.step")), SoundSource.BLOCKS, 1, 1, false);
                 }
                 if (world instanceof ServerLevel _level)
                     _level.sendParticles(ParticleTypes.CRIT, pos.getX(), pos.getY(), pos.getZ(), 2, 0.1, 0.1, 0.1, 0);

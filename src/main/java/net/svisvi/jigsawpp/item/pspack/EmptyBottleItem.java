@@ -1,5 +1,8 @@
 package net.svisvi.jigsawpp.item.pspack;
 
+import net.minecraft.world.level.block.Block;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -17,13 +20,12 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraftforge.items.ItemHandlerHelper;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.svisvi.jigsawpp.item.init.ModItems;
 
 public class EmptyBottleItem extends SwordItem {
-    public EmptyBottleItem() {
-        super(new Tier() {
+    private static final Tier TIER = new Tier() {
             public int getUses() {
                 return 100;
             }
@@ -36,9 +38,10 @@ public class EmptyBottleItem extends SwordItem {
                 return 0f;
             }
 
-            public int getLevel() {
-                return 2;
-            }
+            // 1.20.1: getLevel() = 2; Forge 1.20.1 treated an unsorted tier by vanilla level rules
+			public TagKey<Block> getIncorrectBlocksForDrops() {
+				return BlockTags.INCORRECT_FOR_IRON_TOOL;
+			}
 
             public int getEnchantmentValue() {
                 return 2;
@@ -47,7 +50,10 @@ public class EmptyBottleItem extends SwordItem {
             public Ingredient getRepairIngredient() {
                 return Ingredient.of(new ItemStack(Blocks.GREEN_STAINED_GLASS));
             }
-        }, 3, -2.4f, new Properties());
+        };
+
+    public EmptyBottleItem() {
+        super(TIER, new Properties().attributes(SwordItem.createAttributes(TIER, 3, -2.4f)));
     }
     @Override
     public boolean hurtEnemy(ItemStack itemstack, LivingEntity entity, LivingEntity sourceentity) {
@@ -62,9 +68,9 @@ public class EmptyBottleItem extends SwordItem {
             itemstack.shrink(1);
             if (world instanceof Level _level) {
                 if (!_level.isClientSide()) {
-                    _level.playSound(null, BlockPos.containing(x, y, z), ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("block.glass.break")), SoundSource.PLAYERS, 1, 1);
+                    _level.playSound(null, BlockPos.containing(x, y, z), BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("block.glass.break")), SoundSource.PLAYERS, 1, 1);
                 } else {
-                    _level.playLocalSound(x, y, z, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("block.glass.break")), SoundSource.PLAYERS, 1, 1, false);
+                    _level.playLocalSound(x, y, z, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("block.glass.break")), SoundSource.PLAYERS, 1, 1, false);
                 }
             }
             if (world.isClientSide())

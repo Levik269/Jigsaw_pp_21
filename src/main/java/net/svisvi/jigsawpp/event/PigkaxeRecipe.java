@@ -1,5 +1,6 @@
 package net.svisvi.jigsawpp.event;
 
+import net.neoforged.fml.common.EventBusSubscriber;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -7,11 +8,11 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.items.ItemHandlerHelper;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.eventbus.api.Event;
-import net.minecraftforge.event.entity.living.LivingAttackEvent;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.bus.api.Event;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.item.ItemStack;
@@ -30,7 +31,7 @@ import javax.annotation.Nullable;
 
 import java.util.Iterator;
 // ACHTUNG!!! MCREATOR CODE LEGACY
-@Mod.EventBusSubscriber
+@EventBusSubscriber
 public class PigkaxeRecipe {
     @SubscribeEvent
     public static void onEntityAttacked(LivingAttackEvent event) {
@@ -83,10 +84,10 @@ public class PigkaxeRecipe {
 //                || (sourceentity instanceof LivingEntity _livEnt ? _livEnt.getOffhandItem() : ItemStack.EMPTY).getItem() == Blocks.LIGHTNING_ROD.asItem())
 //                && entity instanceof Pig
 //                && !(sourceentity instanceof ServerPlayer _plr && _plr.level() instanceof ServerLevel
-//                ? _plr.getAdvancements().getOrStartProgress(_plr.server.getAdvancements().getAdvancement(new ResourceLocation("jigsaw:pigkaxeachievement"))).isDone()
+//                ? _plr.getAdvancements().getOrStartProgress(_plr.server.getAdvancements().getAdvancement(ResourceLocation.parse("jigsaw:pigkaxeachievement"))).isDone()
 //                : false)) {
 //            if (sourceentity instanceof ServerPlayer _player) {
-//                Advancement _adv = _player.server.getAdvancements().getAdvancement(new ResourceLocation("jigsaw:pigkaxeachievement"));
+//                Advancement _adv = _player.server.getAdvancements().getAdvancement(ResourceLocation.parse("jigsaw:pigkaxeachievement"));
 //                AdvancementProgress _ap = _player.getAdvancements().getOrStartProgress(_adv);
 //                if (!_ap.isDone()) {
 //                    Iterator _iterator = _ap.getRemainingCriteria().iterator();

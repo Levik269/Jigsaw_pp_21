@@ -27,8 +27,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraftforge.items.ItemStackHandler;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.items.ItemStackHandler;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.svisvi.jigsawpp.entity.beaver_zombie.BeaverZombieEntity;
 import net.svisvi.jigsawpp.entity.blabbit.BlabbitEntity;
 import net.svisvi.jigsawpp.entity.init.ModEntities;
@@ -51,7 +51,7 @@ public class MossElephantEntity extends Animal {
 
     private final ItemStackHandler itemHandler = new ItemStackHandler(2);
 
-    private static final Set<ResourceLocation> SPAWN_BIOMES = Set.of(new ResourceLocation("beach"), new ResourceLocation("swamp"));
+    private static final Set<ResourceLocation> SPAWN_BIOMES = Set.of(ResourceLocation.withDefaultNamespace("beach"), ResourceLocation.withDefaultNamespace("swamp"));
 
     private int craftingCooldown = 0;
     public static void init() {
@@ -126,12 +126,12 @@ public class MossElephantEntity extends Animal {
     //decorative stuff
     @Override
     public SoundEvent getHurtSound(DamageSource ds) {
-        return ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("block.moss.place"));
+        return BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("block.moss.place"));
     }
 
     @Override
     public SoundEvent getDeathSound() {
-        return ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("block.moss.break"));
+        return BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("block.moss.break"));
     }
 
     @Override
@@ -212,9 +212,9 @@ public class MossElephantEntity extends Animal {
                 }
                 if (world instanceof Level _level) {
                     if (!_level.isClientSide()) {
-                        _level.playSound(null, new BlockPos((int)x, (int)y, (int)z), ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.cow.milk")), SoundSource.NEUTRAL, 1, 1);
+                        _level.playSound(null, new BlockPos((int)x, (int)y, (int)z), BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.cow.milk")), SoundSource.NEUTRAL, 1, 1);
                     } else {
-                        _level.playLocalSound(x, y, z, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.cow.milk")), SoundSource.NEUTRAL, 1, 1, false);
+                        _level.playLocalSound(x, y, z, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.cow.milk")), SoundSource.NEUTRAL, 1, 1, false);
                     }
                 }
             }
@@ -245,9 +245,9 @@ public class MossElephantEntity extends Animal {
                 }
                 if (world instanceof ServerLevel _level) {
                     if (!_level.isClientSide()) {
-                        _level.playSound(null, BlockPos.containing(x, y, z), ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("jigsaw_pp:moss_elephant_proot")), SoundSource.NEUTRAL, 1, -1);
+                        _level.playSound(null, BlockPos.containing(x, y, z), BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("jigsaw_pp:moss_elephant_proot")), SoundSource.NEUTRAL, 1, -1);
                     } else {
-                        _level.playLocalSound(x, y, z, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("jigsaw_pp:moss_elephant_proot")), SoundSource.NEUTRAL, 1, -1, false);
+                        _level.playLocalSound(x, y, z, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("jigsaw_pp:moss_elephant_proot")), SoundSource.NEUTRAL, 1, -1, false);
                     }
                 }
             } else {
@@ -256,9 +256,9 @@ public class MossElephantEntity extends Animal {
                 }
                 if (world instanceof ServerLevel _level) {
                     if (!_level.isClientSide()) {
-                        _level.playSound(null, BlockPos.containing(x, y, z), ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("jigsaw_pp:moss_elephant_angry_proot")), SoundSource.NEUTRAL, 1, -1);
+                        _level.playSound(null, BlockPos.containing(x, y, z), BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("jigsaw_pp:moss_elephant_angry_proot")), SoundSource.NEUTRAL, 1, -1);
                     } else {
-                        _level.playLocalSound(x, y, z, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("jigsaw_pp:moss_elephant_angry_proot")), SoundSource.NEUTRAL, 1, -1, false);
+                        _level.playLocalSound(x, y, z, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("jigsaw_pp:moss_elephant_angry_proot")), SoundSource.NEUTRAL, 1, -1, false);
                     }
                 }
             }

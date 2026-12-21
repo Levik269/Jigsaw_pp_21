@@ -17,7 +17,7 @@ public class BlackTeapodSpiderRender extends MobRenderer<BlackTeapodSpider, Teap
 
     @Override
     public ResourceLocation getTextureLocation(BlackTeapodSpider pEntity) {
-        return new ResourceLocation(JigsawPpMod.MODID, "textures/entity/black_kettlespider.png");
+        return ResourceLocation.fromNamespaceAndPath(JigsawPpMod.MODID, "textures/entity/black_kettlespider.png");
     }
 
 //  @Override

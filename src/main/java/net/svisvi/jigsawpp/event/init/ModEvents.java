@@ -1,14 +1,15 @@
 package net.svisvi.jigsawpp.event.init;
 
+import net.neoforged.fml.common.EventBusSubscriber;
 import com.google.common.eventbus.Subscribe;
 
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraftforge.event.entity.SpawnPlacementRegisterEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 import net.svisvi.jigsawpp.JigsawPpMod;
 import net.svisvi.jigsawpp.entity.beaver_zombie.beaver_zombie_spawner.BeaverZombieSpawner;
 import net.svisvi.jigsawpp.entity.blabbit.BlabbitEntity;
@@ -16,7 +17,7 @@ import net.svisvi.jigsawpp.entity.gentleman.GentleManWatchingEntity;
 import net.svisvi.jigsawpp.entity.init.ModEntities;
 import net.svisvi.jigsawpp.entity.stone_beaver.StoneBeaverEntity;
 
-@Mod.EventBusSubscriber(modid = JigsawPpMod.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = JigsawPpMod.MODID, bus = EventBusSubscriber.Bus.MOD)
 public class ModEvents {
 //    @SubscribeEvent
 //    public static void entityAttributeEvent(EntityAttributeCreationEvent event){

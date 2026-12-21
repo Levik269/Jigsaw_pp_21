@@ -1,21 +1,22 @@
 package net.svisvi.jigsawpp.event;
 
+import net.neoforged.fml.common.EventBusSubscriber;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.eventbus.api.Event;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.bus.api.Event;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 import net.svisvi.jigsawpp.effect.init.ModEffects;
 import net.svisvi.jigsawpp.item.armor.SuicideVestItem;
 import net.svisvi.jigsawpp.item.init.ModItems;
 import net.svisvi.jigsawpp.procedures.ut.DristExplosion;
 
 
-@Mod.EventBusSubscriber
+@EventBusSubscriber
 public class DiedWithVestEvent {
     @SubscribeEvent
     public static void onEntityDeath(LivingDeathEvent event) {

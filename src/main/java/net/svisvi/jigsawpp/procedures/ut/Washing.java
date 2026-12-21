@@ -7,7 +7,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.LevelAccessor;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.svisvi.jigsawpp.effect.init.ModEffects;
 
 import java.util.logging.Level;
@@ -16,7 +16,7 @@ public class Washing {
 
     public static void wash(LivingEntity entity){
         if (!PoopProtectionArmorConditions.isProtectedFromLiquid(entity)){
-            entity.removeEffect(ModEffects.POOP.get());
+            entity.removeEffect(ModEffects.POOP);
         }
     }
     public static void washEffect(BlockPos pPos, net.minecraft.world.level.Level world) {
@@ -32,9 +32,9 @@ public class Washing {
 
 
             if (!world.isClientSide()) {
-                world.playSound(null, BlockPos.containing(x, y, z), ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("item.bucket.empty")), SoundSource.NEUTRAL, 2, 1);
+                world.playSound(null, BlockPos.containing(x, y, z), BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("item.bucket.empty")), SoundSource.NEUTRAL, 2, 1);
             } else {
-                world.playLocalSound(x, y, z, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("item.bucket.empty")), SoundSource.NEUTRAL, 2, 1, false);
+                world.playLocalSound(x, y, z, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("item.bucket.empty")), SoundSource.NEUTRAL, 2, 1, false);
             }
 
     }

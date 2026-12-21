@@ -1,6 +1,8 @@
 
 package net.svisvi.jigsawpp.item.armor;
 
+import net.svisvi.jigsawpp.item.init.ModArmorMaterials;
+import net.minecraft.world.item.Item;
 
 import com.google.common.collect.Iterables;
 import net.minecraft.client.Minecraft;
@@ -20,8 +22,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.client.extensions.common.IClientItemExtensions;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.svisvi.jigsawpp.effect.init.ModEffects;
 import net.svisvi.jigsawpp.entity.armor.HitlerNoseModel;
 import net.svisvi.jigsawpp.entity.armor.JotaroHatModel;
@@ -36,47 +38,17 @@ import java.util.function.Consumer;
 
 public abstract class HitlerNoseItem extends ArmorItem {
     public HitlerNoseItem(Type type, Properties properties) {
-        super(new ArmorMaterial() {
-            @Override
-            public int getDurabilityForType(Type type) {
-                return new int[]{13, 15, 16, 80}[type.getSlot().getIndex()];
-            }
+        super(ModArmorMaterials.HITLER_NOSE, type, ModArmorMaterials.durability(properties, getDurabilityForType(type)));
+    }
 
-            @Override
-            public int getDefenseForType(Type type) {
-                return new int[]{0, 0, 0, 1}[type.getSlot().getIndex()];
-            }
+    // 1.20.1: ArmorMaterial#getDurabilityForType; since 1.21 durability is set in Item.Properties
+    public static int getDurabilityForType(ArmorItem.Type type) {
+        return new int[]{13, 15, 16, 80}[type.getSlot().getIndex()];
+    }
 
-            @Override
-            public int getEnchantmentValue() {
-                return 4;
-            }
-
-            @Override
-            public SoundEvent getEquipSound() {
-                return Objects.requireNonNull(ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("jigsaw_pp:fart")));
-            }
-
-            @Override
-            public Ingredient getRepairIngredient() {
-                return Ingredient.of();
-            }
-
-            @Override
-            public String getName() {
-                return "hitler_nose";
-            }
-
-            @Override
-            public float getToughness() {
-                return 0f;
-            }
-
-            @Override
-            public float getKnockbackResistance() {
-                return 0f;
-            }
-        }, type, properties);
+    // 1.20.1: ArmorMaterial#getDefenseForType; used by ModArmorMaterials.HITLER_NOSE
+    public static int getDefenseForType(ArmorItem.Type type) {
+        return new int[]{0, 0, 0, 1}[type.getSlot().getIndex()];
     }
 
     public static class Helmet extends HitlerNoseItem {
@@ -106,13 +78,13 @@ public abstract class HitlerNoseItem extends ArmorItem {
         }
 
         @Override
-        public void appendHoverText(ItemStack itemstack, Level world, List<Component> list, TooltipFlag flag) {
+        public void appendHoverText(ItemStack itemstack, Item.TooltipContext world, List<Component> list, TooltipFlag flag) {
             super.appendHoverText(itemstack, world, list, flag);
         }
 
         @Override
-        public String getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, String type) {
-            return "jigsaw_pp:textures/models/armor/hitler_nose.png";
+        public ResourceLocation getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer, boolean innerModel) {
+            return ResourceLocation.parse("jigsaw_pp:textures/models/armor/hitler_nose.png");
         }
         @Override
         public void inventoryTick(ItemStack itemstack, Level world, Entity entity, int slot, boolean selected) {

@@ -1,5 +1,6 @@
 package net.svisvi.jigsawpp.effect;
 
+import net.svisvi.jigsawpp.procedures.ut.LegacyItemHurt;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -40,16 +41,18 @@ public class PurgativeEffect extends MobEffect {
     }
 
     @Override
-    public void applyEffectTick(LivingEntity pLivingEntity, int pAmplifier) {
+    public boolean applyEffectTick(LivingEntity pLivingEntity, int pAmplifier) {
         //pDuration is just a random number))) Don't use it in the logic
-        shit(pLivingEntity, new MobEffectInstance(ModEffects.PURGATIVE.get(), 21, pAmplifier));
+        shit(pLivingEntity, new MobEffectInstance(ModEffects.PURGATIVE, 21, pAmplifier));
 
 
         super.applyEffectTick(pLivingEntity, pAmplifier);
+            // 1.20.1 returned void: the effect was never removed from here
+        return true;
     }
 
     @Override
-    public boolean isDurationEffectTick(int pDuration, int pAmplifier) {
+    public boolean shouldApplyEffectTickThisTick(int pDuration, int pAmplifier) {
         return true;
     }
 
@@ -150,7 +153,7 @@ public class PurgativeEffect extends MobEffect {
                 //pants "issue"
                 if (mobEffectInstance.getAmplifier() >= 2) {
                     ItemStack _ist = (entity instanceof LivingEntity _entGetArmor ? _entGetArmor.getItemBySlot(EquipmentSlot.LEGS) : ItemStack.EMPTY);
-                    if (_ist.hurt(1, RandomSource.create(), null)) {
+                    if (LegacyItemHurt.hurt(_ist, 1, RandomSource.create(), null)) {
                         _ist.shrink(1);
                         _ist.setDamageValue(0);
                     }
@@ -165,7 +168,7 @@ public class PurgativeEffect extends MobEffect {
             }
 
         } else {
-            PoopEffect.addEffectInnerWay(entity, new MobEffectInstance(ModEffects.POOP.get(), 21, 0));
+            PoopEffect.addEffectInnerWay(entity, new MobEffectInstance(ModEffects.POOP, 21, 0));
         }
     }
 }

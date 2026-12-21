@@ -1,5 +1,6 @@
 package net.svisvi.jigsawpp.item;
 
+import net.minecraft.tags.TagKey;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -23,7 +24,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.svisvi.jigsawpp.procedures.ut.Carbonise;
 import org.jetbrains.annotations.NotNull;
 
@@ -32,8 +33,7 @@ import java.util.Random;
 
 
 public class TeapotDrillItem extends PickaxeItem {
-    public TeapotDrillItem() {
-        super(new Tier() {
+    private static final Tier TIER = new Tier() {
             public int getUses() {
                 return 2048;
             }
@@ -46,9 +46,10 @@ public class TeapotDrillItem extends PickaxeItem {
                 return 2f;
             }
 
-            public int getLevel() {
-                return 2;
-            }
+            // 1.20.1: getLevel() = 2; Forge 1.20.1 treated an unsorted tier by vanilla level rules
+			public TagKey<Block> getIncorrectBlocksForDrops() {
+				return BlockTags.INCORRECT_FOR_IRON_TOOL;
+			}
 
             public int getEnchantmentValue() {
                 return 20;
@@ -57,12 +58,15 @@ public class TeapotDrillItem extends PickaxeItem {
             public Ingredient getRepairIngredient() {
                 return Ingredient.of();
             }
-        }, 2, -2.6f, new Properties());
+        };
+
+    public TeapotDrillItem() {
+        super(TIER, new Properties().attributes(DiggerItem.createAttributes(TIER, 2, -2.6f)));
 
     }
 
     @Override
-    public void appendHoverText(ItemStack itemstack, Level world, List<Component> list, TooltipFlag flag) {
+    public void appendHoverText(ItemStack itemstack, Item.TooltipContext world, List<Component> list, TooltipFlag flag) {
         super.appendHoverText(itemstack, world, list, flag);
         list.add(Component.translatable("item.jigsaw_pp.teapot_drill.desc"));
     }
@@ -112,7 +116,7 @@ public class TeapotDrillItem extends PickaxeItem {
             for (int index1 = 0; index1 < 3; index1++) {
                 if (i != 0 || j != 0) {
                     if (entity.getXRot() > 40 || entity.getXRot() < -40) {
-                        if ((world.getBlockState(BlockPos.containing(x + i, y, z + j))).is(BlockTags.create(new ResourceLocation((tag).toLowerCase(java.util.Locale.ENGLISH))))) {
+                        if ((world.getBlockState(BlockPos.containing(x + i, y, z + j))).is(BlockTags.create(ResourceLocation.parse((tag).toLowerCase(java.util.Locale.ENGLISH))))) {
                             {
                                 BlockPos _pos = BlockPos.containing(x + i, y, z + j);
                                 Block.dropResources(world.getBlockState(_pos), world, BlockPos.containing(x, y, z), null);
@@ -120,7 +124,7 @@ public class TeapotDrillItem extends PickaxeItem {
                             }
                         }
                     } else if ((entity.getDirection()).getAxis() == Direction.Axis.Z) {
-                        if ((world.getBlockState(BlockPos.containing(x + i, y + j, z))).is(BlockTags.create(new ResourceLocation((tag).toLowerCase(java.util.Locale.ENGLISH))))) {
+                        if ((world.getBlockState(BlockPos.containing(x + i, y + j, z))).is(BlockTags.create(ResourceLocation.parse((tag).toLowerCase(java.util.Locale.ENGLISH))))) {
                             {
                                 BlockPos _pos = BlockPos.containing(x + i, y + j, z);
                                 Block.dropResources(world.getBlockState(_pos), world, BlockPos.containing(x, y, z), null);
@@ -128,7 +132,7 @@ public class TeapotDrillItem extends PickaxeItem {
                             }
                         }
                     } else if ((entity.getDirection()).getAxis() == Direction.Axis.X) {
-                        if ((world.getBlockState(BlockPos.containing(x, y + j, z + i))).is(BlockTags.create(new ResourceLocation((tag).toLowerCase(java.util.Locale.ENGLISH))))) {
+                        if ((world.getBlockState(BlockPos.containing(x, y + j, z + i))).is(BlockTags.create(ResourceLocation.parse((tag).toLowerCase(java.util.Locale.ENGLISH))))) {
                             {
                                 BlockPos _pos = BlockPos.containing(x, y + j, z + i);
                                 Block.dropResources(world.getBlockState(_pos), world, BlockPos.containing(x, y, z), null);
@@ -145,9 +149,9 @@ public class TeapotDrillItem extends PickaxeItem {
         if (pLevel instanceof ServerLevel _level)
             _level.sendParticles(ParticleTypes.POOF, pPos.getX(), pPos.getY(), pPos.getZ(), 5, 0.1, 0.1, 0.1, 0);
             if (!pLevel.isClientSide()) {
-                pLevel.playSound(null, pPos, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("block.lava.extinguish")), SoundSource.BLOCKS, 1, 2);
+                pLevel.playSound(null, pPos, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("block.lava.extinguish")), SoundSource.BLOCKS, 1, 2);
             } else {
-                pLevel.playLocalSound(pPos, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("block.lava.extinguish")), SoundSource.BLOCKS, 1, 2, false);
+                pLevel.playLocalSound(pPos, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("block.lava.extinguish")), SoundSource.BLOCKS, 1, 2, false);
             }
 
         return super.mineBlock(pStack, pLevel, pState, pPos, pEntityLiving);

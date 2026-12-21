@@ -48,10 +48,10 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.DungeonHooks;
-import net.minecraftforge.common.IForgeShearable;
-import net.minecraftforge.items.ItemStackHandler;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.common.DungeonHooks;
+import net.neoforged.neoforge.common.IShearable;
+import net.neoforged.neoforge.items.ItemStackHandler;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.svisvi.jigsawpp.entity.beaver_zombie.BeaverZombieEntity;
 import net.svisvi.jigsawpp.entity.init.ModEntities;
 import net.svisvi.jigsawpp.item.init.ModItems;
@@ -62,7 +62,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
-public class BlabbitEntity extends Monster implements IForgeShearable, Shearable {
+public class BlabbitEntity extends Monster implements IShearable, Shearable {
     private static final EntityDataAccessor<Boolean> JUMPING =
             SynchedEntityData.defineId(BlabbitEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> FORCE_JUMP =
@@ -83,14 +83,14 @@ public class BlabbitEntity extends Monster implements IForgeShearable, Shearable
 
     private final ItemStackHandler itemHandler = new ItemStackHandler(2);
 
-    //private static final Set<ResourceLocation> SPAWN_BIOMES = Set.of(new ResourceLocation("beach"), new ResourceLocation("swamp"));
+    //private static final Set<ResourceLocation> SPAWN_BIOMES = Set.of(ResourceLocation.withDefaultNamespace("beach"), ResourceLocation.withDefaultNamespace("swamp"));
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(JUMPING, false);
-        this.entityData.define(FORCE_JUMP, false);
-        this.entityData.define(FEAR, false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(JUMPING, false);
+        builder.define(FORCE_JUMP, false);
+        builder.define(FEAR, false);
     }
 
     public void setJumping_1(boolean jumping){
@@ -311,9 +311,9 @@ public class BlabbitEntity extends Monster implements IForgeShearable, Shearable
         BlockPos pPos = BlockPos.containing(vec3.x, vec3.y, vec3.z);
         if (world instanceof Level _level) {
             if (!_level.isClientSide()) {
-                _level.playSound(null, pPos, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.husk.converted_to_zombie")), SoundSource.HOSTILE, 1, 1);
+                _level.playSound(null, pPos, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.husk.converted_to_zombie")), SoundSource.HOSTILE, 1, 1);
             } else {
-                _level.playLocalSound(pPos, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.husk.converted_to_zombie")), SoundSource.HOSTILE, 1, 1, false);
+                _level.playLocalSound(pPos, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.husk.converted_to_zombie")), SoundSource.HOSTILE, 1, 1, false);
             }
         }
         if (world instanceof ServerLevel _level)
@@ -370,7 +370,7 @@ public class BlabbitEntity extends Monster implements IForgeShearable, Shearable
 
     @Override
     public SoundEvent getDeathSound() {
-        return ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("jigsaw_pp:blabbit_live_2"));
+        return BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("jigsaw_pp:blabbit_live_2"));
     }
     @Override
     public SoundEvent getAmbientSound() {
@@ -381,7 +381,7 @@ public class BlabbitEntity extends Monster implements IForgeShearable, Shearable
     public SoundEvent getRandomSound(){
         Random random = new Random();
         int rand = random.nextInt(4);
-        return ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("jigsaw_pp:blabbit_live_" + Integer.toString(rand)));
+        return BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("jigsaw_pp:blabbit_live_" + Integer.toString(rand)));
     }
 
     @Override

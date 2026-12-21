@@ -16,11 +16,11 @@ public class TallowItem extends Item {
     public TallowItem(){
         super(new Properties().stacksTo(64).rarity(Rarity.COMMON)
                 .food((new FoodProperties.Builder()).nutrition(8)
-                        .saturationMod(1.2f).alwaysEat().meat().build()));
+                        .saturationModifier(1.2f).alwaysEdible()/* .meat(): since 1.20.5 -> item tag #minecraft:meat */.build()));
     }
 
     @Override
-    public void appendHoverText(ItemStack itemstack, Level world, List<Component> list, TooltipFlag flag) {
+    public void appendHoverText(ItemStack itemstack, Item.TooltipContext world, List<Component> list, TooltipFlag flag) {
         super.appendHoverText(itemstack, world, list, flag);
     }
 }

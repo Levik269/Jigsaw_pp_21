@@ -17,13 +17,13 @@ import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import net.svisvi.jigsawpp.entity.jetstream_chair.JetstreamChairEntity;
 
 @OnlyIn(Dist.CLIENT)
 public class JetstreamChairRenderer extends EntityRenderer<JetstreamChairEntity> {
-    private static final ResourceLocation MINECART_LOCATION = new ResourceLocation("jigsaw_pp:textures/entity/jetstream_chair.png");
+    private static final ResourceLocation MINECART_LOCATION = ResourceLocation.parse("jigsaw_pp:textures/entity/jetstream_chair.png");
     protected final EntityModel<JetstreamChairEntity> model;
     private final BlockRenderDispatcher blockRenderer;
 
@@ -98,7 +98,7 @@ public class JetstreamChairRenderer extends EntityRenderer<JetstreamChairEntity>
         pPoseStack.translate(0f, -1.125f, 0f);
         this.model.setupAnim(pEntity, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
         VertexConsumer $$24 = pBuffer.getBuffer(this.model.renderType(this.getTextureLocation(pEntity)));
-        this.model.renderToBuffer(pPoseStack, $$24, pPackedLight, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+        this.model.renderToBuffer(pPoseStack, $$24, pPackedLight, OverlayTexture.NO_OVERLAY, -1);
         pPoseStack.popPose();
     }
 

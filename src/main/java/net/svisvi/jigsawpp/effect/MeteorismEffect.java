@@ -7,7 +7,7 @@ import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.svisvi.jigsawpp.entity.emitters.FartGasEmitterEntity;
 import net.svisvi.jigsawpp.init.ModSounds;
 
@@ -34,7 +34,7 @@ public class MeteorismEffect extends MobEffect {
     }
 
     @Override
-    public void applyEffectTick(LivingEntity pLivingEntity, int pAmplifier) {
+    public boolean applyEffectTick(LivingEntity pLivingEntity, int pAmplifier) {
 
         Level level = pLivingEntity.level();
         if (pLivingEntity.level().random.nextInt(50) >= 46 ) {
@@ -51,10 +51,12 @@ public class MeteorismEffect extends MobEffect {
 
 
         super.applyEffectTick(pLivingEntity, pAmplifier);
+            // 1.20.1 returned void: the effect was never removed from here
+        return true;
     }
 
     @Override
-    public boolean isDurationEffectTick(int pDuration, int pAmplifier) {
+    public boolean shouldApplyEffectTickThisTick(int pDuration, int pAmplifier) {
         return true;
     }
 

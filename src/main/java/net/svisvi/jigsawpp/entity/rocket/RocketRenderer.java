@@ -21,14 +21,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.ForgeHooksClient;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.client.ClientHooks;
 
 @OnlyIn(Dist.CLIENT)
 public class RocketRenderer extends EntityRenderer<RocketEntity> {
-    private static final ResourceLocation MINECART_LOCATION = new ResourceLocation("jigsaw_pp:textures/entity/rocket_open.png");
-    private static final ResourceLocation MINECART_LOCATION_CLOSED = new ResourceLocation("jigsaw_pp:textures/entity/rocket_closed.png");
+    private static final ResourceLocation MINECART_LOCATION = ResourceLocation.parse("jigsaw_pp:textures/entity/rocket_open.png");
+    private static final ResourceLocation MINECART_LOCATION_CLOSED = ResourceLocation.parse("jigsaw_pp:textures/entity/rocket_closed.png");
 
     protected final EntityModel<RocketEntity> model;
     private final BlockRenderDispatcher blockRenderer;
@@ -128,7 +128,7 @@ public class RocketRenderer extends EntityRenderer<RocketEntity> {
         pPoseStack.translate(0f, -1.125f, 0f);
         this.model.setupAnim(pEntity, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
         VertexConsumer $$24 = pBuffer.getBuffer(this.model.renderType(this.getTextureLocation(pEntity)));
-        this.model.renderToBuffer(pPoseStack, $$24, pPackedLight, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+        this.model.renderToBuffer(pPoseStack, $$24, pPackedLight, OverlayTexture.NO_OVERLAY, -1);
 
         // Render bomb (TNT) if present
         ItemStack bombStack = pEntity.getBomb();

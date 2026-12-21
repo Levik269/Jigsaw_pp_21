@@ -1,9 +1,10 @@
 package net.svisvi.jigsawpp.event.init;
 
-import net.minecraftforge.client.event.EntityRenderersEvent;
-import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 import net.svisvi.jigsawpp.JigsawPpMod;
 import net.svisvi.jigsawpp.client.gui.BeaverSODOverlay;
 import net.svisvi.jigsawpp.client.gui.PoopOverlay;
@@ -24,7 +25,7 @@ import net.svisvi.jigsawpp.entity.rocket.RocketModel;
 import net.svisvi.jigsawpp.entity.stone_beaver.StoneBeaverModel;
 import net.svisvi.jigsawpp.entity.teapod.teapodSpider.TeapodSpiderModel;
 
-@Mod.EventBusSubscriber(modid = JigsawPpMod.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = JigsawPpMod.MODID, bus = EventBusSubscriber.Bus.MOD)
 public class ModEventBusClientEvents {
 
     @SubscribeEvent

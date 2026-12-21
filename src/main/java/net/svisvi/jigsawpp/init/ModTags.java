@@ -12,7 +12,7 @@ public class ModTags {
     public static class Blocks{
         //public static final TagKey<Block> NAME = tag("abas");
         private static TagKey<Block> tag(String name){
-            return BlockTags.create(new ResourceLocation(JigsawPpMod.MODID, name));
+            return BlockTags.create(ResourceLocation.fromNamespaceAndPath(JigsawPpMod.MODID, name));
         }
     }
 
@@ -26,7 +26,7 @@ public class ModTags {
         public static final TagKey<Item> PURGEN_CATALYSTS = tag("purgen_catalysts");
         public static final TagKey<Item> PILULES = tag("pilules");
         private static TagKey<Item> tag(String name){
-            return ItemTags.create(new ResourceLocation(JigsawPpMod.MODID, name));
+            return ItemTags.create(ResourceLocation.fromNamespaceAndPath(JigsawPpMod.MODID, name));
         }
     }
 }

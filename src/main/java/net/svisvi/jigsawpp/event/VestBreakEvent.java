@@ -1,15 +1,16 @@
 package net.svisvi.jigsawpp.event;
 
+import net.neoforged.fml.common.EventBusSubscriber;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.event.entity.living.LivingDamageEvent;
-import net.minecraftforge.event.entity.living.LivingEquipmentChangeEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 import net.svisvi.jigsawpp.item.armor.SuicideVestItem;
 
 
-@Mod.EventBusSubscriber
+@EventBusSubscriber
 public class VestBreakEvent {
     @SubscribeEvent
     public static void onEntityDeath(LivingEquipmentChangeEvent event) {

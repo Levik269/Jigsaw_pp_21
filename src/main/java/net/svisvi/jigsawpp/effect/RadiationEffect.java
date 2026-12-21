@@ -42,16 +42,18 @@ public class RadiationEffect extends MobEffect {
     }
 
     @Override
-    public void applyEffectTick(LivingEntity pLivingEntity, int pAmplifier) {
+    public boolean applyEffectTick(LivingEntity pLivingEntity, int pAmplifier) {
         //pDuration is just a random number))) Don't use it in the logic
-        radPiska(pLivingEntity, new MobEffectInstance(ModEffects.RADIATION.get(), 21, pAmplifier), pLivingEntity.level());
+        radPiska(pLivingEntity, new MobEffectInstance(ModEffects.RADIATION, 21, pAmplifier), pLivingEntity.level());
 
 
         super.applyEffectTick(pLivingEntity, pAmplifier);
+            // 1.20.1 returned void: the effect was never removed from here
+        return true;
     }
 
     @Override
-    public boolean isDurationEffectTick(int pDuration, int pAmplifier) {
+    public boolean shouldApplyEffectTickThisTick(int pDuration, int pAmplifier) {
         return true;
     }
 

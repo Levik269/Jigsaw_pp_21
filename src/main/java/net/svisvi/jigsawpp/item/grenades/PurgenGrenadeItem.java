@@ -1,5 +1,7 @@
 package net.svisvi.jigsawpp.item.grenades;
 
+import net.svisvi.jigsawpp.init.ModDataComponents;
+import net.minecraft.world.item.Item;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
@@ -30,15 +32,15 @@ public class PurgenGrenadeItem extends AbstractGrenadeItem{
     }
 
     public static void setAmplifier(int purity, ItemStack itemStack){
-        itemStack.getOrCreateTag().putInt("amplifier", purity);
+        itemStack.set(ModDataComponents.AMPLIFIER, purity);
     }
     public static int getAmplifier(ItemStack itemStack){
-        return itemStack.getOrCreateTag().getInt("amplifier");
+        return itemStack.getOrDefault(ModDataComponents.AMPLIFIER, 0);
     }
 
 
     @Override
-    public void appendHoverText(ItemStack pStack, @Nullable Level pLevel, List<Component> pTooltipComponents, TooltipFlag pIsAdvanced) {
+    public void appendHoverText(ItemStack pStack, Item.TooltipContext pLevel, List<Component> pTooltipComponents, TooltipFlag pIsAdvanced) {
         super.appendHoverText(pStack, pLevel, pTooltipComponents, pIsAdvanced);
         pTooltipComponents.add(getPurgenLocalisationFromAmp(getAmplifier(pStack)));
     }

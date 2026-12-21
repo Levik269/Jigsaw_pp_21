@@ -12,7 +12,7 @@ import net.svisvi.jigsawpp.entity.gentleman.GentleManWatchingEntity;
 import net.svisvi.jigsawpp.entity.init.ModModelLayers;
 
 public abstract class AbstractGentleManWatchingRenderer <T extends GentleManWatchingEntity, M extends GentlemanModel<T>> extends HumanoidMobRenderer<T, M> {
-    private static final ResourceLocation TEXTURE = new ResourceLocation(JigsawPpMod.MODID,"textures/entity/gentleman.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(JigsawPpMod.MODID, "textures/entity/gentleman.png");
 
     protected AbstractGentleManWatchingRenderer (EntityRendererProvider.Context pContext, M pModel, M pInnerModel, M pOuterModel) {
         super(pContext, pModel, 0.5F);

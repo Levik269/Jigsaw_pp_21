@@ -10,7 +10,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.svisvi.jigsawpp.item.init.ModItems;
 import net.svisvi.jigsawpp.procedures.ut.RegistriesGoon;
 
@@ -77,7 +77,7 @@ public class PurgenManBlessingEffect extends MobEffect {
 //
 //    private void handleMobSlotReplacement(LivingEntity entity, ItemStack original, ItemStack replacement) {
 //        // For mobs, we need to use the capability system
-//        entity.getCapability(ForgeCapabilities.ITEM_HANDLER).ifPresent(handler -> {
+//        entity.getCapability(Capabilities.ITEM_HANDLER).ifPresent(handler -> {
 //            for (int i = 0; i < handler.getSlots(); i++) {
 //                if (handler.getStackInSlot(i) == original) {
 //                    handler.extractItem(i, original.getCount(), false);
@@ -122,7 +122,7 @@ public class PurgenManBlessingEffect extends MobEffect {
 //    }
 
     @Override
-    public boolean isDurationEffectTick(int pDuration, int pAmplifier) {
+    public boolean shouldApplyEffectTickThisTick(int pDuration, int pAmplifier) {
         return true;
     }
 

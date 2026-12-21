@@ -1,5 +1,9 @@
 package net.svisvi.jigsawpp.item;
 
+import net.svisvi.jigsawpp.procedures.ut.LegacyItemHurt;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -14,7 +18,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraftforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.svisvi.jigsawpp.effect.init.ModEffects;
 import net.svisvi.jigsawpp.init.ModSounds;
 import net.svisvi.jigsawpp.item.init.ModItems;
@@ -22,8 +26,7 @@ import net.svisvi.jigsawpp.item.init.ModItems;
 import java.util.List;
 
 public class PooPickaxeItem extends PickaxeItem {
-    public PooPickaxeItem() {
-        super(new Tier() {
+    private static final Tier TIER = new Tier() {
             public int getUses() {
                 return 1;
             }
@@ -36,9 +39,10 @@ public class PooPickaxeItem extends PickaxeItem {
                 return 2f;
             }
 
-            public int getLevel() {
-                return 2;
-            }
+            // 1.20.1: getLevel() = 2; Forge 1.20.1 treated an unsorted tier by vanilla level rules
+			public TagKey<Block> getIncorrectBlocksForDrops() {
+				return BlockTags.INCORRECT_FOR_IRON_TOOL;
+			}
 
             public int getEnchantmentValue() {
                 return 2;
@@ -47,8 +51,11 @@ public class PooPickaxeItem extends PickaxeItem {
             public Ingredient getRepairIngredient() {
                 return Ingredient.of(new ItemStack(ModItems.SWEET_BREAD.get()));
             }
-        }, 1, -3f, new Properties().food((new FoodProperties.Builder()).nutrition(1)
-                .saturationMod(0.1f).alwaysEat().meat().build()));
+        };
+
+    public PooPickaxeItem() {
+        super(TIER, new Properties().food((new FoodProperties.Builder()).nutrition(1)
+                .saturationModifier(0.1f).alwaysEdible()/* .meat(): since 1.20.5 -> item tag #minecraft:meat */.build()).attributes(DiggerItem.createAttributes(TIER, 1, -3f)));
     }
 
     @Override
@@ -70,7 +77,7 @@ public class PooPickaxeItem extends PickaxeItem {
     }
 
     @Override
-    public int getUseDuration(ItemStack itemstack) {
+    public int getUseDuration(ItemStack itemstack, LivingEntity entity) {
         return 32;
     }
     public void releaseUsing(ItemStack pStack, Level pLevel, LivingEntity pLivingEntity, int pTimeCharged) {
@@ -86,7 +93,7 @@ public class PooPickaxeItem extends PickaxeItem {
     }
 
 //    @Override
-//    public void appendHoverText(ItemStack itemstack, Level world, List<Component> list, TooltipFlag flag) {
+//    public void appendHoverText(ItemStack itemstack, Item.TooltipContext world, List<Component> list, TooltipFlag flag) {
 //        super.appendHoverText(itemstack, world, list, flag);
 //        list.add(Component.translatable("item.jigsaw_pp.pigkaxe.desc"));
 //    }
@@ -96,7 +103,7 @@ public class PooPickaxeItem extends PickaxeItem {
         //super.finishUsingItem()
 //        pLevel.playSound((Player)null, this.getX(), this.getY(), this.getZ(), this.getEatingSound(pFood), SoundSource.NEUTRAL, 1.0F, 1.0F + (pLevel.random.nextFloat() - pLevel.random.nextFloat()) * 0.4F);
         if (!(entity instanceof Player) || !((Player)entity).getAbilities().instabuild) {
-            if (itemstack.hurt(5, RandomSource.create(), null)) {
+            if (LegacyItemHurt.hurt(itemstack, 5, RandomSource.create(), null)) {
                 itemstack.shrink(1);
                 itemstack.setDamageValue(0);
                 if (entity instanceof Player _player) {
@@ -113,7 +120,7 @@ public class PooPickaxeItem extends PickaxeItem {
                 if ((entity instanceof Player _plr ? _plr.getFoodData().getFoodLevel() : 0) + ModItems.POO_PICKAXE.get().getFoodProperties().getNutrition() <= 20) {
                     if (entity instanceof Player _player) {
                         _player.getFoodData().setFoodLevel(((entity instanceof Player _plr ? _plr.getFoodData().getFoodLevel() : 0) + ModItems.POO_PICKAXE.get().getFoodProperties().getNutrition()));
-                        _player.addEffect(new MobEffectInstance(ModEffects.POOP.get(), 40, 0));
+                        _player.addEffect(new MobEffectInstance(ModEffects.POOP, 40, 0));
                     }
                 }
             }

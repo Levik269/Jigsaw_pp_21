@@ -18,8 +18,8 @@ public class FriedSoupItem extends Item {
     public FriedSoupItem(){
         super(new Properties().stacksTo(16).rarity(Rarity.COMMON)
                 .food((new FoodProperties.Builder()).nutrition(3)
-                        .saturationMod(0.4f).alwaysEat().meat()
-                        .effect(new MobEffectInstance(ModEffects.METEORISM.get(), 300, 0), 1F)
+                        .saturationModifier(0.4f).alwaysEdible()/* .meat(): since 1.20.5 -> item tag #minecraft:meat */
+                        .effect(new MobEffectInstance(ModEffects.METEORISM, 300, 0), 1F)
                         .effect(new MobEffectInstance(MobEffects.DARKNESS, 200, 0), 1F)
                         .effect(new MobEffectInstance(MobEffects.CONFUSION, 340, 0), 1F)
                         .build()));
@@ -27,7 +27,7 @@ public class FriedSoupItem extends Item {
 
     }
     @Override
-    public void appendHoverText(ItemStack itemstack, Level world, List<Component> list, TooltipFlag flag) {
+    public void appendHoverText(ItemStack itemstack, Item.TooltipContext world, List<Component> list, TooltipFlag flag) {
         super.appendHoverText(itemstack, world, list, flag);
         list.add(Component.translatable("item.jigsaw_pp.fried_soup.desc"));
     }

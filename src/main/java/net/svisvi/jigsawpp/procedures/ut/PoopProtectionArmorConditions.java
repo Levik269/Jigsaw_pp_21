@@ -1,5 +1,6 @@
 package net.svisvi.jigsawpp.procedures.ut;
 
+import net.svisvi.jigsawpp.procedures.ut.LegacyItemHurt;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.Entity;
@@ -21,11 +22,11 @@ public class PoopProtectionArmorConditions {
         //checking for single items
         for (int i = 0; i < 4; i++) {
 
-            if ((entity instanceof LivingEntity _entGetArmor ? temp = _entGetArmor.getItemBySlot(slotNames.get(i)) : ItemStack.EMPTY).is(ItemTags.create(new ResourceLocation("jigsaw_pp:poop_protective_liquid_one")))) {
+            if ((entity instanceof LivingEntity _entGetArmor ? temp = _entGetArmor.getItemBySlot(slotNames.get(i)) : ItemStack.EMPTY).is(ItemTags.create(ResourceLocation.parse("jigsaw_pp:poop_protective_liquid_one")))) {
                 items.add(temp);
                 action(entity, items, "liquid");
                 return true;
-            } else if ((entity instanceof LivingEntity _entGetArmor ? temp = _entGetArmor.getItemBySlot(slotNames.get(i)) : ItemStack.EMPTY).is(ItemTags.create(new ResourceLocation("jigsaw_pp:poop_protective_liquid_full")))){
+            } else if ((entity instanceof LivingEntity _entGetArmor ? temp = _entGetArmor.getItemBySlot(slotNames.get(i)) : ItemStack.EMPTY).is(ItemTags.create(ResourceLocation.parse("jigsaw_pp:poop_protective_liquid_full")))){
                 //counting not single items
                 items.add(temp);
 
@@ -56,11 +57,11 @@ public class PoopProtectionArmorConditions {
         //checking for single items
         for (int i = 0; i < 4; i++) {
 
-            if ((entity instanceof LivingEntity _entGetArmor ? temp = _entGetArmor.getItemBySlot(slotNames.get(i)) : ItemStack.EMPTY).is(ItemTags.create(new ResourceLocation("jigsaw_pp:poop_protective_gas_one")))) {
+            if ((entity instanceof LivingEntity _entGetArmor ? temp = _entGetArmor.getItemBySlot(slotNames.get(i)) : ItemStack.EMPTY).is(ItemTags.create(ResourceLocation.parse("jigsaw_pp:poop_protective_gas_one")))) {
                 items.add(temp);
                 action(entity, items, "gas");
                 return true;
-            } else if ((entity instanceof LivingEntity _entGetArmor ? temp = _entGetArmor.getItemBySlot(slotNames.get(i)) : ItemStack.EMPTY).is(ItemTags.create(new ResourceLocation("jigsaw_pp:poop_protective_gas_full")))){
+            } else if ((entity instanceof LivingEntity _entGetArmor ? temp = _entGetArmor.getItemBySlot(slotNames.get(i)) : ItemStack.EMPTY).is(ItemTags.create(ResourceLocation.parse("jigsaw_pp:poop_protective_gas_full")))){
                 //counting not single items
                 items.add(temp);
 
@@ -107,7 +108,7 @@ public class PoopProtectionArmorConditions {
             if (entity.level().random.nextInt(100) >= 96)
             {
                 ItemStack _ist = itemStack;
-                if (_ist.hurt(2, entity.level().random, null)) {
+                if (LegacyItemHurt.hurt(_ist, 2, entity.level().random, null)) {
                     _ist.shrink(1);
                     _ist.setDamageValue(0);
                 }

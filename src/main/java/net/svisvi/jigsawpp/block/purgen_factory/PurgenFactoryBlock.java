@@ -36,12 +36,12 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.capability.IFluidHandler;
-import net.minecraftforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.minecraftforge.network.NetworkHooks;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.svisvi.jigsawpp.block.entity.PurgenFactoryBlockEntity;
 import org.jetbrains.annotations.Nullable;
 import net.svisvi.jigsawpp.block.entity.init.ModBlockEntities;
@@ -87,7 +87,7 @@ public class PurgenFactoryBlock extends BaseEntityBlock {
     }
 
     @Override
-    public void appendHoverText(ItemStack itemstack, BlockGetter world, List<Component> list, TooltipFlag flag) {
+    public void appendHoverText(ItemStack itemstack, Item.TooltipContext world, List<Component> list, TooltipFlag flag) {
         super.appendHoverText(itemstack, world, list, flag);
         list.add(Component.translatable("block.jigsaw_pp.purgen_factory.desc"));
         list.add(Component.translatable("block.jigsaw_pp.purgen_factory.desc_two"));
@@ -119,7 +119,7 @@ public class PurgenFactoryBlock extends BaseEntityBlock {
 //    @Override
 //    public boolean canHarvestBlock(BlockState state, BlockGetter world, BlockPos pos, Player player) {
 //        if (player.getInventory().getSelected().getItem() instanceof TieredItem tieredItem)
-//            return tieredItem.getTier().getLevel() >= 0 && player.getInventory().getSelected().is(ItemTags.create(new ResourceLocation("forge:pickaxes")));
+//            return tieredItem.getTier().getLevel() >= 0 && player.getInventory().getSelected().is(ItemTags.create(ResourceLocation.parse("forge:pickaxes")));
 //        return false;
 //    }
 
@@ -187,9 +187,9 @@ public class PurgenFactoryBlock extends BaseEntityBlock {
                     pf.FLUID_TANK.fill(new FluidStack(bucketItem.getFluid(), 1000), IFluidHandler.FluidAction.EXECUTE);
 
                     if (!pLevel.isClientSide()) {
-                        pLevel.playSound(null, pPos, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("item.bucket.empty")), SoundSource.BLOCKS, 0.7f, 1);
+                        pLevel.playSound(null, pPos, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("item.bucket.empty")), SoundSource.BLOCKS, 0.7f, 1);
                     } else {
-                        pLevel.playLocalSound(pPos, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("item.bucket.empty")), SoundSource.BLOCKS, 0.7f, 1, false);
+                        pLevel.playLocalSound(pPos, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("item.bucket.empty")), SoundSource.BLOCKS, 0.7f, 1, false);
                     }
                     if (!pPlayer.isCreative()) {
                         pPlayer.getItemInHand(pHand).shrink(1);

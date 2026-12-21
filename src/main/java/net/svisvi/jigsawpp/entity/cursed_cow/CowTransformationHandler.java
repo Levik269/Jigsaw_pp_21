@@ -1,5 +1,6 @@
 package net.svisvi.jigsawpp.entity.cursed_cow;
 
+import net.neoforged.fml.common.EventBusSubscriber;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
@@ -11,18 +12,18 @@ import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 import net.minecraftforge.network.NetworkEvent;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.svisvi.jigsawpp.JigsawPpMod;
 import net.svisvi.jigsawpp.entity.init.ModEntities;
 import net.svisvi.jigsawpp.item.init.ModItems;
 
 import java.util.Objects;
 
-@Mod.EventBusSubscriber(modid = JigsawPpMod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@EventBusSubscriber(modid = JigsawPpMod.MODID, bus = EventBusSubscriber.Bus.GAME)
 public class CowTransformationHandler {
 
     @SubscribeEvent
@@ -66,7 +67,7 @@ public class CowTransformationHandler {
                     stack.shrink(1);
                 }
                 level.playSound(null, cursedCow.getX(), cursedCow.getY(), cursedCow.getZ(),
-                        Objects.requireNonNull(ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("jigsaw_pp:clown_horn"))), SoundSource.PLAYERS, 1.0F, 1.5F);
+                        Objects.requireNonNull(BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("jigsaw_pp:clown_horn"))), SoundSource.PLAYERS, 1.0F, 1.5F);
 
 
                 // Cancel original interaction

@@ -1,5 +1,6 @@
 package net.svisvi.jigsawpp.item.extinguisher;
 
+import net.svisvi.jigsawpp.procedures.ut.LegacyItemHurt;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -20,7 +21,7 @@ public class ExtinguisherItem extends Item {
         pPlayer.getCooldowns().addCooldown(this, 10);
         ExtinguisherUse.Useclick(pPlayer);
         ItemStack _ist = pPlayer.getItemInHand(pUsedHand);
-        if (_ist.hurt(1, RandomSource.create(), null)) {
+        if (LegacyItemHurt.hurt(_ist, 1, RandomSource.create(), null)) {
             _ist.shrink(1);
             _ist.setDamageValue(0);
         }

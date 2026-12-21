@@ -7,7 +7,7 @@ public class NuclearPurgenPiluleItem extends AbstractPiluleItem{
     static int duration = 800;
     int duration_buff = 0;
     static int amplifier = 3;
-    static MobEffectInstance effect = new MobEffectInstance(ModEffects.PURGATIVE.get(), duration, amplifier);
+    static MobEffectInstance effect = new MobEffectInstance(ModEffects.PURGATIVE, duration, amplifier);
 
     @Override
     public int duration(){return this.duration;}

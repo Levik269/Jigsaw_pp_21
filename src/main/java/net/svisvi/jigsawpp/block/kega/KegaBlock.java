@@ -1,5 +1,6 @@
 package net.svisvi.jigsawpp.block.kega;
 
+import net.minecraft.world.item.Item;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
@@ -32,7 +33,7 @@ import java.util.List;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.svisvi.jigsawpp.effect.RadiationEffect;
 import net.svisvi.jigsawpp.effect.init.ModEffects;
 
@@ -50,8 +51,8 @@ public class KegaBlock extends Block {
 
     private static void playSoundOnce(ServerLevel world, BlockPos pos, BlockState pState) {
         if ((pState.getBlock().getStateDefinition().getProperty("ultra") instanceof IntegerProperty _getip1 ? pState.getValue(_getip1) : -1) == 0) {
-            ResourceLocation soundLocation = new ResourceLocation("jigsaw_pp:alpha_bomb");
-            world.playSound(null, pos, ForgeRegistries.SOUND_EVENTS.getValue(soundLocation), SoundSource.NEUTRAL, 2, 1);
+            ResourceLocation soundLocation = ResourceLocation.parse("jigsaw_pp:alpha_bomb");
+            world.playSound(null, pos, BuiltInRegistries.SOUND_EVENT.get(soundLocation), SoundSource.NEUTRAL, 2, 1);
         }
     }
 
@@ -83,7 +84,7 @@ public class KegaBlock extends Block {
             for (Entity entity : entities) {
                 double distance = entity.distanceToSqr(Vec3.atCenterOf(pos));
                 if (distance <= EXPLOSION_RADIUS * EXPLOSION_RADIUS) {
-                    RadiationEffect.addEffectLiquidWay(entity, new MobEffectInstance(ModEffects.RADIATION.get(), 14400));
+                    RadiationEffect.addEffectLiquidWay(entity, new MobEffectInstance(ModEffects.RADIATION, 14400));
                 }
             }
 
@@ -93,7 +94,7 @@ public class KegaBlock extends Block {
 
 
     @Override
-    public void appendHoverText(ItemStack itemstack, BlockGetter world, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack itemstack, Item.TooltipContext world, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.literal("§7Really bad explosive, dev only 'cause it sucks ass"));
         super.appendHoverText(itemstack, world, tooltip, flag);
     }

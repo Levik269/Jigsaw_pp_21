@@ -24,7 +24,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.svisvi.jigsawpp.effect.PoopEffect;
 import net.svisvi.jigsawpp.effect.init.ModEffects;
 import net.svisvi.jigsawpp.entity.init.ModEntities;
@@ -82,7 +82,7 @@ public class BeaverBombProjectile extends ThrowableItemProjectile {
     protected void onHitEntity(EntityHitResult pResult) {
         super.onHitEntity(pResult);
 //        pResult.getEntity().hurt(this.damageSources().thrown(this, this.getOwner()), 0.5F);
-//        PoopEffect.addEffectLiquidWay(pResult.getEntity(),(new MobEffectInstance(ModEffects.POOP.get(), 60, 1, false, false)));
+//        PoopEffect.addEffectLiquidWay(pResult.getEntity(),(new MobEffectInstance(ModEffects.POOP, 60, 1, false, false)));
         //realHit(this.level(), new BlockPos((int)pResult.getLocation().x, (int)pResult.getLocation().y, (int)pResult.getLocation().z));
     }
 
@@ -167,9 +167,9 @@ public class BeaverBombProjectile extends ThrowableItemProjectile {
 
     public void realHit(Level level, BlockPos pos){
         if (!level.isClientSide()) {
-            level.playSound(null, pos, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.generic.explode")), SoundSource.MASTER, 1, 1);
+            level.playSound(null, pos, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.generic.explode")), SoundSource.MASTER, 1, 1);
         } else {
-            level.playLocalSound(pos, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.generic.explode")), SoundSource.MASTER, 1, 1, false);
+            level.playLocalSound(pos, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.generic.explode")), SoundSource.MASTER, 1, 1, false);
         }
         if (level instanceof ServerLevel _level) {
             _level.sendParticles(ParticleTypes.EXPLOSION, pos.getX(), pos.getY() + 1, pos.getZ(), 12, 0.5, 0.5, 0.5, 0);

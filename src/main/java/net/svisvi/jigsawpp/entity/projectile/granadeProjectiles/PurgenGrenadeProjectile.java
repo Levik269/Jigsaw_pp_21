@@ -26,7 +26,7 @@ public class PurgenGrenadeProjectile extends AbstractGrenadeProjectile{
     @Override
     public GasEmitterEntity getEmitter() {
         GasEmitterEntity gasz = super.getEmitter();
-        gasz.setGas(new PurgativeGasClass(new MobEffectInstance(ModEffects.PURGATIVE.get(), 60, this.getAmplifier())));
+        gasz.setGas(new PurgativeGasClass(new MobEffectInstance(ModEffects.PURGATIVE, 60, this.getAmplifier())));
         return gasz;
 
     }

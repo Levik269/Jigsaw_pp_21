@@ -16,10 +16,10 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.predicate.BlockStatePredicate;
-import net.minecraftforge.common.data.BlockTagsProvider;
+import net.neoforged.neoforge.common.data.BlockTagsProvider;
 import net.minecraftforge.common.data.ForgeBlockTagsProvider;
-import net.minecraftforge.event.ForgeEventFactory;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.event.EventHooks;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.EnumSet;
 import java.util.function.Predicate;
@@ -45,7 +45,7 @@ public class StoneBeaverGoals {
 //                System.out.println("EDGER");
                 BlockPos blockpos = getLookPos(mob);
                 BlockPos downPos = mob.blockPosition().below();
-                return this.level.getBlockState(blockpos).is(BlockTags.create(new ResourceLocation("forge:ores"))) || this.level.getBlockState(downPos).is(BlockTags.create(new ResourceLocation("forge:ores")));
+                return this.level.getBlockState(blockpos).is(BlockTags.create(ResourceLocation.parse("forge:ores"))) || this.level.getBlockState(downPos).is(BlockTags.create(ResourceLocation.parse("forge:ores")));
             }
         }
 
@@ -72,27 +72,27 @@ public class StoneBeaverGoals {
             if (this.eatAnimationTick == this.adjustedTickDelay(4)) {
                 BlockPos blockpos = getLookPos(mob);
                 BlockPos downPos = mob.blockPosition().below();
-                if (this.level.getBlockState(blockpos).is(BlockTags.create(new ResourceLocation("forge:ores")))) {
+                if (this.level.getBlockState(blockpos).is(BlockTags.create(ResourceLocation.parse("forge:ores")))) {
 //                    System.out.println("GOONER");
-                    if (ForgeEventFactory.getMobGriefingEvent(this.level, this.mob)) {
+                    if (EventHooks.getMobGriefingEvent(this.level, this.mob)) {
                         this.level.levelEvent(2001, blockpos, Block.getId(this.level.getBlockState(blockpos).getBlock().defaultBlockState()));
                         this.level.setBlock(blockpos, Blocks.AIR.defaultBlockState(), 2);
                         if (!this.level.isClientSide()) {
-                            this.level.playSound(null, blockpos, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.player.burp")), SoundSource.BLOCKS, 1, -1);
+                            this.level.playSound(null, blockpos, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.player.burp")), SoundSource.BLOCKS, 1, -1);
                         } else {
-                            this.level.playLocalSound(blockpos, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.player.burp")), SoundSource.BLOCKS, 1, -1, false);
+                            this.level.playLocalSound(blockpos, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.player.burp")), SoundSource.BLOCKS, 1, -1, false);
                         }
                     }
 
                     this.mob.ate();
-                } else if (this.level.getBlockState(downPos).is(BlockTags.create(new ResourceLocation("forge:ores")))) {
-                    if (ForgeEventFactory.getMobGriefingEvent(this.level, this.mob)) {
+                } else if (this.level.getBlockState(downPos).is(BlockTags.create(ResourceLocation.parse("forge:ores")))) {
+                    if (EventHooks.getMobGriefingEvent(this.level, this.mob)) {
                         this.level.levelEvent(2001, downPos, Block.getId(this.level.getBlockState(downPos).getBlock().defaultBlockState()));
                         this.level.setBlock(downPos, Blocks.AIR.defaultBlockState(), 2);
                         if (!this.level.isClientSide()) {
-                            this.level.playSound(null, blockpos, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.player.burp")), SoundSource.BLOCKS, 1, -1);
+                            this.level.playSound(null, blockpos, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.player.burp")), SoundSource.BLOCKS, 1, -1);
                         } else {
-                            this.level.playLocalSound(blockpos, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.player.burp")), SoundSource.BLOCKS, 1, -1, false);
+                            this.level.playLocalSound(blockpos, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.player.burp")), SoundSource.BLOCKS, 1, -1, false);
                         }
 
                     }
@@ -225,7 +225,7 @@ public class StoneBeaverGoals {
         }
 
         protected boolean isValidTarget(LevelReader level, BlockPos blockpos){
-            return (level.getBlockState(blockpos).is(BlockTags.create(new ResourceLocation("forge:ores"))));
+            return (level.getBlockState(blockpos).is(BlockTags.create(ResourceLocation.parse("forge:ores"))));
         };
     }
 }

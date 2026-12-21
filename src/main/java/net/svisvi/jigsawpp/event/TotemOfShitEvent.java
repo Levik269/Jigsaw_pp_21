@@ -1,10 +1,11 @@
 package net.svisvi.jigsawpp.event;
 
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.eventbus.api.Event;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.bus.api.Event;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.block.Blocks;
@@ -31,7 +32,7 @@ import javax.annotation.Nullable;
 
 //ACHTUNG!!! VERY FUCKING MCREATOR LEGACY CODE!!! VERY SHITTY!!!!
 
-@Mod.EventBusSubscriber
+@EventBusSubscriber
 public class TotemOfShitEvent {
     @SubscribeEvent
     public static void onEntityDeath(LivingDeathEvent event) {
@@ -59,8 +60,8 @@ public class TotemOfShitEvent {
                         _player.getInventory().setChanged();
                 }
                 if (entity instanceof LivingEntity _entity) {
-                    _entity.addEffect(new MobEffectInstance(ModEffects.POOP.get(), 120, 1, (false), (false)));
-                    _entity.addEffect(new MobEffectInstance(ModEffects.PURGATIVE.get(), 120, 1, (false), (false)));
+                    _entity.addEffect(new MobEffectInstance(ModEffects.POOP, 120, 1, (false), (false)));
+                    _entity.addEffect(new MobEffectInstance(ModEffects.PURGATIVE, 120, 1, (false), (false)));
                 }
                 if (world instanceof ServerLevel _level) {
                     LightningBolt entityToSpawn = EntityType.LIGHTNING_BOLT.create(_level);
@@ -70,9 +71,9 @@ public class TotemOfShitEvent {
                 }
                 if (world instanceof Level _level) {
                     if (!_level.isClientSide()) {
-                        _level.playSound(null, new BlockPos((int)x, (int)y, (int)z), ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("jigsaw_pp:clown_horn")), SoundSource.PLAYERS, 2, -1);
+                        _level.playSound(null, new BlockPos((int)x, (int)y, (int)z), BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("jigsaw_pp:clown_horn")), SoundSource.PLAYERS, 2, -1);
                     } else {
-                        _level.playLocalSound(x, y, z, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("jigsaw_pp:clown_horn")), SoundSource.PLAYERS, 2, -1, false);
+                        _level.playLocalSound(x, y, z, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("jigsaw_pp:clown_horn")), SoundSource.PLAYERS, 2, -1, false);
                     }
                 }
             } else if ((entity instanceof LivingEntity _livEnt ? _livEnt.getOffhandItem() : ItemStack.EMPTY).getItem() == ModItems.TOTEM_OF_SHIT.get()) {
@@ -86,8 +87,8 @@ public class TotemOfShitEvent {
                         _player.getInventory().setChanged();
                 }
                 if (entity instanceof LivingEntity _entity) {
-                    _entity.addEffect(new MobEffectInstance(ModEffects.POOP.get(), 120, 1, (false), (false)));
-                    _entity.addEffect(new MobEffectInstance(ModEffects.PURGATIVE.get(), 120, 1, (false), (false)));
+                    _entity.addEffect(new MobEffectInstance(ModEffects.POOP, 120, 1, (false), (false)));
+                    _entity.addEffect(new MobEffectInstance(ModEffects.PURGATIVE, 120, 1, (false), (false)));
                 }
                 if (world instanceof ServerLevel _level) {
                     LightningBolt entityToSpawn = EntityType.LIGHTNING_BOLT.create(_level);
@@ -97,9 +98,9 @@ public class TotemOfShitEvent {
                 }
                 if (world instanceof Level _level) {
                     if (!_level.isClientSide()) {
-                        _level.playSound(null, new BlockPos((int)x, (int)y, (int)z), ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("jigsaw_pp:clown_horn")), SoundSource.PLAYERS, 2, -1);
+                        _level.playSound(null, new BlockPos((int)x, (int)y, (int)z), BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("jigsaw_pp:clown_horn")), SoundSource.PLAYERS, 2, -1);
                     } else {
-                        _level.playLocalSound(x, y, z, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("jigsaw_pp:clown_horn")), SoundSource.PLAYERS, 2, -1, false);
+                        _level.playLocalSound(x, y, z, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("jigsaw_pp:clown_horn")), SoundSource.PLAYERS, 2, -1, false);
                     }
                 }
             }

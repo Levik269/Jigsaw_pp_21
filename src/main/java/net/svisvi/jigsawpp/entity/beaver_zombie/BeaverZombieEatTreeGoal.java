@@ -15,9 +15,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.client.model.obj.ObjMaterialLibrary;
-import net.minecraftforge.event.ForgeEventFactory;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.client.model.obj.ObjMaterialLibrary;
+import net.neoforged.neoforge.event.EventHooks;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.svisvi.jigsawpp.entity.projectile.BeaverzookaEntity;
 
 /**
@@ -112,25 +112,25 @@ public class BeaverZombieEatTreeGoal extends Goal {
         }
 
         public void breakBlockVerticaly(BlockPos downPos) {
-            if (ForgeEventFactory.getMobGriefingEvent(this.level, this.mob)) {
+            if (EventHooks.getMobGriefingEvent(this.level, this.mob)) {
                         this.level.levelEvent(2001, downPos, Block.getId(this.level.getBlockState(downPos).getBlock().defaultBlockState()));
                         this.level.setBlock(downPos, Blocks.AIR.defaultBlockState(), 2);
                         if (!this.level.isClientSide()) {
-                            this.level.playSound(null, downPos, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.player.burp")), SoundSource.BLOCKS, 1, -1);
+                            this.level.playSound(null, downPos, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.player.burp")), SoundSource.BLOCKS, 1, -1);
                         } else {
-                            this.level.playLocalSound(downPos, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.player.burp")), SoundSource.BLOCKS, 1, -1, false);
+                            this.level.playLocalSound(downPos, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.player.burp")), SoundSource.BLOCKS, 1, -1, false);
                         }
                     }
         }      
 
         public void breakBlockHorizontaly(BlockPos blockpos){
-            if (ForgeEventFactory.getMobGriefingEvent(this.level, this.mob)) {
+            if (EventHooks.getMobGriefingEvent(this.level, this.mob)) {
                  this.level.levelEvent(2001, blockpos, Block.getId(this.level.getBlockState(blockpos).getBlock().defaultBlockState()));
                  this.level.setBlock(blockpos, Blocks.AIR.defaultBlockState(), 2);
                  if (!this.level.isClientSide()) {
-                       this.level.playSound(null, blockpos, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.player.burp")), SoundSource.BLOCKS, 1, -1);
+                       this.level.playSound(null, blockpos, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.player.burp")), SoundSource.BLOCKS, 1, -1);
                  } else {
-                    this.level.playLocalSound(blockpos, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.player.burp")), SoundSource.BLOCKS, 1, -1, false);
+                    this.level.playLocalSound(blockpos, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.player.burp")), SoundSource.BLOCKS, 1, -1, false);
                  }
             }
         }

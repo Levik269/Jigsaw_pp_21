@@ -20,7 +20,7 @@ public class SmokeGasClass extends EffectGasClass{
     public ParticleOptions particle = ParticleTypes.LARGE_SMOKE;
     public SoundEvent sound = SoundEvents.SMOKER_SMOKE;
 
-    public List<MobEffectInstance> effectList = new ArrayList<MobEffectInstance>(Arrays.asList(new MobEffectInstance(MobEffects.DARKNESS, 21, 0)));// = new ArrayList<MobEffectInstance>(Arrays.asList(new MobEffectInstance(ModEffects.POOP.get(), 60, 0)));
+    public List<MobEffectInstance> effectList = new ArrayList<MobEffectInstance>(Arrays.asList(new MobEffectInstance(MobEffects.DARKNESS, 21, 0)));// = new ArrayList<MobEffectInstance>(Arrays.asList(new MobEffectInstance(ModEffects.POOP, 60, 0)));
 
     public SmokeGasClass(){
         this(ParticleTypes.LARGE_SMOKE, SoundEvents.SMOKER_SMOKE, new ArrayList<MobEffectInstance>(Arrays.asList(new MobEffectInstance(MobEffects.DARKNESS, 21, 0))));
@@ -48,7 +48,7 @@ public class SmokeGasClass extends EffectGasClass{
     @Override
     public boolean gasApplyCondition(Entity entity){
         if (entity instanceof LivingEntity livingEntity){
-            if (PoopEffect.poopAdditionConditionGasWay(entity, new MobEffectInstance(ModEffects.POOP.get()))){
+            if (PoopEffect.poopAdditionConditionGasWay(entity, new MobEffectInstance(ModEffects.POOP))){
                 return true;
             }
         }

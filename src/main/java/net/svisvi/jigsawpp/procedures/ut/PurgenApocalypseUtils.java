@@ -16,6 +16,6 @@ public class PurgenApocalypseUtils {
 
     public static boolean purgenPlayerRenderCondition(Player player){
         if (player == null) return false;
-        return player.hasEffect(ModEffects.PURGENMAN_BLESSING.get());
+        return player.hasEffect(ModEffects.PURGENMAN_BLESSING);
     }
 }

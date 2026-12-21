@@ -1,5 +1,8 @@
 package net.svisvi.jigsawpp.item;
 
+import net.minecraft.world.level.block.Block;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
@@ -7,8 +10,8 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameType;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
 
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.Tier;
@@ -20,8 +23,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.client.Minecraft;
 
 public class AdminStickItem extends SwordItem {
-    public AdminStickItem() {
-        super(new Tier() {
+    private static final Tier TIER = new Tier() {
             public int getUses() {
                 return 0;
             }
@@ -34,9 +36,10 @@ public class AdminStickItem extends SwordItem {
                 return -2f;
             }
 
-            public int getLevel() {
-                return 0;
-            }
+            // 1.20.1: getLevel() = 0; Forge 1.20.1 treated an unsorted tier by vanilla level rules
+			public TagKey<Block> getIncorrectBlocksForDrops() {
+				return BlockTags.INCORRECT_FOR_WOODEN_TOOL;
+			}
 
             public int getEnchantmentValue() {
                 return 0;
@@ -45,7 +48,10 @@ public class AdminStickItem extends SwordItem {
             public Ingredient getRepairIngredient() {
                 return Ingredient.EMPTY;
             }
-        }, 3, 3f, new Item.Properties().fireResistant());
+        };
+
+    public AdminStickItem() {
+        super(TIER, new Item.Properties().fireResistant().attributes(SwordItem.createAttributes(TIER, 3, 3f)));
     }
 
     @Override

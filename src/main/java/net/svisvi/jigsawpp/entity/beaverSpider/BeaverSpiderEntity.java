@@ -32,9 +32,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.entity.living.MobEffectEvent;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import net.minecraft.network.syncher.EntityDataAccessor;
 
 import java.util.Random;
@@ -45,7 +45,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraftforge.eventbus.api.Event.Result;
+import net.neoforged.bus.api.Event.Result;
 import net.svisvi.jigsawpp.entity.projectile.BeaverBombProjectile;
 import net.svisvi.jigsawpp.init.ModSounds;
 
@@ -81,9 +81,9 @@ public class BeaverSpiderEntity extends Monster implements RangedAttackMob{
      return new WallClimberNavigation(this, pLevel);
   }
 
-  protected void defineSynchedData() {
-    super.defineSynchedData();
-    this.entityData.define(DATA_FLAGS_ID, (byte)0);
+  protected void defineSynchedData(SynchedEntityData.Builder builder) {
+    super.defineSynchedData(builder);
+    builder.define(DATA_FLAGS_ID, (byte)0);
   }
 
   public void tick() {
@@ -132,9 +132,9 @@ public class BeaverSpiderEntity extends Monster implements RangedAttackMob{
   }
 
   public boolean canBeAffected(MobEffectInstance pPotioneffect) {
-     if (pPotioneffect.getEffect() == MobEffects.POISON) {
+     if (pPotioneffect.getEffect().is(MobEffects.POISON)) {
          MobEffectEvent.Applicable event = new MobEffectEvent.Applicable(this, pPotioneffect);
-         MinecraftForge.EVENT_BUS.post(event);
+         NeoForge.EVENT_BUS.post(event);
          return event.getResult() == Result.ALLOW;
      } else {
          return super.canBeAffected(pPotioneffect);
@@ -201,7 +201,7 @@ public class BeaverSpiderEntity extends Monster implements RangedAttackMob{
     Random rand = new Random();
     float randf = rand.nextFloat(0.0f, 1.0f);
     if(!this.level().isClientSide()){
-      this.playSound(ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("jigsaw_pp:beaver_spider_ambient")));
+      this.playSound(BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("jigsaw_pp:beaver_spider_ambient")));
       //this.playSound(ModSounds.BEAVER_SPIDER_AMBIENT.get());
       if(randf <= 0.5f){
         BeaverBombProjectile bombr = new BeaverBombProjectile(this.level());

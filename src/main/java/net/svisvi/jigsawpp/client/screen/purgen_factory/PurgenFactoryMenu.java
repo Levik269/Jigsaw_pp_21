@@ -9,9 +9,9 @@ import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.items.SlotItemHandler;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.items.SlotItemHandler;
 import net.svisvi.jigsawpp.block.entity.PurgenFactoryBlockEntity;
 import net.svisvi.jigsawpp.block.init.ModBlocks;
 import net.svisvi.jigsawpp.client.screen.ModMenuTypes;
@@ -38,7 +38,7 @@ public class PurgenFactoryMenu extends AbstractContainerMenu {
         addPlayerHotbar(inv);
         addPlayerInventory(inv);
 
-        this.blockEntity.getCapability(ForgeCapabilities.ITEM_HANDLER).ifPresent(iItemHandler -> {
+        this.blockEntity.getCapability(Capabilities.ITEM_HANDLER).ifPresent(iItemHandler -> {
             this.addSlot(new SlotItemHandler(iItemHandler, 0, 26, 6));
             this.addSlot(new SlotItemHandler(iItemHandler, 1, 26, 24));
             this.addSlot(new SlotItemHandler(iItemHandler, 2, 26, 42));
@@ -51,7 +51,7 @@ public class PurgenFactoryMenu extends AbstractContainerMenu {
                 public boolean mayPlace(ItemStack itemstack) {
 
 
-                    return itemstack.is(ItemTags.create(new ResourceLocation("jigsaw_pp:purgen_catalysts")));
+                    return itemstack.is(ItemTags.create(ResourceLocation.parse("jigsaw_pp:purgen_catalysts")));
                 }
             });
             this.addSlot(new SlotItemHandler(iItemHandler, 5, 152, 29)
@@ -137,7 +137,7 @@ public class PurgenFactoryMenu extends AbstractContainerMenu {
                     return ItemStack.EMPTY;  // EMPTY_ITEM
                 }
                 //CATALYSTS SLOT
-            } else if (sourceStack.is(ItemTags.create(new ResourceLocation("jigsaw_pp:purgen_catalysts")))){
+            } else if (sourceStack.is(ItemTags.create(ResourceLocation.parse("jigsaw_pp:purgen_catalysts")))){
                 if (!moveItemStackTo(sourceStack, TE_INVENTORY_FIRST_SLOT_INDEX + TE_INVENTORY_SLOT_COUNT - 4, TE_INVENTORY_FIRST_SLOT_INDEX
                         + TE_INVENTORY_SLOT_COUNT - 3, false)) {
                     return ItemStack.EMPTY;  // EMPTY_ITEM

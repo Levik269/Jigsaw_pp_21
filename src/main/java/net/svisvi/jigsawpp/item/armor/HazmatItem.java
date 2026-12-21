@@ -1,7 +1,8 @@
 
 package net.svisvi.jigsawpp.item.armor;
 
-import net.minecraftforge.registries.ForgeRegistries;
+import net.svisvi.jigsawpp.item.init.ModArmorMaterials;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import net.minecraft.world.level.Level;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -22,48 +23,18 @@ import java.util.List;
 
 public abstract class HazmatItem extends ArmorItem implements IPoopProtective {
     public HazmatItem(ArmorItem.Type type, Item.Properties properties) {
-        super(new ArmorMaterial() {
-            @Override
-            public int getDurabilityForType(ArmorItem.Type type) {
-                return new int[]{13, 15, 16, 11}[type.getSlot().getIndex()] * 6;
-            }
+        super(ModArmorMaterials.HAZMAT, type, ModArmorMaterials.durability(properties, getDurabilityForType(type)));
 
-            @Override
-            public int getDefenseForType(ArmorItem.Type type) {
-                return new int[]{1, 2, 4, 2}[type.getSlot().getIndex()];
-            }
+    }
 
-            @Override
-            public int getEnchantmentValue() {
-                return 9;
-            }
+    // 1.20.1: ArmorMaterial#getDurabilityForType; since 1.21 durability is set in Item.Properties
+    public static int getDurabilityForType(ArmorItem.Type type) {
+        return new int[]{13, 15, 16, 11}[type.getSlot().getIndex()] * 6;
+    }
 
-            @Override
-            public SoundEvent getEquipSound() {
-                return ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("item.armor.equip_leather"));
-            }
-
-            @Override
-            public Ingredient getRepairIngredient() {
-                return Ingredient.of();
-            }
-
-            @Override
-            public String getName() {
-                return "hazmat";
-            }
-
-            @Override
-            public float getToughness() {
-                return 0f;
-            }
-
-            @Override
-            public float getKnockbackResistance() {
-                return 0f;
-            }
-        }, type, properties);
-
+    // 1.20.1: ArmorMaterial#getDefenseForType; used by ModArmorMaterials.HAZMAT
+    public static int getDefenseForType(ArmorItem.Type type) {
+        return new int[]{1, 2, 4, 2}[type.getSlot().getIndex()];
     }
 
     public void onGas(ItemStack itemStack, Entity entity){
@@ -79,13 +50,13 @@ public abstract class HazmatItem extends ArmorItem implements IPoopProtective {
         }
 
         @Override
-        public void appendHoverText(ItemStack itemstack, Level world, List<Component> list, TooltipFlag flag) {
+        public void appendHoverText(ItemStack itemstack, Item.TooltipContext world, List<Component> list, TooltipFlag flag) {
             super.appendHoverText(itemstack, world, list, flag);
         }
 
         @Override
-        public String getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, String type) {
-            return "jigsaw_pp:textures/models/armor/hazmat_layer_1.png";
+        public ResourceLocation getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer, boolean innerModel) {
+            return ResourceLocation.parse("jigsaw_pp:textures/models/armor/hazmat_layer_1.png");
         }
     }
 
@@ -95,13 +66,13 @@ public abstract class HazmatItem extends ArmorItem implements IPoopProtective {
         }
 
         @Override
-        public void appendHoverText(ItemStack itemstack, Level world, List<Component> list, TooltipFlag flag) {
+        public void appendHoverText(ItemStack itemstack, Item.TooltipContext world, List<Component> list, TooltipFlag flag) {
             super.appendHoverText(itemstack, world, list, flag);
         }
 
         @Override
-        public String getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, String type) {
-            return "jigsaw_pp:textures/models/armor/hazmat_layer_1.png";
+        public ResourceLocation getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer, boolean innerModel) {
+            return ResourceLocation.parse("jigsaw_pp:textures/models/armor/hazmat_layer_1.png");
         }
     }
 
@@ -111,13 +82,13 @@ public abstract class HazmatItem extends ArmorItem implements IPoopProtective {
         }
 
         @Override
-        public void appendHoverText(ItemStack itemstack, Level world, List<Component> list, TooltipFlag flag) {
+        public void appendHoverText(ItemStack itemstack, Item.TooltipContext world, List<Component> list, TooltipFlag flag) {
             super.appendHoverText(itemstack, world, list, flag);
         }
 
         @Override
-        public String getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, String type) {
-            return "jigsaw_pp:textures/models/armor/hazmat_layer_2.png";
+        public ResourceLocation getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer, boolean innerModel) {
+            return ResourceLocation.parse("jigsaw_pp:textures/models/armor/hazmat_layer_2.png");
         }
     }
 
@@ -127,13 +98,13 @@ public abstract class HazmatItem extends ArmorItem implements IPoopProtective {
         }
 
         @Override
-        public void appendHoverText(ItemStack itemstack, Level world, List<Component> list, TooltipFlag flag) {
+        public void appendHoverText(ItemStack itemstack, Item.TooltipContext world, List<Component> list, TooltipFlag flag) {
             super.appendHoverText(itemstack, world, list, flag);
         }
 
         @Override
-        public String getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, String type) {
-            return "jigsaw_pp:textures/models/armor/hazmat_layer_1.png";
+        public ResourceLocation getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer, boolean innerModel) {
+            return ResourceLocation.parse("jigsaw_pp:textures/models/armor/hazmat_layer_1.png");
         }
     }
 }

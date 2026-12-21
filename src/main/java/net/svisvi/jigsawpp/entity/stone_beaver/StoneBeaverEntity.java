@@ -1,11 +1,12 @@
 package net.svisvi.jigsawpp.entity.stone_beaver;
 
+import net.neoforged.fml.common.EventBusSubscriber;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.DungeonHooks;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.common.DungeonHooks;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraftforge.network.PlayMessages;
 import net.minecraftforge.network.NetworkHooks;
 
@@ -35,7 +36,7 @@ import net.svisvi.jigsawpp.JigsawPpMod;
 import net.svisvi.jigsawpp.entity.init.ModEntities;
 
 
-//@Mod.EventBusSubscriber
+//@EventBusSubscriber
 public class StoneBeaverEntity extends Monster {
 //    @SubscribeEvent
 //    public static void addLivingEntityToBiomes(BiomeLoadingEvent event) {
@@ -89,22 +90,22 @@ public class StoneBeaverEntity extends Monster {
 
     @Override
     public SoundEvent getAmbientSound() {
-        return ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation(JigsawPpMod.MODID, "beaver_spider_ambient"));
+        return BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.fromNamespaceAndPath(JigsawPpMod.MODID, "beaver_spider_ambient"));
     }
 
     @Override
     public void playStepSound(BlockPos pos, BlockState blockIn) {
-        this.playSound(ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.ravager.step")), 0.15f, 1);
+        this.playSound(BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.ravager.step")), 0.15f, 1);
     }
 
     @Override
     public SoundEvent getHurtSound(DamageSource ds) {
-        return ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.villager.hurt"));
+        return BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.villager.hurt"));
     }
 
     @Override
     public SoundEvent getDeathSound() {
-        return ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.ravager.death"));
+        return BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.ravager.death"));
     }
 
     @Override

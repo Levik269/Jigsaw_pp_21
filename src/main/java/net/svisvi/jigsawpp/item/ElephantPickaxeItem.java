@@ -1,13 +1,15 @@
 
 package net.svisvi.jigsawpp.item;
 
+import net.svisvi.jigsawpp.init.ModDataComponents;
+import net.svisvi.jigsawpp.procedures.ut.LegacyItemHurt;
 //import net.minecraft.client.Minecraft;
 //import net.minecraft.tags.TagKey;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.*;
-//import net.minecraftforge.common.extensions.IForgeBlockState;
+//import net.neoforged.neoforge.common.extensions.IBlockStateExtension;
 import net.minecraft.world.level.LevelAccessor;
 
 import net.minecraft.world.level.block.state.BlockState;
@@ -32,14 +34,13 @@ import org.jetbrains.annotations.NotNull;
 //import net.minecraft.world.level.LevelReader;
 //import net.minecraft.server.level.ServerLevel;
 //import net.minecraft.server.MinecraftServer;
-//import net.minecraftforge.server.ServerLifecycleHooks;
+//import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 
 import java.util.List;
 
 public class ElephantPickaxeItem extends PickaxeItem {
-	public ElephantPickaxeItem() {
-		super(new Tier() {
+private static final Tier TIER = new Tier() {
 			public int getUses() {
 				return 700;
 			}
@@ -53,8 +54,9 @@ public class ElephantPickaxeItem extends PickaxeItem {
 				return 2f;
 			}
 
-			public int getLevel() {
-				return 2;
+			// 1.20.1: getLevel() = 2; Forge 1.20.1 treated an unsorted tier by vanilla level rules
+			public TagKey<Block> getIncorrectBlocksForDrops() {
+				return BlockTags.INCORRECT_FOR_IRON_TOOL;
 			}
 
 			public int getEnchantmentValue() {
@@ -64,7 +66,10 @@ public class ElephantPickaxeItem extends PickaxeItem {
 			public Ingredient getRepairIngredient() {
 				return Ingredient.of(new ItemStack(Items.IRON_INGOT));
 			}
-		}, 1, -2.6f, new Item.Properties());
+		};
+
+	public ElephantPickaxeItem() {
+		super(TIER, new Item.Properties().attributes(DiggerItem.createAttributes(TIER, 1, -2.6f)));
 	}
 
 	@Override
@@ -76,7 +81,7 @@ public class ElephantPickaxeItem extends PickaxeItem {
 
 	@Override
 	public float getDestroySpeed(ItemStack p_41004_, @NotNull BlockState p_41005_) {
-		double tagResult = p_41004_.getOrCreateTag().getDouble("DigSpeed");
+		double tagResult = p_41004_.getOrDefault(ModDataComponents.DIG_SPEED, 0.0D);
 
 		if (tagResult <= 1.0D) {
 			return 1.0F;
@@ -86,17 +91,17 @@ public class ElephantPickaxeItem extends PickaxeItem {
 	}
 
 	@Override
-	public void appendHoverText(ItemStack itemstack, Level world, List<Component> list, TooltipFlag flag) {
+	public void appendHoverText(ItemStack itemstack, Item.TooltipContext world, List<Component> list, TooltipFlag flag) {
 		super.appendHoverText(itemstack, world, list, flag);
 		list.add(Component.translatable("item.jigsaw_pp.elephant_pickaxe.desc"));
 	}
 
 	public static void blockDestroyed(LevelAccessor world, double x, double y, double z, ItemStack itemstack) {
 		double temp = IsBiomeHotProcedure.execute(world, x, y, z);
-		itemstack.getOrCreateTag().putDouble("DigSpeed", temp);
+		itemstack.set(ModDataComponents.DIG_SPEED, temp);
 		if (temp >= 9){
 			ItemStack _ist = itemstack;
-			if (_ist.hurt(2, RandomSource.create(), null)) {
+			if (LegacyItemHurt.hurt(_ist, 2, RandomSource.create(), null)) {
 				_ist.shrink(1);
 				_ist.setDamageValue(0);
 			}

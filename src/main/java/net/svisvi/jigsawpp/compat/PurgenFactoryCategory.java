@@ -20,8 +20,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraftforge.common.data.ForgeItemTagsProvider;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.svisvi.jigsawpp.JigsawPpMod;
 import net.svisvi.jigsawpp.client.screen.FluidTankRenderer;
 import net.svisvi.jigsawpp.init.ModTags;
@@ -34,9 +34,8 @@ import java.util.List;
 import java.util.Optional;
 
 public class PurgenFactoryCategory implements IRecipeCategory<PurgenFactoryRecipe> {
-    public static final ResourceLocation UID = new ResourceLocation(JigsawPpMod.MODID, "purgen_factory");
-    public static final ResourceLocation TEXTURE = new ResourceLocation(JigsawPpMod.MODID,
-            "textures/gui/purgen_factory_recipe_gui.png");
+    public static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath(JigsawPpMod.MODID, "purgen_factory");
+    public static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(JigsawPpMod.MODID, "textures/gui/purgen_factory_recipe_gui.png");
     public static final RecipeType<PurgenFactoryRecipe> PURGEN_FACTORY_TYPE =
             new RecipeType<>(UID, PurgenFactoryRecipe.class);
     private final IDrawable background;

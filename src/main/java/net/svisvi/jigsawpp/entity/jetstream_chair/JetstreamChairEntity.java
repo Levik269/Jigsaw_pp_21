@@ -61,10 +61,10 @@ import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.IMinecartCollisionHandler;
-import net.minecraftforge.common.extensions.IForgeAbstractMinecart;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.server.command.ModIdArgument;
+import net.neoforged.neoforge.common.IMinecartCollisionHandler;
+import net.neoforged.neoforge.common.extensions.IAbstractMinecartExtension;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.neoforged.neoforge.server.command.ModIdArgument;
 import net.svisvi.jigsawpp.entity.init.ModEntities;
 import net.svisvi.jigsawpp.item.init.ModItems;
 import net.svisvi.jigsawpp.particles.ModParticleTypes;
@@ -147,13 +147,13 @@ public class JetstreamChairEntity extends Entity {
         return MovementEmission.EVENTS;
     }
 
-    protected void defineSynchedData() {
-        this.entityData.define(DATA_ID_HURT, 0);
-        this.entityData.define(DATA_ID_HURTDIR, 1);
-        this.entityData.define(DATA_ID_DAMAGE, 0.0F);
-        this.entityData.define(DATA_ID_DISPLAY_BLOCK, Block.getId(Blocks.AIR.defaultBlockState()));
-        this.entityData.define(DATA_ID_DISPLAY_OFFSET, 6);
-        this.entityData.define(DATA_ID_CUSTOM_DISPLAY, false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(DATA_ID_HURT, 0);
+        builder.define(DATA_ID_HURTDIR, 1);
+        builder.define(DATA_ID_DAMAGE, 0.0F);
+        builder.define(DATA_ID_DISPLAY_BLOCK, Block.getId(Blocks.AIR.defaultBlockState()));
+        builder.define(DATA_ID_DISPLAY_OFFSET, 6);
+        builder.define(DATA_ID_CUSTOM_DISPLAY, false);
     }
 
     public boolean canCollideWith(Entity pEntity) {
@@ -357,9 +357,9 @@ public class JetstreamChairEntity extends Entity {
 
 
                     if (!this.level().isClientSide()) {
-                        this.level().playSound(null, new BlockPos((int)x, (int)y, (int)z), ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.wither.shoot")), SoundSource.PLAYERS, 1, 1);
+                        this.level().playSound(null, new BlockPos((int)x, (int)y, (int)z), BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.wither.shoot")), SoundSource.PLAYERS, 1, 1);
                     } else {
-                        this.level().playLocalSound(x, y, z, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.wither.shoot")), SoundSource.PLAYERS, 1, 1, false);
+                        this.level().playLocalSound(x, y, z, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.wither.shoot")), SoundSource.PLAYERS, 1, 1, false);
                     }
             }
         } else if (pStack.is(ModItems.BEAWEED_BLOCK.get())){
@@ -377,9 +377,9 @@ public class JetstreamChairEntity extends Entity {
 
 
                 if (!this.level().isClientSide()) {
-                    this.level().playSound(null, new BlockPos((int)x, (int)y, (int)z), ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.ghast.shoot")), SoundSource.PLAYERS, 1, 1);
+                    this.level().playSound(null, new BlockPos((int)x, (int)y, (int)z), BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.ghast.shoot")), SoundSource.PLAYERS, 1, 1);
                 } else {
-                    this.level().playLocalSound(x, y, z, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.ghast.shoot")), SoundSource.PLAYERS, 1, 1, false);
+                    this.level().playLocalSound(x, y, z, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.ghast.shoot")), SoundSource.PLAYERS, 1, 1, false);
                 }
             }
         }

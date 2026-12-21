@@ -1,5 +1,6 @@
 package net.svisvi.jigsawpp.item.poops;
 
+import net.svisvi.jigsawpp.procedures.ut.LegacyItemHurt;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundSource;
@@ -8,7 +9,7 @@ import net.minecraft.world.item.Item;
 
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import net.minecraft.world.level.Level;
 import net.minecraft.world.item.UseAnim;
@@ -56,7 +57,7 @@ public class PoopsItem extends Item {
     }
 
     @Override
-    public int getUseDuration(ItemStack itemstack) {
+    public int getUseDuration(ItemStack itemstack, LivingEntity entity) {
         return 72000;
     }
 
@@ -120,7 +121,7 @@ public class PoopsItem extends Item {
                         entityarrow.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
                     } else {
                         if (new ItemStack(self()).isDamageableItem()) {
-                            if (stack.hurt(1, world.getRandom(), entity)) {
+                            if (LegacyItemHurt.hurt(stack, 1, world.getRandom(), entity)) {
                                 stack.shrink(1);
                                 stack.setDamageValue(0);
                                 if (stack.isEmpty())
@@ -135,9 +136,9 @@ public class PoopsItem extends Item {
 
                     entity.getCooldowns().addCooldown(itemstack.getItem(), 120);
                         if (!world.isClientSide()) {
-                            world.playSound(null, entity.getOnPos(), ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.firework_rocket.launch")), SoundSource.PLAYERS, 1, -1);
+                            world.playSound(null, entity.getOnPos(), BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.firework_rocket.launch")), SoundSource.PLAYERS, 1, -1);
                         } else {
-                            world.playLocalSound(x, y, z, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.firework_rocket.launch")), SoundSource.PLAYERS, 1, -1, false);
+                            world.playLocalSound(x, y, z, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.firework_rocket.launch")), SoundSource.PLAYERS, 1, -1, false);
                         }
                 }
             }

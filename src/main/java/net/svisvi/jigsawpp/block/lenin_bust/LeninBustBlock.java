@@ -34,7 +34,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.common.ToolActions;
+import net.neoforged.neoforge.common.ItemAbilities;
 import net.svisvi.jigsawpp.block.entity.LeninBustBlockEntity;
 import net.svisvi.jigsawpp.block.entity.init.ModBlockEntities;
 import net.svisvi.jigsawpp.item.init.ModItems;
@@ -55,7 +55,7 @@ public class LeninBustBlock extends BeehiveBlock {
         this.registerDefaultState((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(HONEY_LEVEL, 0)).setValue(FACING, Direction.NORTH));
     }
     @Override
-    public void appendHoverText(ItemStack itemstack, BlockGetter level, List<Component> list, TooltipFlag flag) {
+    public void appendHoverText(ItemStack itemstack, Item.TooltipContext level, List<Component> list, TooltipFlag flag) {
         super.appendHoverText(itemstack, level, list, flag);
         list.add(Component.translatable("block.jigsaw_pp.lenin_bust.desc"));
     }
@@ -101,7 +101,7 @@ public class LeninBustBlock extends BeehiveBlock {
         boolean flag = false;
         if (i >= MAX_HONEY_LEVELS) {
             Item item = itemstack.getItem();
-            if (itemstack.canPerformAction(ToolActions.SHEARS_HARVEST)) {
+            if (itemstack.canPerformAction(ItemAbilities.SHEARS_HARVEST)) {
                 pLevel.playSound(pPlayer, pPlayer.getX(), pPlayer.getY(), pPlayer.getZ(), SoundEvents.BEEHIVE_SHEAR, SoundSource.BLOCKS, 1.0F, 1.0F);
                 dropHoneycomb(pLevel, pPos);
                 itemstack.hurtAndBreak(1, pPlayer, (p_49571_) -> {

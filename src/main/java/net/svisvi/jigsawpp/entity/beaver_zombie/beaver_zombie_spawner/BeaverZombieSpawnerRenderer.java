@@ -12,7 +12,7 @@ import net.svisvi.jigsawpp.entity.init.ModModelLayers;
 public class BeaverZombieSpawnerRenderer extends MobRenderer <BeaverZombieSpawner, BeaverZombieSpawnerModel<BeaverZombieSpawner>>{
 
   
-	protected static final ResourceLocation Texture = new ResourceLocation(JigsawPpMod.MODID, "textures/entity/beaver_zombie_spawner.png");
+	protected static final ResourceLocation Texture = ResourceLocation.fromNamespaceAndPath(JigsawPpMod.MODID, "textures/entity/beaver_zombie_spawner.png");
 	public BeaverZombieSpawnerRenderer(Context context) {
 		super(context, new BeaverZombieSpawnerModel<>(context.bakeLayer(ModModelLayers.BEAVER_ZOMBIE_SPAWNER)), 1f);
 	}

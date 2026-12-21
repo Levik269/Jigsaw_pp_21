@@ -1,6 +1,7 @@
 
 package net.svisvi.jigsawpp.block.teapot;
 
+import net.minecraft.world.item.Item;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -28,7 +29,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.svisvi.jigsawpp.effect.PurgativeEffect;
 import net.svisvi.jigsawpp.entity.emitters.AbstractEmitterEntity;
 import net.svisvi.jigsawpp.entity.emitters.FartGasEmitterEntity;
@@ -48,7 +49,7 @@ public class FarFuhrerBlock extends TeapotBlock {
     }
 
     @Override
-    public void appendHoverText(ItemStack itemstack, BlockGetter level, List<Component> list, TooltipFlag flag) {
+    public void appendHoverText(ItemStack itemstack, Item.TooltipContext level, List<Component> list, TooltipFlag flag) {
         super.appendHoverText(itemstack, level, list, flag);
         list.add(Component.translatable("block.jigsaw_pp.farfuhrer.desc"));
     }
@@ -57,9 +58,9 @@ public class FarFuhrerBlock extends TeapotBlock {
     public void fume(LevelAccessor world, double x, double y, double z){
         if (world instanceof Level level) {
             if (!level.isClientSide()) {
-                level.playSound(null, BlockPos.containing(x, y, z), ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("jigsaw_pp:whistle")), SoundSource.BLOCKS, 1, 1);
+                level.playSound(null, BlockPos.containing(x, y, z), BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("jigsaw_pp:whistle")), SoundSource.BLOCKS, 1, 1);
             } else {
-                level.playLocalSound(x, y, z, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("jigsaw_pp:whistle")), SoundSource.BLOCKS, 1, 1, false);
+                level.playLocalSound(x, y, z, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("jigsaw_pp:whistle")), SoundSource.BLOCKS, 1, 1, false);
             }
 
 

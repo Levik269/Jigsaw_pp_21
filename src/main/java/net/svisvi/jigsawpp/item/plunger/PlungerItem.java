@@ -54,7 +54,7 @@ public class PlungerItem extends Item implements Vanishable {
         return UseAnim.SPEAR;
     }
 
-    public int getUseDuration(ItemStack pStack) {
+    public int getUseDuration(ItemStack pStack, LivingEntity entity) {
         return 72000;
     }
 
@@ -134,7 +134,7 @@ public class PlungerItem extends Item implements Vanishable {
         }
     }
     @Override
-    public void appendHoverText(ItemStack itemstack, Level world, List<Component> list, TooltipFlag flag) {
+    public void appendHoverText(ItemStack itemstack, Item.TooltipContext world, List<Component> list, TooltipFlag flag) {
         super.appendHoverText(itemstack, world, list, flag);
         list.add(Component.translatable("item.jigsaw_pp.plunger.desc"));
     }

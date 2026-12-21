@@ -17,12 +17,12 @@ public class MoldItem extends Item {
     public MoldItem(){
        super(new Properties().stacksTo(64).rarity(Rarity.COMMON)
                .food((new FoodProperties.Builder()).nutrition(1)
-                       .saturationMod(0.1f).alwaysEat().meat()
+                       .saturationModifier(0.1f).alwaysEdible()/* .meat(): since 1.20.5 -> item tag #minecraft:meat */
                        .effect(new MobEffectInstance(MobEffects.CONFUSION, 400, 0), 1F).build()));
     }
 
     @Override
-    public void appendHoverText(ItemStack itemstack, Level world, List<Component> list, TooltipFlag flag) {
+    public void appendHoverText(ItemStack itemstack, Item.TooltipContext world, List<Component> list, TooltipFlag flag) {
         super.appendHoverText(itemstack, world, list, flag);
     }
 }

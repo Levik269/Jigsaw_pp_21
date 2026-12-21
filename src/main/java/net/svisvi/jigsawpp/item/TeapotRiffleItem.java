@@ -1,5 +1,6 @@
 package net.svisvi.jigsawpp.item;
 
+import net.svisvi.jigsawpp.procedures.ut.LegacyItemHurt;
 import net.minecraft.advancements.critereon.ItemDurabilityTrigger;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -28,8 +29,8 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
-import net.minecraftforge.entity.IEntityAdditionalSpawnData;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.svisvi.jigsawpp.entity.init.ModEntities;
 import net.svisvi.jigsawpp.entity.projectile.ExtinguisherProjectile;
 import net.svisvi.jigsawpp.entity.projectile.SlonProjectile;
@@ -88,14 +89,14 @@ public class TeapotRiffleItem extends Item implements CustomArmPoseItem {
         } else {
             int damage = itemuse.getDamageValue();
             if (damage < 9999) {
-                if (itemuse.hurt(100, RandomSource.create(), null)) {
+                if (LegacyItemHurt.hurt(itemuse, 100, RandomSource.create(), null)) {
                     itemuse.shrink(0);
                     itemuse.setDamageValue(-10);
                 }
                 SlonProjectile.shoot(pLevel, pPlayer, 2, 0.3f);
                 //buse(pPlayer);
                 pLevel.playSound((Player) null, pPlayer.getX(), pPlayer.getY(), pPlayer.getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.5f, 2f);
-                pLevel.playSound(null, pPlayer.getX(), pPlayer.getY(), pPlayer.getZ(), ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("jigsaw_pp:whistle")), SoundSource.NEUTRAL, 1, 1);
+                pLevel.playSound(null, pPlayer.getX(), pPlayer.getY(), pPlayer.getZ(), BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("jigsaw_pp:whistle")), SoundSource.NEUTRAL, 1, 1);
                 pLevel.playSound((Player) null, pPlayer.getX(), pPlayer.getY(), pPlayer.getZ(), SoundEvents.PISTON_EXTEND, SoundSource.PLAYERS, 1.5f, 1f);
                 pPlayer.getCooldowns().addCooldown(this, 2);
             }

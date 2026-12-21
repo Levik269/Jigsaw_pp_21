@@ -1,7 +1,8 @@
 package net.svisvi.jigsawpp.item.gas_bottle;
 
+import net.neoforged.fml.common.EventBusSubscriber;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.BlockSource;
+import net.minecraft.core.dispenser.BlockSource;
 import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
 import net.minecraft.core.dispenser.DispenseItemBehavior;
 import net.minecraft.core.dispenser.OptionalDispenseItemBehavior;
@@ -12,12 +13,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
 import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.svisvi.jigsawpp.item.init.ModItems;
 
-@Mod.EventBusSubscriber(bus = Mod.EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(bus = EventBusSubscriber.Bus.MOD)
 public class GasBottleDispenserExtension {
 
     private static final DispenseItemBehavior GAS_BOTTLE_DISPENSE_BEHAVIOR = new OptionalDispenseItemBehavior() {
@@ -26,7 +27,7 @@ public class GasBottleDispenserExtension {
         private ItemStack takeGasBottle(BlockSource source, ItemStack inputStack, ItemStack outputStack) {
             inputStack.shrink(1); // Consume 1 gas bottle
             if (inputStack.isEmpty()) {
-                source.getLevel().gameEvent(null, GameEvent.FLUID_PICKUP, source.getPos());
+                source.level().gameEvent(null, GameEvent.FLUID_PICKUP, source.pos());
                 return outputStack.copy(); // Return glass bottle if stack is now empty
             } else {
                 // Try to add the glass bottle to the dispenser
@@ -40,8 +41,8 @@ public class GasBottleDispenserExtension {
         @Override
         public ItemStack execute(BlockSource source, ItemStack stack) {
             this.setSuccess(false);
-            Level level = source.getLevel();
-            BlockPos blockpos = source.getPos().relative(source.getBlockState().getValue(DispenserBlock.FACING));
+            Level level = source.level();
+            BlockPos blockpos = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
 
             if (level.isEmptyBlock(blockpos) && stack.getItem() instanceof AbstractGasBottleItem bottle) {
                 bottle.emptyContents(null, level, blockpos, null, null);
@@ -53,7 +54,7 @@ public class GasBottleDispenserExtension {
 
         @Override
         protected void playSound(BlockSource source) {
-            source.getLevel().levelEvent(1018, source.getPos(), 0);
+            source.level().levelEvent(1018, source.pos(), 0);
         }
     };
 

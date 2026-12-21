@@ -1,5 +1,6 @@
 package net.svisvi.jigsawpp.item;
 
+import net.svisvi.jigsawpp.procedures.ut.LegacyItemHurt;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.network.chat.Component;
@@ -48,7 +49,7 @@ public class TreeLauncherItem extends Item implements CustomArmPoseItem {
     public static int getAmount(){return AMOUNT;}
 
     @Override
-    public void appendHoverText(ItemStack itemstack, Level world, List<Component> list, TooltipFlag flag) {
+    public void appendHoverText(ItemStack itemstack, Item.TooltipContext world, List<Component> list, TooltipFlag flag) {
         super.appendHoverText(itemstack, world, list, flag);
         list.add(Component.translatable("item.jigsaw_pp.tree_launcher.desc"));
     }
@@ -66,7 +67,7 @@ public class TreeLauncherItem extends Item implements CustomArmPoseItem {
                 pPlayer.getCooldowns().addCooldown(this, this.getCooldown());
                 //ExtinguisherUse.Useclick(pPlayer);
                 ItemStack _ist = pStack;
-                if (_ist.hurt(1, RandomSource.create(), null)) {
+                if (LegacyItemHurt.hurt(_ist, 1, RandomSource.create(), null)) {
                     _ist.shrink(1);
                     _ist.setDamageValue(0);
                 }
@@ -109,7 +110,7 @@ public class TreeLauncherItem extends Item implements CustomArmPoseItem {
         ItemStack itemstack = pPlayer.getItemInHand(pHand);
         //boolean flag = !pPlayer.getProjectile(itemstack).isEmpty();
 
-        InteractionResultHolder<ItemStack> ret = net.minecraftforge.event.ForgeEventFactory.onArrowNock(itemstack, pLevel, pPlayer, pHand, true);
+        InteractionResultHolder<ItemStack> ret = net.minecraftforge.event.EventHooks.onArrowNock(itemstack, pLevel, pPlayer, pHand, true);
         if (ret != null) return ret;
 
         pPlayer.startUsingItem(pHand);
@@ -147,7 +148,7 @@ public class TreeLauncherItem extends Item implements CustomArmPoseItem {
 
     }
 
-    public int getUseDuration(ItemStack pStack) {
+    public int getUseDuration(ItemStack pStack, LivingEntity entity) {
         return 72000;
     }
 

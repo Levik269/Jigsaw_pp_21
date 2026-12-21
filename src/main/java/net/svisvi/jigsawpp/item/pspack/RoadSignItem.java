@@ -1,9 +1,13 @@
 package net.svisvi.jigsawpp.item.pspack;
 
+import net.minecraft.world.level.block.Block;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tier;
@@ -25,8 +29,7 @@ import java.util.Comparator;
 
 
 public class RoadSignItem extends SwordItem {
-    public RoadSignItem() {
-        super(new Tier() {
+    private static final Tier TIER = new Tier() {
             public int getUses() {
                 return 1024;
             }
@@ -39,9 +42,10 @@ public class RoadSignItem extends SwordItem {
                 return 4f;
             }
 
-            public int getLevel() {
-                return 1;
-            }
+            // 1.20.1: getLevel() = 1; Forge 1.20.1 treated an unsorted tier by vanilla level rules
+			public TagKey<Block> getIncorrectBlocksForDrops() {
+				return BlockTags.INCORRECT_FOR_STONE_TOOL;
+			}
 
             public int getEnchantmentValue() {
                 return 8;
@@ -50,7 +54,10 @@ public class RoadSignItem extends SwordItem {
             public Ingredient getRepairIngredient() {
                 return Ingredient.of(new ItemStack(Blocks.REDSTONE_BLOCK));
             }
-        }, 3, -3f, new Properties());
+        };
+
+    public RoadSignItem() {
+        super(TIER, new Properties().attributes(SwordItem.createAttributes(TIER, 3, -3f)));
     }
     @Override
     public boolean hurtEnemy(ItemStack itemstack, LivingEntity entity, LivingEntity sourceentity) {
@@ -59,7 +66,7 @@ public class RoadSignItem extends SwordItem {
         return retval;
     }
     @Override
-    public void appendHoverText(ItemStack itemstack, Level world, List<Component> list, TooltipFlag flag) {
+    public void appendHoverText(ItemStack itemstack, Item.TooltipContext world, List<Component> list, TooltipFlag flag) {
         super.appendHoverText(itemstack, world, list, flag);
         list.add(Component.translatable("item.jigsaw_pp.road_sign.desc"));
     }
@@ -80,9 +87,9 @@ public class RoadSignItem extends SwordItem {
             }
             if (world instanceof Level _level) {
                 if (!_level.isClientSide()) {
-                    _level.playSound(null, BlockPos.containing(x, y, z), ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("block.anvil.place")), SoundSource.PLAYERS, 1, 1);
+                    _level.playSound(null, BlockPos.containing(x, y, z), BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("block.anvil.place")), SoundSource.PLAYERS, 1, 1);
                 } else {
-                    _level.playLocalSound(x, y, z, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("block.anvil.place")), SoundSource.PLAYERS, 1, 1, false);
+                    _level.playLocalSound(x, y, z, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("block.anvil.place")), SoundSource.PLAYERS, 1, 1, false);
                 }
             }
         }

@@ -1,6 +1,9 @@
 
 package net.svisvi.jigsawpp.item.armor;
 
+import net.svisvi.jigsawpp.init.ModDataComponents;
+import net.svisvi.jigsawpp.item.init.ModArmorMaterials;
+import net.minecraft.world.item.Item;
 
 import com.google.common.collect.Iterables;
 import net.minecraft.client.Minecraft;
@@ -25,8 +28,8 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.client.extensions.common.IClientItemExtensions;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.svisvi.jigsawpp.entity.armor.JotaroHatModel;
 import net.svisvi.jigsawpp.entity.armor.OnionModel;
 import net.svisvi.jigsawpp.entity.init.ModModelLayers;
@@ -41,47 +44,17 @@ import java.util.stream.Collectors;
 
 public abstract class OnionItem extends ArmorItem {
     public OnionItem(Type type, Properties properties) {
-        super(new ArmorMaterial() {
-            @Override
-            public int getDurabilityForType(Type type) {
-                return new int[]{13, 15, 16, 128}[type.getSlot().getIndex()];
-            }
+        super(ModArmorMaterials.ONION, type, ModArmorMaterials.durability(properties, getDurabilityForType(type)));
+    }
 
-            @Override
-            public int getDefenseForType(Type type) {
-                return new int[]{0, 0, 0, 1}[type.getSlot().getIndex()];
-            }
+    // 1.20.1: ArmorMaterial#getDurabilityForType; since 1.21 durability is set in Item.Properties
+    public static int getDurabilityForType(ArmorItem.Type type) {
+        return new int[]{13, 15, 16, 128}[type.getSlot().getIndex()];
+    }
 
-            @Override
-            public int getEnchantmentValue() {
-                return 4;
-            }
-
-            @Override
-            public SoundEvent getEquipSound() {
-                return ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("item.armor.equip_leather"));
-            }
-
-            @Override
-            public Ingredient getRepairIngredient() {
-                return Ingredient.of();
-            }
-
-            @Override
-            public String getName() {
-                return "onion";
-            }
-
-            @Override
-            public float getToughness() {
-                return 0f;
-            }
-
-            @Override
-            public float getKnockbackResistance() {
-                return 0f;
-            }
-        }, type, properties);
+    // 1.20.1: ArmorMaterial#getDefenseForType; used by ModArmorMaterials.ONION
+    public static int getDefenseForType(ArmorItem.Type type) {
+        return new int[]{0, 0, 0, 1}[type.getSlot().getIndex()];
     }
 
     public static class Helmet extends OnionItem {
@@ -111,14 +84,14 @@ public abstract class OnionItem extends ArmorItem {
         }
 
         @Override
-        public void appendHoverText(ItemStack itemstack, Level world, List<Component> list, TooltipFlag flag) {
+        public void appendHoverText(ItemStack itemstack, Item.TooltipContext world, List<Component> list, TooltipFlag flag) {
             super.appendHoverText(itemstack, world, list, flag);
             list.add(Component.translatable("item.jigsaw_pp.onion.desc"));
         }
 
         @Override
-        public String getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, String type) {
-            return "jigsaw_pp:textures/models/armor/onion.png";
+        public ResourceLocation getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer, boolean innerModel) {
+            return ResourceLocation.parse("jigsaw_pp:textures/models/armor/onion.png");
         }
 
 ////////////////////////////////// LEGACY MCREATOR CODE//////////////////////////卐卐卐卐卐卐卐卐卐卐卐卐卐卐卐卐卐卐卐卐卐卐卐卐卐卐卐卐
@@ -243,8 +216,8 @@ public abstract class OnionItem extends ArmorItem {
                 double Xo = 0;
                 double Ya = 0;
                 double Xa = 0;
-                itemstack.getOrCreateTag().putDouble("cc2", (itemstack.getOrCreateTag().getDouble("cc2") + 1));
-                if (itemstack.getOrCreateTag().getDouble("cc2") % 60 == 0) {
+                itemstack.set(ModDataComponents.CC2, (itemstack.getOrDefault(ModDataComponents.CC2, 0.0D) + 1));
+                if (itemstack.getOrDefault(ModDataComponents.CC2, 0.0D) % 60 == 0) {
                     {
                         final Vec3 _center = new Vec3((entity.getX()), (entity.getY()), (entity.getZ()));
                         List<Entity> _entfound = world.getEntitiesOfClass(Entity.class, new AABB(_center, _center).inflate(32 / 2d), e -> true).stream().sorted(Comparator.comparingDouble(_entcnd -> _entcnd.distanceToSqr(_center)))

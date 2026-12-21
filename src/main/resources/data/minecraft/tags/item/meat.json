@@ -1,0 +1,24 @@
+{
+  "replace": false,
+  "values": [
+    "jigsaw_pp:advanced_purgen_pilule",
+    "jigsaw_pp:basic_purgen_pilule",
+    "jigsaw_pp:beaweed_soup",
+    "jigsaw_pp:crystal_purgen_pilule",
+    "jigsaw_pp:dellist",
+    "jigsaw_pp:fried_soup",
+    "jigsaw_pp:gruel",
+    "jigsaw_pp:marmoset",
+    "jigsaw_pp:mold",
+    "jigsaw_pp:nuclear_purgen_pilule",
+    "jigsaw_pp:pigkaxe",
+    "jigsaw_pp:pomato",
+    "jigsaw_pp:poo_pickaxe",
+    "jigsaw_pp:pooped_bread",
+    "jigsaw_pp:purgen_bundle",
+    "jigsaw_pp:sawdust_soup",
+    "jigsaw_pp:tallow",
+    "jigsaw_pp:tube_19",
+    "jigsaw_pp:useless_pie"
+  ]
+}

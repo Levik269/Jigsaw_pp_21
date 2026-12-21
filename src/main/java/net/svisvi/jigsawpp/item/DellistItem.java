@@ -14,7 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.List;
 
@@ -22,13 +22,13 @@ public class DellistItem extends Item {
     public DellistItem() {
         super(new Properties().stacksTo(56).rarity(Rarity.COMMON)
                 .food((new FoodProperties.Builder()).nutrition(1)
-                        .saturationMod(0.1f).alwaysEat().meat()
+                        .saturationModifier(0.1f).alwaysEdible()/* .meat(): since 1.20.5 -> item tag #minecraft:meat */
                         .effect(new MobEffectInstance(MobEffects.UNLUCK, 200, 0), 1F).build()));
 
     }
 
     @Override
-    public void appendHoverText(ItemStack itemstack, Level world, List<Component> list, TooltipFlag flag) {
+    public void appendHoverText(ItemStack itemstack, Item.TooltipContext world, List<Component> list, TooltipFlag flag) {
         super.appendHoverText(itemstack, world, list, flag);
     }
 
@@ -40,9 +40,9 @@ public class DellistItem extends Item {
         if (world.isClientSide())
             Minecraft.getInstance().gameRenderer.displayItemActivation(itemstack);
         if (!world.isClientSide()) {
-            world.playSound(null, new BlockPos((int) x, (int) y, (int) z), ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("jigsaw_pp:clown_horn")), SoundSource.PLAYERS, 1, -1);
+            world.playSound(null, new BlockPos((int) x, (int) y, (int) z), BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("jigsaw_pp:clown_horn")), SoundSource.PLAYERS, 1, -1);
         } else {
-            world.playLocalSound(x, y, z, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("jigsaw_pp:clown_horn")), SoundSource.PLAYERS, 1, -1, false);
+            world.playLocalSound(x, y, z, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("jigsaw_pp:clown_horn")), SoundSource.PLAYERS, 1, -1, false);
         }
         return super.finishUsingItem(itemstack, world, entity);
 

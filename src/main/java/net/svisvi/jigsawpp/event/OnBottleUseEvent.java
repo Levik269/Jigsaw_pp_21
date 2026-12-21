@@ -1,5 +1,6 @@
 package net.svisvi.jigsawpp.event;
 
+import net.neoforged.fml.common.EventBusSubscriber;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
@@ -9,13 +10,13 @@ import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 import net.svisvi.jigsawpp.entity.emitters.AbstractEmitterEntity;
 
 import java.util.List;
-@Mod.EventBusSubscriber
+@EventBusSubscriber
 public class OnBottleUseEvent {
     @SubscribeEvent
     public static void onBottleUse(PlayerInteractEvent.RightClickItem event) {

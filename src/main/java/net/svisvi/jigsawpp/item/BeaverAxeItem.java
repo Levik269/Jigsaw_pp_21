@@ -1,5 +1,9 @@
 package net.svisvi.jigsawpp.item;
 
+import net.svisvi.jigsawpp.procedures.ut.LegacyItemHurt;
+import net.minecraft.world.item.DiggerItem;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
@@ -12,7 +16,7 @@ import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.properties.Property;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import java.util.Map;
@@ -20,8 +24,7 @@ import java.util.Map;
 import java.util.Random;
 
 public class BeaverAxeItem extends AxeItem {
-    public BeaverAxeItem() {
-        super(new Tier() {
+    private static final Tier TIER = new Tier() {
             public int getUses() {
                 return 333;
             }
@@ -34,9 +37,10 @@ public class BeaverAxeItem extends AxeItem {
                 return 5f;
             }
 
-            public int getLevel() {
-                return 3;
-            }
+            // 1.20.1: getLevel() = 3; Forge 1.20.1 treated an unsorted tier by vanilla level rules
+			public TagKey<Block> getIncorrectBlocksForDrops() {
+				return BlockTags.INCORRECT_FOR_DIAMOND_TOOL;
+			}
 
             public int getEnchantmentValue() {
                 return 8;
@@ -45,7 +49,10 @@ public class BeaverAxeItem extends AxeItem {
             public Ingredient getRepairIngredient() {
                 return Ingredient.EMPTY;
             }
-        }, 1, -2.7999999999999998f, new Item.Properties());
+        };
+
+    public BeaverAxeItem() {
+        super(TIER, new Item.Properties().attributes(DiggerItem.createAttributes(TIER, 1, -2.7999999999999998f)));
     }
 
     @Override
@@ -62,7 +69,7 @@ public class BeaverAxeItem extends AxeItem {
         int sx = 0;
         int sy = 0;
         int sz = 0;
-        if ((new ItemStack((world.getBlockState(pPos)).getBlock())).is(ItemTags.create(new ResourceLocation("minecraft:logs")))) {
+        if ((new ItemStack((world.getBlockState(pPos)).getBlock())).is(ItemTags.create(ResourceLocation.withDefaultNamespace("logs")))) {
             int x = pPos.getX();
             int y = pPos.getY();
             int z = pPos.getZ();
@@ -73,13 +80,13 @@ public class BeaverAxeItem extends AxeItem {
                 for (int index1 = 0; index1 < (int) (6); index1++) {
                     sz = -3;
                     for (int index2 = 0; index2 < (int) (6); index2++) {
-                        if ((new ItemStack((world.getBlockState(new BlockPos(x + sx, y + sy, z + sz))).getBlock())).is(ItemTags.create(new ResourceLocation("minecraft:logs")))) {
-                            if (!(ForgeRegistries.BLOCKS.getKey((world.getBlockState(new BlockPos(x + sx, y + sy, z + sz))).getBlock()).toString()).contains("stripped")) {
+                        if ((new ItemStack((world.getBlockState(new BlockPos(x + sx, y + sy, z + sz))).getBlock())).is(ItemTags.create(ResourceLocation.withDefaultNamespace("logs")))) {
+                            if (!(BuiltInRegistries.BLOCK.getKey((world.getBlockState(new BlockPos(x + sx, y + sy, z + sz))).getBlock()).toString()).contains("stripped")) {
                                 world.levelEvent(2001, new BlockPos(x + sx, y + sy, z + sz), Block.getId((world.getBlockState(new BlockPos(x + sx, y + sy, z + sz)))));
                                 {
                                     BlockPos _bp = new BlockPos(x + sx, y + sy, z + sz);
-                                    BlockState _bs = ForgeRegistries.BLOCKS.getValue(new ResourceLocation((("stripped_" + (ForgeRegistries.BLOCKS.getKey((world.getBlockState(new BlockPos(x + sx, y + sy, z + sz))).getBlock()).toString())
-                                                    .substring((int) 10, (int) (ForgeRegistries.BLOCKS.getKey((world.getBlockState(new BlockPos(x + sx, y + sy, z + sz))).getBlock()).toString()).length()))).toLowerCase(java.util.Locale.ENGLISH)))
+                                    BlockState _bs = BuiltInRegistries.BLOCK.get(ResourceLocation.parse((("stripped_" + (BuiltInRegistries.BLOCK.getKey((world.getBlockState(new BlockPos(x + sx, y + sy, z + sz))).getBlock()).toString())
+                                                    .substring((int) 10, (int) (BuiltInRegistries.BLOCK.getKey((world.getBlockState(new BlockPos(x + sx, y + sy, z + sz))).getBlock()).toString()).length()))).toLowerCase(java.util.Locale.ENGLISH)))
                                             .defaultBlockState();
                                     BlockState _bso = world.getBlockState(_bp);
                                     for (Map.Entry<Property<?>, Comparable<?>> entry : _bso.getValues().entrySet()) {
@@ -94,7 +101,7 @@ public class BeaverAxeItem extends AxeItem {
                                 }
                                 {
                                     ItemStack _ist = itemstack;
-                                    if (_ist.hurt(1, world.random, null)) {
+                                    if (LegacyItemHurt.hurt(_ist, 1, world.random, null)) {
                                         _ist.shrink(1);
                                         _ist.setDamageValue(0);
                                     }

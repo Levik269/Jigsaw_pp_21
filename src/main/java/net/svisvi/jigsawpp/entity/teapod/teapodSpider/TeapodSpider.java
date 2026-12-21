@@ -41,10 +41,10 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.entity.living.MobEffectEvent;
-import net.minecraftforge.eventbus.api.Event.Result;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
+import net.neoforged.bus.api.Event.Result;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.svisvi.jigsawpp.entity.projectile.SlonProjectile;
 
 
@@ -76,9 +76,9 @@ public class TeapodSpider extends Monster implements RangedAttackMob{
       return new WallClimberNavigation(this, pLevel);
    }
 
-   protected void defineSynchedData() {
-      super.defineSynchedData();
-      this.entityData.define(DATA_FLAGS_ID, (byte)0);
+   protected void defineSynchedData(SynchedEntityData.Builder builder) {
+      super.defineSynchedData(builder);
+      builder.define(DATA_FLAGS_ID, (byte)0);
    }
 
    public void tick() {
@@ -95,7 +95,7 @@ public class TeapodSpider extends Monster implements RangedAttackMob{
    }
 
    protected SoundEvent getAmbientSound() {
-      return ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("jigsaw_pp:whistle")); 
+      return BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("jigsaw_pp:whistle")); 
    }
 
    protected SoundEvent getHurtSound(DamageSource pDamageSource) {
@@ -126,9 +126,9 @@ public class TeapodSpider extends Monster implements RangedAttackMob{
    }
 
    public boolean canBeAffected(MobEffectInstance pPotioneffect) {
-      if (pPotioneffect.getEffect() == MobEffects.POISON) {
+      if (pPotioneffect.getEffect().is(MobEffects.POISON)) {
          MobEffectEvent.Applicable event = new MobEffectEvent.Applicable(this, pPotioneffect);
-         MinecraftForge.EVENT_BUS.post(event);
+         NeoForge.EVENT_BUS.post(event);
          return event.getResult() == Result.ALLOW;
       } else {
          return super.canBeAffected(pPotioneffect);

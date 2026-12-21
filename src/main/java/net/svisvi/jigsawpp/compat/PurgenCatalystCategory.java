@@ -22,9 +22,8 @@ import net.svisvi.jigsawpp.item.purgen_recipe_helpers.AbstractPurgenRecipeHelper
 import net.svisvi.jigsawpp.recipe.PurgenCatalystRecipe;
 
 public class PurgenCatalystCategory implements IRecipeCategory<PurgenCatalystRecipe> {
-    public static final ResourceLocation UID = new ResourceLocation(JigsawPpMod.MODID, "purgen_catalyst");
-    public static final ResourceLocation TEXTURE = new ResourceLocation(JigsawPpMod.MODID,
-            "textures/gui/purgen_catalyst_gui.png");
+    public static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath(JigsawPpMod.MODID, "purgen_catalyst");
+    public static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(JigsawPpMod.MODID, "textures/gui/purgen_catalyst_gui.png");
     public static final RecipeType<PurgenCatalystRecipe> PURGEN_CATALYST_TYPE =
             new RecipeType<>(UID, PurgenCatalystRecipe.class);
     private final IDrawable background;

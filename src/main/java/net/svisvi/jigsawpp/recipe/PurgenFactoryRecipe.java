@@ -14,8 +14,8 @@ import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.svisvi.jigsawpp.JigsawPpMod;
 import org.jetbrains.annotations.Nullable;
 
@@ -121,7 +121,7 @@ public class PurgenFactoryRecipe implements Recipe<SimpleContainer> {
     }
     public static class Serializer implements RecipeSerializer<PurgenFactoryRecipe> {
         public static final Serializer INSTANCE = new Serializer();
-        public static final ResourceLocation ID = new ResourceLocation(JigsawPpMod.MODID, "purgen_factory");
+        public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(JigsawPpMod.MODID, "purgen_factory");
 
         @Override
         public PurgenFactoryRecipe fromJson(ResourceLocation pRecipeId, JsonObject pSerializedRecipe) {
@@ -136,7 +136,7 @@ public class PurgenFactoryRecipe implements Recipe<SimpleContainer> {
 
             ItemStack output = ShapedRecipe.itemStackFromJson(GsonHelper.getAsJsonObject(pSerializedRecipe, "result"));
             JsonObject fluidObj = GsonHelper.getAsJsonObject(pSerializedRecipe, "fluid");
-            Fluid fluid = ForgeRegistries.FLUIDS.getValue(new ResourceLocation(fluidObj.get("fluid_name").getAsString())); //fluidObj.get("fluid_name").getAsString()
+            Fluid fluid = BuiltInRegistries.FLUID.get(ResourceLocation.parse(fluidObj.get("fluid_name").getAsString())); //fluidObj.get("fluid_name").getAsString()
             FluidStack fstack = new FluidStack(fluid, fluidObj.get("amount").getAsInt());
 
             JsonArray ingredients = GsonHelper.getAsJsonArray(pSerializedRecipe, "ingredients");

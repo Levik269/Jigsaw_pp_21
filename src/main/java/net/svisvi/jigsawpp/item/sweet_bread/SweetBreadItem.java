@@ -26,7 +26,7 @@ import java.util.List;
 
 public class SweetBreadItem extends Item {
     public SweetBreadItem() {
-        super(new Item.Properties().stacksTo(64).rarity(Rarity.COMMON).food((new FoodProperties.Builder()).nutrition(1).saturationMod(0.1f).alwaysEat().effect(new MobEffectInstance(ModEffects.POOP.get(), 40, 0), 0.7F).build()));
+        super(new Item.Properties().stacksTo(64).rarity(Rarity.COMMON).food((new FoodProperties.Builder()).nutrition(1).saturationModifier(0.1f).alwaysEdible().effect(new MobEffectInstance(ModEffects.POOP, 40, 0), 0.7F).build()));
     }
 
     @Override
@@ -68,7 +68,7 @@ public class SweetBreadItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack itemstack, Level world, List<Component> list, TooltipFlag flag) {
+    public void appendHoverText(ItemStack itemstack, Item.TooltipContext world, List<Component> list, TooltipFlag flag) {
         super.appendHoverText(itemstack, world, list, flag);
         list.add(Component.translatable("item.jigsaw_pp.sweet_bread.desc"));
     }

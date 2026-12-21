@@ -15,6 +15,6 @@ public class CursedCowRenderer extends MobRenderer<CursedCowEntity, CowModel<Cur
 
     @Override
     public ResourceLocation getTextureLocation(CursedCowEntity entity) {
-        return new ResourceLocation(JigsawPpMod.MODID, "textures/entity/cursed_cow.png");
+        return ResourceLocation.fromNamespaceAndPath(JigsawPpMod.MODID, "textures/entity/cursed_cow.png");
     }
 }

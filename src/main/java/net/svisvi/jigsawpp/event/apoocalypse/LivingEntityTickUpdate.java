@@ -1,17 +1,18 @@
 package net.svisvi.jigsawpp.event.apoocalypse;
 
+import net.neoforged.fml.common.EventBusSubscriber;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.living.LivingEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.living.LivingEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 import net.svisvi.jigsawpp.effect.init.ModEffects;
 import net.svisvi.jigsawpp.gamerules.ModGameRules;
 
-@Mod.EventBusSubscriber
+@EventBusSubscriber
 public class LivingEntityTickUpdate {
     @SubscribeEvent
     public static void onLivingTick(LivingEvent.LivingTickEvent event) {
@@ -21,11 +22,11 @@ public class LivingEntityTickUpdate {
 
 
         if (level.getLevelData().getGameRules().getBoolean(ModGameRules.APOOCALYPSE)) {
-            entity.addEffect(new MobEffectInstance(ModEffects.PURGENMAN_BLESSING.get(), 120, 0, false, false));
+            entity.addEffect(new MobEffectInstance(ModEffects.PURGENMAN_BLESSING, 120, 0, false, false));
 
             if (!isNightTime(entity.level()) && entity.level().canSeeSky(entity.blockPosition())) {
                 entity.playSound(SoundEvents.COW_MILK, 0.6F, -1.0F);
-                entity.addEffect(new MobEffectInstance(ModEffects.PURGATIVE.get(), 1200, 3, false, true));
+                entity.addEffect(new MobEffectInstance(ModEffects.PURGATIVE, 1200, 3, false, true));
 
             }
         }

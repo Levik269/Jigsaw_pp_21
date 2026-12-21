@@ -30,7 +30,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.network.chat.Component;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.CommandSource;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.jetbrains.annotations.Nullable;
 
 
@@ -66,9 +66,9 @@ public class PsychoStoneBlock extends Block {
             _level.sendParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX(), pos.getY(), pos.getZ(), 10, 0.5, 0.5, 0.5, 0);
 
             if (!level.isClientSide()) {
-                level.playSound(null, pos, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("event.raid.horn")), SoundSource.BLOCKS, 3, 1);
+                level.playSound(null, pos, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("event.raid.horn")), SoundSource.BLOCKS, 3, 1);
             } else {
-                level.playLocalSound(pos, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("event.raid.horn")), SoundSource.BLOCKS, 3, 1, false);
+                level.playLocalSound(pos, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("event.raid.horn")), SoundSource.BLOCKS, 3, 1, false);
 
             }
     }

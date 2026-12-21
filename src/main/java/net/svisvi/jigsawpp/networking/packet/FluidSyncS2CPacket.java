@@ -1,46 +1,32 @@
 package net.svisvi.jigsawpp.networking.packet;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.network.NetworkEvent;
-import net.svisvi.jigsawpp.block.entity.PurgenFactoryBlockEntity;
-import net.svisvi.jigsawpp.client.screen.purgen_factory.PurgenFactoryMenu;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.svisvi.jigsawpp.JigsawPpMod;
+import net.svisvi.jigsawpp.networking.ClientPacketHandlers;
 
-import java.util.function.Supplier;
+public record FluidSyncS2CPacket(FluidStack fluidStack, BlockPos pos) implements CustomPacketPayload {
+    public static final CustomPacketPayload.Type<FluidSyncS2CPacket> TYPE =
+            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(JigsawPpMod.MODID, "fluid_sync"));
 
-public class FluidSyncS2CPacket {
-    private final FluidStack fluidStack;
-    private final BlockPos pos;
+    // The tank may be empty: optional codec writes an empty stack instead of failing.
+    public static final StreamCodec<RegistryFriendlyByteBuf, FluidSyncS2CPacket> STREAM_CODEC = StreamCodec.composite(
+            FluidStack.OPTIONAL_STREAM_CODEC, FluidSyncS2CPacket::fluidStack,
+            BlockPos.STREAM_CODEC, FluidSyncS2CPacket::pos,
+            FluidSyncS2CPacket::new);
 
-    public FluidSyncS2CPacket(FluidStack fluidStack, BlockPos pos) {
-        this.fluidStack = fluidStack;
-        this.pos = pos;
+    @Override
+    public Type<? extends CustomPacketPayload> type() {
+        return TYPE;
     }
 
-    public FluidSyncS2CPacket(FriendlyByteBuf buf) {
-        this.fluidStack = buf.readFluidStack();
-        this.pos = buf.readBlockPos();
-    }
-
-    public void toBytes(FriendlyByteBuf buf) {
-        buf.writeFluidStack(fluidStack);
-        buf.writeBlockPos(pos);
-    }
-
-    public boolean handle(Supplier<NetworkEvent.Context> supplier) {
-        NetworkEvent.Context context = supplier.get();
-        context.enqueueWork(() -> {
-            if(Minecraft.getInstance().level.getBlockEntity(pos) instanceof PurgenFactoryBlockEntity blockEntity) {
-                blockEntity.setFluid(this.fluidStack);
-
-                if(Minecraft.getInstance().player.containerMenu instanceof PurgenFactoryMenu menu &&
-                        menu.getBlockEntity().getBlockPos().equals(pos)) {
-                    menu.setFluid(this.fluidStack);
-                }
-            }
-        });
-        return true;
+    public static void handle(FluidSyncS2CPacket packet, IPayloadContext context) {
+        // runs on the main thread (default HandlerThread.MAIN); client classes are only touched inside the lambda
+        context.enqueueWork(() -> ClientPacketHandlers.handleFluidSync(packet));
     }
 }

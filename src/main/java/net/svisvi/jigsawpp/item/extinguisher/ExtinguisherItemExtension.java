@@ -1,11 +1,13 @@
 package net.svisvi.jigsawpp.item.extinguisher;
 
+import net.svisvi.jigsawpp.procedures.ut.LegacyItemHurt;
+import net.neoforged.fml.common.EventBusSubscriber;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.BlockSource;
+import net.minecraft.core.dispenser.BlockSource;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
-import net.minecraft.core.dispenser.AbstractProjectileDispenseBehavior;
+import net.svisvi.jigsawpp.procedures.ut.LegacyProjectileDispenseBehavior;
 import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
 import net.minecraft.core.dispenser.DispenseItemBehavior;
 import net.minecraft.core.dispenser.OptionalDispenseItemBehavior;
@@ -25,23 +27,23 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.svisvi.jigsawpp.entity.init.ModEntities;
 import net.svisvi.jigsawpp.entity.projectile.ExtinguisherProjectile;
 import net.svisvi.jigsawpp.entity.projectile.ThrownSweetBreadProjectile;
 import net.svisvi.jigsawpp.item.init.ModItems;
 
-@Mod.EventBusSubscriber(bus = Mod.EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(bus = EventBusSubscriber.Bus.MOD)
 public class ExtinguisherItemExtension {
 
     static DispenseItemBehavior dispenseitembehavior1 = new DefaultDispenseItemBehavior() {
         public ItemStack execute(BlockSource blockSource, ItemStack itemStack) {
-            Direction direction = blockSource.getBlockState().getValue(DispenserBlock.FACING);
+            Direction direction = blockSource.state().getValue(DispenserBlock.FACING);
             Position position = DispenserBlock.getDispensePosition(blockSource);
 
-            Level level = blockSource.getLevel();
+            Level level = blockSource.level();
 //                Projectile _SpawnEntity = new Object(){
 //                    public Projectile getArrow(Level level, float damage, int knockback ){
 //                        AbstractArrow SpawnEntity = new ExtinguisherProjectile(ModEntities.EXTINGUISHER_PROJECTILE.get(), level);
@@ -51,7 +53,7 @@ public class ExtinguisherItemExtension {
 //                        return SpawnEntity;
 //                    }
 //                }.getArrow(level, 0, 0);
-//                _SpawnEntity.setPos(blockSource.getPos().getX(), blockSource.getPos().getY() - 0.1, blockSource.getPos().getZ());
+//                _SpawnEntity.setPos(blockSource.pos().getX(), blockSource.pos().getY() - 0.1, blockSource.pos().getZ());
             for (int i = 0; i <= 5; i++) {
                 Projectile _SpawnEntity = new ExtinguisherProjectile(ModEntities.EXTINGUISHER_PROJECTILE.get(), position.x(), position.y(), position.z(), level);
 
@@ -61,7 +63,7 @@ public class ExtinguisherItemExtension {
 
             }
             ItemStack _ist = itemStack;
-            if (_ist.hurt(1, RandomSource.create(), null)) {
+            if (LegacyItemHurt.hurt(_ist, 1, RandomSource.create(), null)) {
                 _ist.shrink(1);
                 _ist.setDamageValue(0);
             }
@@ -73,7 +75,7 @@ public class ExtinguisherItemExtension {
          * Play the dispense sound from the specified block.
          */
         protected void playSound(BlockSource p_123554_) {
-            p_123554_.getLevel().levelEvent(1018, p_123554_.getPos(), 0);
+            p_123554_.level().levelEvent(1018, p_123554_.pos(), 0);
         }
     };
 

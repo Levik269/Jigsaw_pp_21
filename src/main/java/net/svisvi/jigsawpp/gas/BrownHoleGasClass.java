@@ -26,7 +26,7 @@ public class BrownHoleGasClass extends EffectGasClass{
     public ParticleOptions particle = ModParticleTypes.POOP.get();
     public SoundEvent sound = SoundEvents.END_GATEWAY_SPAWN;
 
-    public List<MobEffectInstance> effectList = new ArrayList<MobEffectInstance>(Arrays.asList(new MobEffectInstance(MobEffects.DARKNESS, 21, 0)));// = new ArrayList<MobEffectInstance>(Arrays.asList(new MobEffectInstance(ModEffects.POOP.get(), 60, 0)));
+    public List<MobEffectInstance> effectList = new ArrayList<MobEffectInstance>(Arrays.asList(new MobEffectInstance(MobEffects.DARKNESS, 21, 0)));// = new ArrayList<MobEffectInstance>(Arrays.asList(new MobEffectInstance(ModEffects.POOP, 60, 0)));
 
     public BrownHoleGasClass(){
         this(ModParticleTypes.POOP.get(), SoundEvents.END_GATEWAY_SPAWN, new ArrayList<MobEffectInstance>(Arrays.asList(new MobEffectInstance(MobEffects.DARKNESS, 21, 0))));

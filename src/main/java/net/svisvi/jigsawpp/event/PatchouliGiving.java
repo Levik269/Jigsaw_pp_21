@@ -1,5 +1,6 @@
 package net.svisvi.jigsawpp.event;
 
+import net.neoforged.fml.common.EventBusSubscriber;
 import com.google.common.collect.EvictingQueue;
 import com.mojang.brigadier.context.CommandContextBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -9,15 +10,15 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.CommandEvent;
-import net.minecraftforge.event.ServerChatEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.CommandEvent;
+import net.neoforged.neoforge.event.ServerChatEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModList;
+import net.neoforged.fml.common.Mod;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.svisvi.jigsawpp.JigsawPpMod;
 import net.svisvi.jigsawpp.config.ModServerConfigs;
 import net.svisvi.jigsawpp.procedures.Pair;
@@ -25,7 +26,7 @@ import net.svisvi.jigsawpp.procedures.Pair;
 import java.util.function.Consumer;
 
 // ACHTUNG!!! STOLEN INTELLECTUAL PROPERTY!!!
-@Mod.EventBusSubscriber(modid = JigsawPpMod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@EventBusSubscriber(modid = JigsawPpMod.MODID, bus = EventBusSubscriber.Bus.GAME)
 public class PatchouliGiving {
 
     private static final String PLAYED_BEFORE = "ap_played_before";
@@ -44,7 +45,7 @@ public class PatchouliGiving {
     if (ModList.get().isLoaded("patchouli")) {   // See https://vazkiimods.github.io/Patchouli/docs/patchouli-basics/giving-new
         if (ModServerConfigs.GIVE_PATCHOULI_BOOK.get()) {
             if (!hasPlayedBefore(player)) {
-                ItemStack book = new ItemStack(ForgeRegistries.ITEMS.getValue(new ResourceLocation("patchouli", "guide_book")));
+                ItemStack book = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("patchouli", "guide_book")));
                 CompoundTag nbt = new CompoundTag();
                 nbt.putString("patchouli:book", "jigsaw_pp:kapital");
                 book.setTag(nbt);

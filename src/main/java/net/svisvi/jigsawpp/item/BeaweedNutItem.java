@@ -1,5 +1,6 @@
 package net.svisvi.jigsawpp.item;
 
+import net.svisvi.jigsawpp.procedures.ut.LegacyItemHurt;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.network.chat.Component;
@@ -13,8 +14,8 @@ import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.items.ItemHandlerHelper;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.Level;
@@ -41,7 +42,7 @@ public class BeaweedNutItem extends Item implements CustomArmPoseItem {
         super(new Properties().durability(8).rarity(Rarity.COMMON));
     }
     @Override
-    public int getUseDuration(ItemStack itemstack) {
+    public int getUseDuration(ItemStack itemstack, LivingEntity entity) {
         return 5;
     }
     public UseAnim getUseAnimation(ItemStack pStack) {
@@ -87,9 +88,9 @@ public class BeaweedNutItem extends Item implements CustomArmPoseItem {
                         _player.getFoodData().setFoodLevel((int) ((pPlayer instanceof ServerPlayer _plr ? _plr.getFoodData().getFoodLevel() : 0) - 1));
                     } else {
                         if (pLevel instanceof ServerLevel _level) {
-                            _level.playLocalSound(x, y, z, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("ui.stonecutter.take_result")), SoundSource.PLAYERS, 1, 1, false);
+                            _level.playLocalSound(x, y, z, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("ui.stonecutter.take_result")), SoundSource.PLAYERS, 1, 1, false);
                         }
-                        if (cracker.hurt(1, RandomSource.create(), null)) {
+                        if (LegacyItemHurt.hurt(cracker, 1, RandomSource.create(), null)) {
                             cracker.shrink(1);
                             cracker.setDamageValue(0);
                         }
@@ -98,7 +99,7 @@ public class BeaweedNutItem extends Item implements CustomArmPoseItem {
                 }
                 {
                     ItemStack _ist = stack;
-                    if (_ist.hurt(1, RandomSource.create(), null)) {
+                    if (LegacyItemHurt.hurt(_ist, 1, RandomSource.create(), null)) {
                         _ist.shrink(1);
                         _ist.setDamageValue(0);
                     }
@@ -106,9 +107,9 @@ public class BeaweedNutItem extends Item implements CustomArmPoseItem {
                 if (pLevel instanceof ServerLevel _level) {
                         _level.sendParticles((SimpleParticleType) (ModParticleTypes.POOP.get()), x, (y + 1), z, 5, 0.5, 0.5, 0.5, 1);
                     if (!_level.isClientSide()) {
-                        _level.playSound(null, BlockPos.containing(x, y, z), ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.turtle.egg_crack")), SoundSource.PLAYERS, 1, 1);
+                        _level.playSound(null, BlockPos.containing(x, y, z), BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.turtle.egg_crack")), SoundSource.PLAYERS, 1, 1);
                     } else {
-                        _level.playLocalSound(x, y, z, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.turtle.egg_crack")), SoundSource.PLAYERS, 1, 1, false);
+                        _level.playLocalSound(x, y, z, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.turtle.egg_crack")), SoundSource.PLAYERS, 1, 1, false);
                     }
                 }
                 if (pPlayer instanceof ServerPlayer _player)
@@ -124,9 +125,9 @@ public class BeaweedNutItem extends Item implements CustomArmPoseItem {
             }
             if (pLevel instanceof ServerLevel _level) {
                 if (!_level.isClientSide()) {
-                    _level.playSound(null, BlockPos.containing(x, y, z), ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.turtle.egg_break")), SoundSource.PLAYERS, 1, 1);
+                    _level.playSound(null, BlockPos.containing(x, y, z), BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.turtle.egg_break")), SoundSource.PLAYERS, 1, 1);
                 } else {
-                    _level.playLocalSound(x, y, z, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.turtle.egg_break")), SoundSource.PLAYERS, 1, 1, false);
+                    _level.playLocalSound(x, y, z, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.turtle.egg_break")), SoundSource.PLAYERS, 1, 1, false);
                 }
             }
             stack.shrink(1);

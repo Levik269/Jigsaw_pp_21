@@ -1,7 +1,7 @@
 package net.svisvi.jigsawpp.event;
 
-import net.minecraftforge.common.ForgeMod;
-import net.minecraftforge.fluids.FluidInteractionRegistry;
+import net.neoforged.neoforge.common.NeoForgeMod;
+import net.neoforged.neoforge.fluids.FluidInteractionRegistry;
 import net.svisvi.jigsawpp.block.init.ModBlocks;
 import net.svisvi.jigsawpp.fluid.init.ModFluidTypes;
 
@@ -12,7 +12,7 @@ public class PonosFluidInteractionHandler {
         FluidInteractionRegistry.addInteraction(
                 ModFluidTypes.PONOS_TYPE.get(),
                 new FluidInteractionRegistry.InteractionInformation(
-                        ForgeMod.LAVA_TYPE.get(),
+                        NeoForgeMod.LAVA_TYPE.get(),
                         fluidState -> {
                             if (fluidState.isSource()) {
                                 return ModBlocks.COPROLITE.get().defaultBlockState();
@@ -25,7 +25,7 @@ public class PonosFluidInteractionHandler {
 
         // Lava + Custom Fluid (same result)
         FluidInteractionRegistry.addInteraction(
-                ForgeMod.LAVA_TYPE.get(),
+                NeoForgeMod.LAVA_TYPE.get(),
                 new FluidInteractionRegistry.InteractionInformation(
                         ModFluidTypes.PONOS_TYPE.get(),
                         fluidState -> {

@@ -28,14 +28,14 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.capability.IFluidHandler;
-import net.minecraftforge.fluids.capability.templates.FluidTank;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.ItemStackHandler;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemStackHandler;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.svisvi.jigsawpp.block.entity.init.ModBlockEntities;
 import net.svisvi.jigsawpp.block.factory_heater.FactoryHeatProducer;
 import net.svisvi.jigsawpp.block.init.ModBlocks;
@@ -147,7 +147,7 @@ public class PurgenFactoryBlockEntity extends BaseContainerBlockEntity implement
             net.minecraftforge.items.wrapper.SidedInvWrapper.create(this, Direction.UP, Direction.DOWN, Direction.NORTH);
     @Override
     public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
-        if(!this.remove && side != null && cap == ForgeCapabilities.ITEM_HANDLER) {
+        if(!this.remove && side != null && cap == Capabilities.ITEM_HANDLER) {
             //return lazyItemHandler.cast();
             if (side == Direction.UP)
                 return handlers[0].cast();
@@ -156,7 +156,7 @@ public class PurgenFactoryBlockEntity extends BaseContainerBlockEntity implement
             else
                 return handlers[2].cast();
         }
-        if (cap == ForgeCapabilities.FLUID_HANDLER) {
+        if (cap == Capabilities.FLUID_HANDLER) {
             return lazyFluidHandler.cast();
         }
 
@@ -268,12 +268,12 @@ public class PurgenFactoryBlockEntity extends BaseContainerBlockEntity implement
     public static void spawnFinishedParticles(Level pLevel, BlockPos pPos){
         if (pLevel instanceof ServerLevel _level)
             _level.sendParticles(ParticleTypes.HAPPY_VILLAGER, pPos.getX() + 0.5, pPos.getY() + 1.2, pPos.getZ() + 0.5, 5, 0.1, 0.2, 0.1, 0);
-        pLevel.playSound(null, pPos, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("block.brewing_stand.brew")), SoundSource.BLOCKS, 1, 1);
+        pLevel.playSound(null, pPos, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("block.brewing_stand.brew")), SoundSource.BLOCKS, 1, 1);
     }
     public static void spawnCancelFinishedParticles(Level pLevel, BlockPos pPos){
         if (pLevel instanceof ServerLevel _level)
             _level.sendParticles(ParticleTypes.ANGRY_VILLAGER, pPos.getX() + 0.5, pPos.getY() + 1.2, pPos.getZ() + 0.5, 5, 0.1, 0.2, 0.1, 0);
-        pLevel.playSound(null, pPos, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("block.anvil.land")), SoundSource.BLOCKS, 1, 1);
+        pLevel.playSound(null, pPos, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("block.anvil.land")), SoundSource.BLOCKS, 1, 1);
     }
 
     private void resetProgress() {
@@ -307,7 +307,7 @@ public class PurgenFactoryBlockEntity extends BaseContainerBlockEntity implement
             }
             //catalyst
             ItemStack catalyst_ = ItemStack.EMPTY;
-            if (itemHandler.getStackInSlot(4) != ItemStack.EMPTY && itemHandler.getStackInSlot(4).is(ItemTags.create(new ResourceLocation("jigsaw_pp:purgen_catalysts")))) {
+            if (itemHandler.getStackInSlot(4) != ItemStack.EMPTY && itemHandler.getStackInSlot(4).is(ItemTags.create(ResourceLocation.parse("jigsaw_pp:purgen_catalysts")))) {
                 ItemStack catalyst = itemHandler.getStackInSlot(4).copy();
                 catalyst_ = catalyst.copy();
                 //malchance affecting
@@ -428,9 +428,9 @@ public class PurgenFactoryBlockEntity extends BaseContainerBlockEntity implement
                     _level.sendParticles(ParticleTypes.DRIPPING_WATER, pPos.getX(), pPos.getY(), pPos.getZ(), 20, 0.5, 0.5, 0.5, 0);
 
                         if (!_level.isClientSide()) {
-                            _level.playSound(null, pPos, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.enderman.death")), SoundSource.BLOCKS, 1, 1);
+                            _level.playSound(null, pPos, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.enderman.death")), SoundSource.BLOCKS, 1, 1);
                         } else {
-                            _level.playLocalSound(pPos, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.enderman.death")), SoundSource.BLOCKS, 1, 1, false);
+                            _level.playLocalSound(pPos, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.enderman.death")), SoundSource.BLOCKS, 1, 1, false);
 
                         }
                     break;
@@ -439,9 +439,9 @@ public class PurgenFactoryBlockEntity extends BaseContainerBlockEntity implement
                     _level.sendParticles(ParticleTypes.DRIPPING_WATER, pPos.getX(), pPos.getY(), pPos.getZ(), 20, 0.5, 0.5, 0.5, 0);
 
                     if (!_level.isClientSide()) {
-                        _level.playSound(null, pPos, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("block.piston.extend")), SoundSource.BLOCKS, 1, 1);
+                        _level.playSound(null, pPos, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("block.piston.extend")), SoundSource.BLOCKS, 1, 1);
                     } else {
-                        _level.playLocalSound(pPos, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("block.piston.extend")), SoundSource.BLOCKS, 1, 1, false);
+                        _level.playLocalSound(pPos, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("block.piston.extend")), SoundSource.BLOCKS, 1, 1, false);
 
                     }
                     break;
@@ -457,7 +457,7 @@ public class PurgenFactoryBlockEntity extends BaseContainerBlockEntity implement
                     break;
                 case "purgen_gas":
                     List<MobEffectInstance> eflist = PotionUtils.getMobEffects(builtPurgen);
-                    eflist.add(new MobEffectInstance(ModEffects.PURGATIVE.get(), 200, 2));
+                    eflist.add(new MobEffectInstance(ModEffects.PURGATIVE, 200, 2));
                     PurgativeGasClass gassy = new PurgativeGasClass(eflist);
                     PurgativeGasEmitterEntity purgen_emitter = new PurgativeGasEmitterEntity(_level, pPos.getX(), pPos.getY(), pPos.getZ(), 5f, 700, gassy);
                     _level.addFreshEntity(purgen_emitter);
@@ -633,7 +633,7 @@ public class PurgenFactoryBlockEntity extends BaseContainerBlockEntity implement
     public boolean canPlaceItem(int pIndex, ItemStack pStack) {
         if (pIndex == 6) {
             return false;
-        } else if (pIndex == 4 && !pStack.is(ItemTags.create(new ResourceLocation("jigsaw_pp:purgen_catalysts")))) {
+        } else if (pIndex == 4 && !pStack.is(ItemTags.create(ResourceLocation.parse("jigsaw_pp:purgen_catalysts")))) {
             return false;
         } else if (pIndex == 5 && !(pStack.getItem() == ModItems.EMPTY_PILULE.get())){
             return false;
@@ -657,9 +657,9 @@ public class PurgenFactoryBlockEntity extends BaseContainerBlockEntity implement
         double particleAmount = 0;
             if (world instanceof Level _level) {
                 if (!_level.isClientSide()) {
-                    _level.playSound(null, BlockPos.containing(x, y, z), ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("jigsaw_pp:whistle")), SoundSource.BLOCKS, 0.1f, 1);
+                    _level.playSound(null, BlockPos.containing(x, y, z), BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("jigsaw_pp:whistle")), SoundSource.BLOCKS, 0.1f, 1);
                 } else {
-                    _level.playLocalSound(x, y, z, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("jigsaw_pp:whistle")), SoundSource.BLOCKS, 0.1f, 1, false);
+                    _level.playLocalSound(x, y, z, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("jigsaw_pp:whistle")), SoundSource.BLOCKS, 0.1f, 1, false);
                 }
             }
             if (world instanceof ServerLevel _level)

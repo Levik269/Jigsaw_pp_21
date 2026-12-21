@@ -22,7 +22,7 @@ import java.util.List;
 public class JEIJigsawPpModPlugin implements IModPlugin {
     @Override
     public ResourceLocation getPluginUid() {
-        return new ResourceLocation(JigsawPpMod.MODID, "jei_plugin");
+        return ResourceLocation.fromNamespaceAndPath(JigsawPpMod.MODID, "jei_plugin");
     }
 
     @Override

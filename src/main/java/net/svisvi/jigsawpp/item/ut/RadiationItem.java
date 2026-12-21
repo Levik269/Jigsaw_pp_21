@@ -26,8 +26,8 @@ public class RadiationItem extends Item {
         super.inventoryTick(stack, level, entity, i, held);
         if (!level.isClientSide && entity instanceof LivingEntity living && !(living instanceof Player player && player.isCreative())) {
             float stackChance = stack.getCount() * randomChanceOfRadiation;
-            if (!living.hasEffect(ModEffects.RADIATION.get()) && level.random.nextFloat() < stackChance) {
-                MobEffectInstance instance = new MobEffectInstance(ModEffects.RADIATION.get(), 1800);
+            if (!living.hasEffect(ModEffects.RADIATION) && level.random.nextFloat() < stackChance) {
+                MobEffectInstance instance = new MobEffectInstance(ModEffects.RADIATION, 1800);
                 RadiationEffect.addEffectLiquidWay(entity, instance);
             }
         }

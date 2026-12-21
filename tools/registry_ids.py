@@ -16,7 +16,7 @@ FILEREG = {
     'client/screen/ModMenuTypes.java': 'menu', 'init/ModPaintings.java': 'painting_variant',
     'enchantment/ModEnchantments.java': 'enchantment', 'init/ModTabs.java': 'creative_mode_tab',
     'poi_types/ModPoiTypes.java': 'point_of_interest_type', 'recipe/ModRecipes.java': 'recipe_serializer',
-    'init/ModDataComponents.java': 'data_component_type', 'recipe/ModRecipeTypes.java': 'recipe_type',
+    'init/ModDataComponents.java': 'data_component_type', 
 }
 out = set()
 def strip_comments(s):

@@ -16,12 +16,12 @@ public class UselessPieItem extends Item {
     public UselessPieItem(){
        super(new Item.Properties().stacksTo(64).rarity(Rarity.COMMON)
                .food((new FoodProperties.Builder()).nutrition(1)
-                       .saturationMod(0.1f).alwaysEat().meat()
-                       .effect(new MobEffectInstance(ModEffects.POOP.get(), 40, 0), 0.7F).build()));
+                       .saturationModifier(0.1f).alwaysEdible()/* .meat(): since 1.20.5 -> item tag #minecraft:meat */
+                       .effect(new MobEffectInstance(ModEffects.POOP, 40, 0), 0.7F).build()));
     }
 
     @Override
-    public void appendHoverText(ItemStack itemstack, Level world, List<Component> list, TooltipFlag flag) {
+    public void appendHoverText(ItemStack itemstack, Item.TooltipContext world, List<Component> list, TooltipFlag flag) {
         super.appendHoverText(itemstack, world, list, flag);
         list.add(Component.translatable("item.jigsaw_pp.useless_pie.desc"));
     }

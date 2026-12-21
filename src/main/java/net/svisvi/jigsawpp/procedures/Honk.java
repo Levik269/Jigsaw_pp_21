@@ -1,5 +1,6 @@
 package net.svisvi.jigsawpp.procedures;
 
+import net.svisvi.jigsawpp.init.ModDataComponents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundSource;
@@ -8,7 +9,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 //LEGACY AND PAJEETY CODE! DO NOT INVESTIGATE!
 public class Honk {
@@ -19,26 +20,26 @@ public class Honk {
         // Only execute logic on the server side
         if (!world.isClientSide()) {
             boolean enable = false;
-            if (itemstack.getOrCreateTag().getDouble("penis") < 120) {
-                itemstack.getOrCreateTag().putDouble("penis", (itemstack.getOrCreateTag().getDouble("penis") + 1));
+            if (itemstack.getOrDefault(ModDataComponents.PENIS, 0.0D) < 120) {
+                itemstack.set(ModDataComponents.PENIS, (itemstack.getOrDefault(ModDataComponents.PENIS, 0.0D) + 1));
             }
 
             if (!entity.isShiftKeyDown()) {
-                itemstack.getOrCreateTag().putBoolean("sus", (false));
-            } else if (itemstack.getOrCreateTag().getDouble("penis") >= 60
-                    && !itemstack.getOrCreateTag().getBoolean("sus")
+                itemstack.set(ModDataComponents.SUS, (false));
+            } else if (itemstack.getOrDefault(ModDataComponents.PENIS, 0.0D) >= 60
+                    && !itemstack.getOrDefault(ModDataComponents.SUS, false)
                     && entity.isShiftKeyDown()) {
 
                 // Play sound only once (server will broadcast to clients)
                 Level level = (Level) world;
                 level.playSound(null, BlockPos.containing(x, y, z),
-                        ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("jigsaw_pp:clown_horn")),
+                        BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("jigsaw_pp:clown_horn")),
                         SoundSource.PLAYERS, 1, 1);
 
-                itemstack.getOrCreateTag().putBoolean("sus", (true));
+                itemstack.set(ModDataComponents.SUS, (true));
                 if (entity instanceof Player _player)
                     _player.getCooldowns().addCooldown(itemstack.getItem(), 60);
-                itemstack.getOrCreateTag().putDouble("penis", 0);
+                itemstack.set(ModDataComponents.PENIS, 0);
             }
         }
     }

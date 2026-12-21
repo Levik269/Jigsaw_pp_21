@@ -12,7 +12,7 @@ public class MossElephantRenderer extends MobRenderer<MossElephantEntity, MossEl
     }
     @Override
     public ResourceLocation getTextureLocation(MossElephantEntity pEntity) {
-        return new ResourceLocation(JigsawPpMod.MODID, "textures/entity/moss_elephant.png");
+        return ResourceLocation.fromNamespaceAndPath(JigsawPpMod.MODID, "textures/entity/moss_elephant.png");
     }
 
 //    @Override

@@ -13,7 +13,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.svisvi.jigsawpp.block.init.ModBlocks;
 import net.svisvi.jigsawpp.effect.PoopEffect;
 import net.svisvi.jigsawpp.effect.init.ModEffects;
@@ -38,14 +38,14 @@ public class YobaPoopBlock extends YobaBlock{
         //super.entityInside(blockstate, world, pos, entity);
         if (entity instanceof Fox){
             world.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
-            PoopEffect.addEffectLiquidWay(entity, new MobEffectInstance(ModEffects.PURGATIVE.get(), 400,0));
+            PoopEffect.addEffectLiquidWay(entity, new MobEffectInstance(ModEffects.PURGATIVE, 400,0));
             if (!world.isClientSide()) {
-                world.playSound(null, pos, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.fox.eat")), SoundSource.HOSTILE, 1, 1);
+                world.playSound(null, pos, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.fox.eat")), SoundSource.HOSTILE, 1, 1);
             } else {
-                world.playLocalSound(pos, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.fox.eat")), SoundSource.HOSTILE, 1, 1, false);
+                world.playLocalSound(pos, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("entity.fox.eat")), SoundSource.HOSTILE, 1, 1, false);
             }
         } else {
-            PoopEffect.addEffectLiquidWay(entity, new MobEffectInstance(ModEffects.POOP.get(), 60,0));
+            PoopEffect.addEffectLiquidWay(entity, new MobEffectInstance(ModEffects.POOP, 60,0));
         }
     }
 

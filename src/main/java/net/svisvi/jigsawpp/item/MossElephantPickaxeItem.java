@@ -1,5 +1,10 @@
 package net.svisvi.jigsawpp.item;
 
+import net.svisvi.jigsawpp.procedures.ut.LegacyItemHurt;
+import net.minecraft.world.item.DiggerItem;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -23,8 +28,7 @@ import java.util.List;
 
 
 public class MossElephantPickaxeItem extends PickaxeItem {
-    public MossElephantPickaxeItem() {
-        super(new Tier() {
+    private static final Tier TIER = new Tier() {
             public int getUses() {
                 return 700;
             }
@@ -37,9 +41,10 @@ public class MossElephantPickaxeItem extends PickaxeItem {
                 return 2f;
             }
 
-            public int getLevel() {
-                return 2;
-            }
+            // 1.20.1: getLevel() = 2; Forge 1.20.1 treated an unsorted tier by vanilla level rules
+			public TagKey<Block> getIncorrectBlocksForDrops() {
+				return BlockTags.INCORRECT_FOR_IRON_TOOL;
+			}
 
             public int getEnchantmentValue() {
                 return 20;
@@ -48,12 +53,15 @@ public class MossElephantPickaxeItem extends PickaxeItem {
             public Ingredient getRepairIngredient() {
                 return Ingredient.of();
             }
-        }, 2, -2.6f, new Item.Properties());
+        };
+
+    public MossElephantPickaxeItem() {
+        super(TIER, new Item.Properties().attributes(DiggerItem.createAttributes(TIER, 2, -2.6f)));
 
     }
 
     @Override
-    public void appendHoverText(ItemStack itemstack, Level world, List<Component> list, TooltipFlag flag) {
+    public void appendHoverText(ItemStack itemstack, Item.TooltipContext world, List<Component> list, TooltipFlag flag) {
         super.appendHoverText(itemstack, world, list, flag);
         list.add(Component.translatable("item.jigsaw_pp.moss_elephant_pickaxe.desc"));
     }
@@ -74,7 +82,7 @@ public class MossElephantPickaxeItem extends PickaxeItem {
                 return;
             {
                 ItemStack _ist = itemstack;
-                if (_ist.hurt(2, RandomSource.create(), null)) {
+                if (LegacyItemHurt.hurt(_ist, 2, RandomSource.create(), null)) {
                     _ist.shrink(1);
                     _ist.setDamageValue(0);
                 }

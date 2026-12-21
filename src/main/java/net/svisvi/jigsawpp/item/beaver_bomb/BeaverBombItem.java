@@ -35,7 +35,7 @@ public class BeaverBombItem extends Item {
     }
 
     @Override
-    public int getUseDuration(ItemStack itemstack) {
+    public int getUseDuration(ItemStack itemstack, LivingEntity entity) {
         return 72000;
     }
 //

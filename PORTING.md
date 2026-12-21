@@ -39,6 +39,32 @@
 - `systemProp.minecraft.assets.skipDownload=true` — свойство ForgeGradle; ModDevGradle/NFRT его не читает и сам скачивает ассеты для `runClient`. Строка удалена, чтобы не вводить в заблуждение.
 - Access transformer: строка `public-f Mob#mobInteract` ломает рекомпиляцию ванили в NFRT (подклассы переопределяют метод как `protected` → «weaker access»). Вызовов `mobInteract` извне иерархии `Mob` в коде мода нет, поэтому строка удалена.
 
+### Регистрация
+- `RegistryObject` → `DeferredHolder`; предметы/блоки — `DeferredRegister.Items/Blocks` + `DeferredItem/DeferredBlock`.
+- Типы рецептов (`ElephantingRecipe.Type` и др.) в 1.20.1 не регистрировались — так и оставлено (регистрируются только 3 сериализатора).
+- Картины (12) и чары `purgen_armor_piercing` — датапак-реестры с 1.21: `data/jigsaw_pp/painting_variant/*.json` (размеры пиксели/16), `data/jigsaw_pp/enchantment/purgen_armor_piercing.json`. В Java остались `ResourceKey`-константы с прежними именами полей (`ModPaintings.*`, `ModEnchantments.PURGEN_PIERCING`).
+- Новый реестр-объект `armor_material` (23 записи, ID = прежние `ArmorMaterial#getName()`): с 1.20.5 материал брони — запись реестра. Это единственные новые ID относительно эталона, кроме data components.
+- Новые data components (`jigsaw_pp:purity` и др., см. таблицу NBT) — замена NBT стаков.
+
+### Предметы
+- Анонимные `ArmorMaterial` → `ModArmorMaterials` (те же защита, зачаруемость, звук, ремонт, прочность брони, сопротивление отбрасыванию). Формулы `getDurabilityForType/getDefenseForType` оставлены в классах брони как статические методы. Прочность ставится в `Item.Properties`; прочность 0 (была у части слотов) в 1.20.1 значила «не ломается, стак 1» — `ModArmorMaterials.durability` повторяет это (в 1.21 `MAX_DAMAGE` обязан быть > 0).
+- `getArmorTexture` возвращает `ResourceLocation` с тем же путём; у материала один слой — без слоя `HumanoidArmorLayer` 1.21 ничего не рисует.
+- Анонимные `Tier`: `getLevel()` удалён → `getIncorrectBlocksForDrops()`: 0 → `incorrect_for_wooden_tool`, 1 → `incorrect_for_stone_tool`, 2 → `incorrect_for_iron_tool`, 3 → `incorrect_for_diamond_tool` (Forge 1.20.1 для несортированных тиров применял ровно эти ванильные правила уровней). Урон/скорость — `SwordItem/DiggerItem.createAttributes(tier, урон, скорость)` с прежними числами (формула урона та же: урон + бонус тира).
+- `ItemStack#hurt(int, RandomSource, ServerPlayer)` удалён → `procedures/ut/LegacyItemHurt.hurt` — тело метода 1.20.1, включая бросок Unbreaking по формуле `DigDurabilityEnchantment` с переданным `RandomSource`.
+- `FoodProperties.Builder`: `saturationMod` → `saturationModifier`, `alwaysEat` → `alwaysEdible`; `meat()` удалён в 1.20.5 → предметы, где он был, добавлены в `#minecraft:meat` (волки едят `#minecraft:wolf_food` ⊃ `#minecraft:meat`, как раньше `isMeat()`): все пилюли `AbstractPiluleItem`, purgen_bundle, beaweed_soup, dellist, fried_soup, gruel, marmoset, mold, pigkaxe, pomato, poo_pickaxe, pooped_bread, sawdust_soup, tallow, tube_19, useless_pie.
+- `AbstractProjectileDispenseBehavior` удалён в 1.20.5 → `procedures/ut/LegacyProjectileDispenseBehavior` с тем же телом (сила 1.1, разброс 6.0, звук 1002). `BlockSource` стал record: `getLevel/getPos/getBlockState` → `level/pos/state`.
+- `appendHoverText(…, Level, …)` → `(…, Item.TooltipContext, …)`; в телах параметр уровня нигде не использовался.
+
+### Эффекты
+- `MobEffect` → `Holder<MobEffect>` (`ModEffects.X` — `DeferredHolder`; NeoForge сделал `Holder.Reference#equals/hashCode` совместимыми с `DeferredHolder`, поэтому ключи карты эффектов совпадают). Сравнения `getEffect() == X` переписаны на `getEffect().is(X)`.
+- `isDurationEffectTick` → `shouldApplyEffectTickThisTick`; `applyEffectTick` теперь возвращает `boolean` — везде `true` в конце (в 1.20.1 метод не мог снять эффект). `EggedEffect` по-прежнему снимает себя через `removeEffect` внутри тика; `LivingEntity#tickEffects` и в 1.20.1, и в 1.21.1 глотает `ConcurrentModificationException` — поведение то же.
+
+### Модели
+- `renderToBuffer(..., float r, g, b, a)` → `(..., int color)`; передача `red, green, blue, alpha` в части → `color`; литералы `1,1,1,1` → `-1`; прочие → `FastColor.ARGB32.colorFromFloat(a, r, g, b)` (FloppaMissile с альфой 0.0625).
+
+### Сеть
+- `SimpleChannel jigsaw_pp:messages` → payload'ы `jigsaw_pp:fluid_sync`, `jigsaw_pp:sync_rocket_data` (версия «1.0», `optional()`: старый канал принимал любую версию, в т.ч. отсутствие мода). `FluidStack` — `OPTIONAL_STREAM_CODEC` (пустой бак). NBT ракеты — `ByteBufCodecs.COMPOUND_TAG` (тот же лимит 2 МиБ, что `readNbt`). Клиентская часть вынесена в `networking/ClientPacketHandlers`.
+
 <!-- решения дополняются по этапам -->
 
 ## Выбор событий урона (LivingHurt/LivingAttack/LivingDamage)
@@ -59,6 +85,10 @@
 ## Баги оригинала
 
 <!-- не чинить молча; исключение — то, что роняет игру на 1.21.1 -->
+- **Чтение NBT создавало пустой тег.** `getOrCreateTag()` в «читающих» местах (`AbstractPiluleItem#purity`, тултип, `comparePilules`, `PurgenPiluleBuilder` и др.) вешал на стак пустой `{}`; стак с `{}` не складывался со стаком без тега. У компонентов чтение побочных эффектов не имеет, воспроизвести «пустой тег» нечем — это единственное отличие в складывании (стаки с разными значениями по-прежнему не складываются, с одинаковыми — складываются).
+- **`BeaverStaffItem#victim`** при неустановленной жертве: `CompoundTag#getUUID` бросал `NullPointerException` (задача сервера падала с ошибкой в логе). Сохранено через `Objects.requireNonNull`.
+- **`EntityHurtWithBeaverKnife`** пишет компонент в `ItemStack.EMPTY`, если атакующий не `LivingEntity` (в 1.20.1 так же создавался тег у общего `EMPTY`). Не исправлено.
+- **`purgen_armor_piercing` на столе зачарования.** В 1.20.1 категория была `BOW`, а `canEnchant` — только `PurgenGunItem`: стол предлагал чары для **луков** (где они ничего не делают), наковальня — только для пушек. В 1.21 «предлагается на столе» = `primary_items ⊂ supported_items`, такое расхождение данными не выражается. Перенесено: `supported_items` = пушки, на столе — книги (как и раньше); луки больше не получают бесполезные чары. Если нужно вернуть луки — добавить их в `supported_items` (тогда их можно будет и на наковальне).
 
 ## Непереносимое / отложенное
 

@@ -17,9 +17,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.network.chat.Component;
-import net.minecraftforge.items.ItemHandlerHelper;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.svisvi.jigsawpp.JigsawPpMod;
 import net.svisvi.jigsawpp.effect.init.ModEffects;
 import net.svisvi.jigsawpp.item.init.ModItems;
@@ -37,11 +37,11 @@ import java.util.List;
 
 public class MossElephantThumbItem extends Item {
     public MossElephantThumbItem() {
-        super(new Item.Properties().stacksTo(-1).rarity(Rarity.COMMON).food((new FoodProperties.Builder()).nutrition(-1).saturationMod(1f).alwaysEat().build()));
+        super(new Item.Properties().stacksTo(-1).rarity(Rarity.COMMON).food((new FoodProperties.Builder()).nutrition(-1).saturationModifier(1f).alwaysEdible().build()));
     }
 
     @Override
-    public void appendHoverText(ItemStack itemstack, Level world, List<Component> list, TooltipFlag flag) {
+    public void appendHoverText(ItemStack itemstack, Item.TooltipContext world, List<Component> list, TooltipFlag flag) {
         super.appendHoverText(itemstack, world, list, flag);
         list.add(Component.translatable("item.jigsaw_pp.moss_elephant_thumb.desc"));
     }
@@ -52,8 +52,8 @@ public class MossElephantThumbItem extends Item {
         List<MobEffectInstance> ar = new ArrayList<MobEffectInstance>();
 //        ar.add(new MobEffectInstance(MobEffects.JUMP, 800, 1, false, false));
 //        ar.add(new MobEffectInstance(MobEffects.BLINDNESS, 60, 1, false, false));
-        ar.add(new MobEffectInstance(ModEffects.BAD_EFFECT.get(), 6000, 100, false, false));
-        ar.add(new MobEffectInstance(ModEffects.BAD_EFFECT.get(), 120, 1, false, false));
+        ar.add(new MobEffectInstance(ModEffects.BAD_EFFECT, 6000, 100, false, false));
+        ar.add(new MobEffectInstance(ModEffects.BAD_EFFECT, 120, 1, false, false));
         if (pContext.getPlayer() instanceof ServerPlayer _player) {
             ItemStack _setstack = new ItemStack(ModItems.BASIC_PURGEN_PILULE.get());
             _setstack.setCount(1);

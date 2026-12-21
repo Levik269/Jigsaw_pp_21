@@ -21,10 +21,10 @@ public class PurgativeGasClass extends EffectGasClass{
     public SoundEvent sound = SoundEvents.COW_MILK;
 
 
-    public List<MobEffectInstance> effectList = new ArrayList<MobEffectInstance>(Arrays.asList(new MobEffectInstance(ModEffects.PURGATIVE.get(), 60, 0)));
+    public List<MobEffectInstance> effectList = new ArrayList<MobEffectInstance>(Arrays.asList(new MobEffectInstance(ModEffects.PURGATIVE, 60, 0)));
 
     public PurgativeGasClass(){
-        this(ModParticleTypes.PURGATIVE_CLOUD.get(), SoundEvents.COW_MILK, new ArrayList<MobEffectInstance>(Arrays.asList(new MobEffectInstance(ModEffects.PURGATIVE.get(), 60, 0))));
+        this(ModParticleTypes.PURGATIVE_CLOUD.get(), SoundEvents.COW_MILK, new ArrayList<MobEffectInstance>(Arrays.asList(new MobEffectInstance(ModEffects.PURGATIVE, 60, 0))));
     }
 
     public PurgativeGasClass(MobEffectInstance purgativeEffect){
@@ -53,7 +53,7 @@ public class PurgativeGasClass extends EffectGasClass{
     @Override
     public boolean gasApplyCondition(Entity entity){
         if (entity instanceof LivingEntity livingEntity){
-            if (PoopEffect.poopAdditionConditionGasWay(entity, new MobEffectInstance(ModEffects.PURGATIVE.get()))){
+            if (PoopEffect.poopAdditionConditionGasWay(entity, new MobEffectInstance(ModEffects.PURGATIVE))){
                 return true;
             }
         }

@@ -12,7 +12,7 @@ public class TreeSaplingFinder {
     public static ItemStack findTree(Player pPlayer){ //& remove pilule
         ItemStack find = ItemStack.EMPTY;
         for (ItemStack it: pPlayer.getInventory().items){
-            if (it.is(ItemTags.create(new ResourceLocation("minecraft:saplings")))){
+            if (it.is(ItemTags.create(ResourceLocation.withDefaultNamespace("saplings")))){
                 if (it.getCount() >= 8) {
                     find = it.copy();
                     break;

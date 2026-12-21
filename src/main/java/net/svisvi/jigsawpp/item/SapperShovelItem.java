@@ -1,5 +1,8 @@
 package net.svisvi.jigsawpp.item;
 
+import net.minecraft.world.item.DiggerItem;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
@@ -14,13 +17,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.Map;
 
 public class SapperShovelItem extends ShovelItem {
-    public SapperShovelItem() {
-        super(new Tier() {
+    private static final Tier TIER = new Tier() {
             public int getUses() {
                 return 148;
             }
@@ -33,9 +35,10 @@ public class SapperShovelItem extends ShovelItem {
                 return 5f;
             }
 
-            public int getLevel() {
-                return 3;
-            }
+            // 1.20.1: getLevel() = 3; Forge 1.20.1 treated an unsorted tier by vanilla level rules
+			public TagKey<Block> getIncorrectBlocksForDrops() {
+				return BlockTags.INCORRECT_FOR_DIAMOND_TOOL;
+			}
 
             public int getEnchantmentValue() {
                 return 8;
@@ -44,6 +47,9 @@ public class SapperShovelItem extends ShovelItem {
             public Ingredient getRepairIngredient() {
                 return Ingredient.EMPTY;
             }
-        }, 1, -2.7999999999999998f, new Properties());
+        };
+
+    public SapperShovelItem() {
+        super(TIER, new Properties().attributes(DiggerItem.createAttributes(TIER, 1, -2.7999999999999998f)));
     }
 }

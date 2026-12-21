@@ -15,13 +15,13 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundSource;
 
 
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.svisvi.jigsawpp.block.init.ModBlocks;
 
 
 public class Mossify {
     public static boolean execute(LevelAccessor world, double x, double y, double z, BlockState blockstate){ //that stuff replaces block with MOSS
-        if (!(blockstate.getBlock() == Blocks.MOSS_BLOCK) && blockstate.is(BlockTags.create(new ResourceLocation("minecraft:sculk_replaceable"))) | blockstate.getBlock() == ModBlocks.COAL_FOSSIL.get()){
+        if (!(blockstate.getBlock() == Blocks.MOSS_BLOCK) && blockstate.is(BlockTags.create(ResourceLocation.withDefaultNamespace("sculk_replaceable"))) | blockstate.getBlock() == ModBlocks.COAL_FOSSIL.get()){
             //replacing
             //world.levelEvent(2001, BlockPos.containing(x, y, z), Block.getId(blockstate));
             world.setBlock(BlockPos.containing(x, y, z), Blocks.MOSS_BLOCK.defaultBlockState(), 3);
@@ -31,9 +31,9 @@ public class Mossify {
             if (world instanceof Level _level) {
 
                 if (!_level.isClientSide()) {
-                    _level.playSound(null, BlockPos.containing(x, y, z), ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("item.bone_meal.use")), SoundSource.BLOCKS, 1, 1);
+                    _level.playSound(null, BlockPos.containing(x, y, z), BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("item.bone_meal.use")), SoundSource.BLOCKS, 1, 1);
                 } else {
-                    _level.playLocalSound(x, y, z, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("block.enchantment_table.use")), SoundSource.BLOCKS, 1, 1, false);
+                    _level.playLocalSound(x, y, z, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("block.enchantment_table.use")), SoundSource.BLOCKS, 1, 1, false);
 
                 }
             }

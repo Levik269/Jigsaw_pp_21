@@ -12,14 +12,14 @@ import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraftforge.fluids.ForgeFlowingFluid;
+import net.neoforged.neoforge.fluids.BaseFlowingFluid;
 import net.svisvi.jigsawpp.block.init.ModBlocks;
 import net.svisvi.jigsawpp.fluid.init.ModFluidTypes;
 import net.svisvi.jigsawpp.fluid.init.ModFluids;
 import net.svisvi.jigsawpp.item.init.ModItems;
 import net.svisvi.jigsawpp.particles.ModParticleTypes;
 
-public abstract class FatFluid extends ForgeFlowingFluid {
+public abstract class FatFluid extends BaseFlowingFluid {
     public static final Properties PROPERTIES = new Properties(() -> ModFluidTypes.FAT_TYPE.get(), () -> ModFluids.FAT.get(), () -> ModFluids.FLOWING_FAT.get())
             .explosionResistance(110f).tickRate(8).levelDecreasePerBlock(4).slopeFindDistance(8).bucket(() -> ModItems.FAT_BUCKET.get()).block(() -> (LiquidBlock) ModBlocks.FAT_FLUID_BLOCK.get());
 

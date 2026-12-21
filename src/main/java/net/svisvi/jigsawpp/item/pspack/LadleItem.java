@@ -1,5 +1,8 @@
 package net.svisvi.jigsawpp.item.pspack;
 
+import net.minecraft.world.level.block.Block;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -9,8 +12,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Blocks;
 
 public class LadleItem extends SwordItem {
-    public LadleItem() {
-        super(new Tier() {
+    private static final Tier TIER = new Tier() {
             public int getUses() {
                 return 320;
             }
@@ -23,9 +25,10 @@ public class LadleItem extends SwordItem {
                 return 2f;
             }
 
-            public int getLevel() {
-                return 2;
-            }
+            // 1.20.1: getLevel() = 2; Forge 1.20.1 treated an unsorted tier by vanilla level rules
+			public TagKey<Block> getIncorrectBlocksForDrops() {
+				return BlockTags.INCORRECT_FOR_IRON_TOOL;
+			}
 
             public int getEnchantmentValue() {
                 return 2;
@@ -34,6 +37,9 @@ public class LadleItem extends SwordItem {
             public Ingredient getRepairIngredient() {
                 return Ingredient.of(new ItemStack(Items.IRON_NUGGET));
             }
-        }, 3, -2.4f, new Properties());
+        };
+
+    public LadleItem() {
+        super(TIER, new Properties().attributes(SwordItem.createAttributes(TIER, 3, -2.4f)));
     }
 }

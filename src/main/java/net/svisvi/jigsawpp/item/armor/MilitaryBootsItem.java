@@ -1,6 +1,8 @@
 
 package net.svisvi.jigsawpp.item.armor;
 
+import net.minecraft.world.item.ArmorMaterial;
+import net.svisvi.jigsawpp.item.init.ModArmorMaterials;
 
 import com.google.common.collect.Iterables;
 import net.minecraft.client.Minecraft;
@@ -18,8 +20,8 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.item.crafting.ArmorDyeRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.client.extensions.common.IClientItemExtensions;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.svisvi.jigsawpp.effect.init.ModEffects;
 import net.svisvi.jigsawpp.entity.armor.JotaroHatModel;
 import net.svisvi.jigsawpp.entity.init.ModModelLayers;
@@ -31,47 +33,17 @@ import java.util.Map;
 import java.util.function.Consumer;
 public abstract class MilitaryBootsItem extends ArmorItem {
     public MilitaryBootsItem(Type type, Properties properties) {
-        super(new ArmorMaterial() {
-            @Override
-            public int getDurabilityForType(Type type) {
-                return new int[]{190, 15, 16, 11}[type.getSlot().getIndex()];
-            }
+        super(ModArmorMaterials.MILITARY_BOOTS, type, ModArmorMaterials.durability(properties, getDurabilityForType(type)));
+    }
 
-            @Override
-            public int getDefenseForType(Type type) {
-                return new int[]{1, 0, 0, 1}[type.getSlot().getIndex()];
-            }
+    // 1.20.1: ArmorMaterial#getDurabilityForType; since 1.21 durability is set in Item.Properties
+    public static int getDurabilityForType(ArmorItem.Type type) {
+        return new int[]{190, 15, 16, 11}[type.getSlot().getIndex()];
+    }
 
-            @Override
-            public int getEnchantmentValue() {
-                return 4;
-            }
-
-            @Override
-            public SoundEvent getEquipSound() {
-                return ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("item.armor.equip_leather"));
-            }
-
-            @Override
-            public Ingredient getRepairIngredient() {
-                return Ingredient.of();
-            }
-
-            @Override
-            public String getName() {
-                return "military_boots";
-            }
-
-            @Override
-            public float getToughness() {
-                return 0f;
-            }
-
-            @Override
-            public float getKnockbackResistance() {
-                return 0f;
-            }
-        }, type, properties);
+    // 1.20.1: ArmorMaterial#getDefenseForType; used by ModArmorMaterials.MILITARY_BOOTS
+    public static int getDefenseForType(ArmorItem.Type type) {
+        return new int[]{1, 0, 0, 1}[type.getSlot().getIndex()];
     }
 
     public static class Boots extends MilitaryBootsItem {
@@ -81,14 +53,14 @@ public abstract class MilitaryBootsItem extends ArmorItem {
 
 
         @Override
-        public void appendHoverText(ItemStack itemstack, Level world, List<Component> list, TooltipFlag flag) {
+        public void appendHoverText(ItemStack itemstack, Item.TooltipContext world, List<Component> list, TooltipFlag flag) {
             super.appendHoverText(itemstack, world, list, flag);
             list.add(Component.translatable("item.jigsaw_pp.military_boots.desc"));
         }
 
         @Override
-        public String getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, String type) {
-            return "jigsaw_pp:textures/models/armor/military_boots.png";
+        public ResourceLocation getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer, boolean innerModel) {
+            return ResourceLocation.parse("jigsaw_pp:textures/models/armor/military_boots.png");
         }
 
 
@@ -271,7 +243,7 @@ public abstract class MilitaryBootsItem extends ArmorItem {
             if (entity instanceof Player player && Iterables.contains(player.getArmorSlots(), itemstack)) {
                 if (!entity.isShiftKeyDown()) {
 
-                    player.addEffect(new MobEffectInstance(ModEffects.POOP_WALKING.get(), 10, 0, (true), (false)));
+                    player.addEffect(new MobEffectInstance(ModEffects.POOP_WALKING, 10, 0, (true), (false)));
             }
         }
 

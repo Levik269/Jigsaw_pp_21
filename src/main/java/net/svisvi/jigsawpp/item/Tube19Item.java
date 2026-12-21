@@ -18,7 +18,7 @@ import java.util.Random;
 
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.common.MinecraftForge;
+import net.neoforged.neoforge.common.NeoForge;
 
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.entity.Entity;
@@ -30,7 +30,7 @@ import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.world.item.UseAnim;
 import net.svisvi.jigsawpp.item.init.ModItems;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 
 
@@ -38,7 +38,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 
 public class Tube19Item extends Item {
     public Tube19Item() {
-        super(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON).food((new FoodProperties.Builder()).nutrition(0).saturationMod(0f).alwaysEat().meat()
+        super(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON).food((new FoodProperties.Builder()).nutrition(0).saturationModifier(0f).alwaysEdible()/* .meat(): since 1.20.5 -> item tag #minecraft:meat */
                 .build()));
     }
 
@@ -73,9 +73,9 @@ public class Tube19Item extends Item {
             if (world.isClientSide())
                 Minecraft.getInstance().gameRenderer.displayItemActivation(itemstack);
                 if (!world.isClientSide()) {
-                    world.playSound(null, new BlockPos((int)x, (int)y, (int)z), ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("jigsaw_pp:clown_horn")), SoundSource.PLAYERS, 1, -1);
+                    world.playSound(null, new BlockPos((int)x, (int)y, (int)z), BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("jigsaw_pp:clown_horn")), SoundSource.PLAYERS, 1, -1);
                 } else {
-                    world.playLocalSound(x, y, z, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("jigsaw_pp:clown_horn")), SoundSource.PLAYERS, 1, -1, false);
+                    world.playLocalSound(x, y, z, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("jigsaw_pp:clown_horn")), SoundSource.PLAYERS, 1, -1, false);
                 }
             if (world instanceof ServerLevel _level)
                 _level.sendParticles(ParticleTypes.FLASH, x, y, z, 5, 0.3, 0.3, 0.3, 0);
@@ -90,7 +90,7 @@ public class Tube19Item extends Item {
         Iterator<MobEffectInstance> itr = entityLiving.getActiveEffectsMap().values().iterator();
         while (itr.hasNext()) {
             MobEffectInstance effect = itr.next();
-//            if (MinecraftForge.EVENT_BUS.post(new PotionEvent.PotionRemoveEvent(entityLiving, effect))) {
+//            if (NeoForge.EVENT_BUS.post(new PotionEvent.PotionRemoveEvent(entityLiving, effect))) {
 //                continue;
 //            }
             if (effect.getEffect().isBeneficial() == false) {
@@ -127,7 +127,7 @@ public class Tube19Item extends Item {
     }
 
     @Override
-    public int getUseDuration(ItemStack itemstack) {
+    public int getUseDuration(ItemStack itemstack, LivingEntity entity) {
         return 32;
     }
     public void releaseUsing(ItemStack pStack, Level pLevel, LivingEntity pLivingEntity, int pTimeCharged) {

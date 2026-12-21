@@ -14,7 +14,7 @@ public class PurgenPiluleFinder {
     public static ItemStack findPilule(Player pPlayer){ //& remove pilule
         ItemStack find = ItemStack.EMPTY;
         for (ItemStack it: pPlayer.getInventory().items){
-            if (it.is(ItemTags.create(new ResourceLocation("jigsaw_pp:pilules")))){
+            if (it.is(ItemTags.create(ResourceLocation.parse("jigsaw_pp:pilules")))){
                 find = it.copy();
                 ItemStack _stktoremove = new ItemStack(it.getItem());
                 pPlayer.getInventory().clearOrCountMatchingItems(p -> _stktoremove.getItem() == p.getItem(), 1, pPlayer.inventoryMenu.getCraftSlots());

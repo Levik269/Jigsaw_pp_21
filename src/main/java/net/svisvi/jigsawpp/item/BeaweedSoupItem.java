@@ -17,11 +17,11 @@ import java.util.List;
 
 public class BeaweedSoupItem extends Item {
     public BeaweedSoupItem() {
-        super(new Item.Properties().stacksTo(1).rarity(Rarity.COMMON).food((new FoodProperties.Builder()).nutrition(5).saturationMod(0.3f).effect(new MobEffectInstance(ModEffects.POOP.get(), 60, 0), 1F).alwaysEat().meat().build()));
+        super(new Item.Properties().stacksTo(1).rarity(Rarity.COMMON).food((new FoodProperties.Builder()).nutrition(5).saturationModifier(0.3f).effect(new MobEffectInstance(ModEffects.POOP, 60, 0), 1F).alwaysEdible()/* .meat(): since 1.20.5 -> item tag #minecraft:meat */.build()));
     }
 
     @Override
-    public void appendHoverText(ItemStack itemstack, Level world, List<Component> list, TooltipFlag flag) {
+    public void appendHoverText(ItemStack itemstack, Item.TooltipContext world, List<Component> list, TooltipFlag flag) {
         super.appendHoverText(itemstack, world, list, flag);
     }
 

@@ -13,8 +13,7 @@ import net.svisvi.jigsawpp.effect.init.ModEffects;
 
 public class BeaverSODOverlay {
     static final Minecraft mc = Minecraft.getInstance();
-    private static final ResourceLocation BVSOD = new ResourceLocation(JigsawPpMod.MODID,
-            "textures/gui/bvsod.png");
+    private static final ResourceLocation BVSOD = ResourceLocation.fromNamespaceAndPath(JigsawPpMod.MODID, "textures/gui/bvsod.png");
 
     public static final IGuiOverlay HUD_POOP = ((gui, guiGraphics, partialTick, screenWidth, screenHeight) -> {
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
@@ -40,7 +39,7 @@ public class BeaverSODOverlay {
     public static boolean renderingCondition(Entity entity) {
         if (entity == null)
             return false;
-        if (entity instanceof Player _livEnt0 && _livEnt0.hasEffect(ModEffects.BVSOD.get())) {
+        if (entity instanceof Player _livEnt0 && _livEnt0.hasEffect(ModEffects.BVSOD)) {
             return true;
         }
         return false;

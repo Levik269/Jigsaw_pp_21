@@ -2,8 +2,8 @@ package net.svisvi.jigsawpp.config;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
-import net.minecraftforge.common.ForgeConfigSpec;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.common.ModConfigSpec;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.svisvi.jigsawpp.entity.init.ModEntities;
 
 import java.util.ArrayList;
@@ -13,14 +13,14 @@ import java.util.List;
 import static net.svisvi.jigsawpp.procedures.ut.RegistriesGoon.getEntityRegistryName;
 
 public class ModServerConfigs {
-    public static final ForgeConfigSpec.Builder BUILDER = new ForgeConfigSpec.Builder();
-    public static final ForgeConfigSpec SPEC;
+    public static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
+    public static final ModConfigSpec SPEC;
 
     // Config values with proper typing
-    public static final ForgeConfigSpec.ConfigValue<String> JIGSAW;
-    public static final ForgeConfigSpec.ConfigValue<Boolean> GIVE_PATCHOULI_BOOK;
-    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> EMPREGNATION_MOBS_LIST;
-    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> PURGEN_EFFECTS_BLACK_LIST;
+    public static final ModConfigSpec.ConfigValue<String> JIGSAW;
+    public static final ModConfigSpec.ConfigValue<Boolean> GIVE_PATCHOULI_BOOK;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> EMPREGNATION_MOBS_LIST;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> PURGEN_EFFECTS_BLACK_LIST;
     // Default values
     private static final List<String> DEFAULT_EMPREGNATION_MOBS = Arrays.asList(
             "jigsaw_pp:beaver_spider",

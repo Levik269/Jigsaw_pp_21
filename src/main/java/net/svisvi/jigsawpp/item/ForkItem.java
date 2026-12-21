@@ -1,5 +1,9 @@
 package net.svisvi.jigsawpp.item;
 
+import net.svisvi.jigsawpp.procedures.ut.LegacyItemHurt;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.RandomSource;
@@ -17,8 +21,7 @@ import net.svisvi.jigsawpp.procedures.ut.PonosClear;
 import java.util.List;
 
 public class ForkItem extends ShovelItem {
-    public ForkItem() {
-        super(new Tier() {
+    private static final Tier TIER = new Tier() {
             public int getUses() {
                 return 4488;
             }
@@ -31,9 +34,10 @@ public class ForkItem extends ShovelItem {
                 return 1f;
             }
 
-            public int getLevel() {
-                return 2;
-            }
+            // 1.20.1: getLevel() = 2; Forge 1.20.1 treated an unsorted tier by vanilla level rules
+			public TagKey<Block> getIncorrectBlocksForDrops() {
+				return BlockTags.INCORRECT_FOR_IRON_TOOL;
+			}
 
             public int getEnchantmentValue() {
                 return 2;
@@ -42,14 +46,17 @@ public class ForkItem extends ShovelItem {
             public Ingredient getRepairIngredient() {
                 return Ingredient.of(new ItemStack(Items.IRON_INGOT));
             }
-        }, 3, -2f, new Item.Properties());
+        };
+
+    public ForkItem() {
+        super(TIER, new Item.Properties().attributes(DiggerItem.createAttributes(TIER, 3, -2f)));
     }
 
 
     public void clear(ItemStack itemstack, LevelAccessor world, BlockPos pos){
         ItemStack _ist = itemstack;
         int a = PonosClear.clearPonosLiquid(world, pos.getX(), pos.getY(), pos.getZ(), 5);
-        if (_ist.hurt(a, RandomSource.create(), null)) {
+        if (LegacyItemHurt.hurt(_ist, a, RandomSource.create(), null)) {
             _ist.shrink(1);
             _ist.setDamageValue(0);
         }
@@ -65,7 +72,7 @@ public class ForkItem extends ShovelItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack itemstack, Level world, List<Component> list, TooltipFlag flag) {
+    public void appendHoverText(ItemStack itemstack, Item.TooltipContext world, List<Component> list, TooltipFlag flag) {
         super.appendHoverText(itemstack, world, list, flag);
         list.add(Component.translatable("item.jigsaw_pp.fork.desc"));
     }

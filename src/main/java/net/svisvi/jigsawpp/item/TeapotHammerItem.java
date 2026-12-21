@@ -13,7 +13,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.svisvi.jigsawpp.init.ModDatas;
 import net.svisvi.jigsawpp.item.pspack.RoadSignItem;
 
@@ -24,7 +24,7 @@ import static net.svisvi.jigsawpp.procedures.ut.TeapotExplosion.getTeapot;
 public class TeapotHammerItem extends RoadSignItem {
     @Override
     public boolean hurtEnemy(ItemStack itemstack, LivingEntity entity, LivingEntity sourceentity) {
-        entity.level().playSound(null, entity.getOnPos(), ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("jigsaw_pp:whistle")), SoundSource.NEUTRAL, 1, 1);
+        entity.level().playSound(null, entity.getOnPos(), BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("jigsaw_pp:whistle")), SoundSource.NEUTRAL, 1, 1);
         return super.hurtEnemy(itemstack, entity, sourceentity);
     }
 //    @Override

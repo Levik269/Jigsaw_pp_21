@@ -42,7 +42,7 @@ public class TeapotLauncherItem extends Item implements CustomArmPoseItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack itemstack, Level world, List<Component> list, TooltipFlag flag) {
+    public void appendHoverText(ItemStack itemstack, Item.TooltipContext world, List<Component> list, TooltipFlag flag) {
         super.appendHoverText(itemstack, world, list, flag);
         list.add(Component.translatable("item.jigsaw_pp.teapot_launcher.desc"));
     }
@@ -53,7 +53,7 @@ public class TeapotLauncherItem extends Item implements CustomArmPoseItem {
     }
 
     @Override
-    public int getUseDuration(ItemStack itemstack) {
+    public int getUseDuration(ItemStack itemstack, LivingEntity entity) {
         return 72000;
     }
 

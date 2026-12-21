@@ -1,6 +1,9 @@
 
 package net.svisvi.jigsawpp.item.armor;
 
+import net.svisvi.jigsawpp.init.ModDataComponents;
+import net.minecraft.world.item.ArmorMaterial;
+import net.svisvi.jigsawpp.item.init.ModArmorMaterials;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
@@ -22,8 +25,8 @@ import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.client.extensions.common.IClientItemExtensions;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.svisvi.jigsawpp.entity.armor.ChickMaskModel;
 import net.svisvi.jigsawpp.entity.armor.JotaroHatModel;
 import net.svisvi.jigsawpp.entity.init.ModModelLayers;
@@ -38,47 +41,17 @@ import java.util.function.Consumer;
 
 public abstract class ChickMaskItem extends ArmorItem {
     public ChickMaskItem(Type type, Properties properties) {
-        super(new ArmorMaterial() {
-            @Override
-            public int getDurabilityForType(Type type) {
-                return new int[]{13, 15, 16, 11}[type.getSlot().getIndex()] * 5;
-            }
+        super(ModArmorMaterials.CHICK_MASK, type, ModArmorMaterials.durability(properties, getDurabilityForType(type)));
+    }
 
-            @Override
-            public int getDefenseForType(Type type) {
-                return new int[]{0, 0, 0, 1}[type.getSlot().getIndex()];
-            }
+    // 1.20.1: ArmorMaterial#getDurabilityForType; since 1.21 durability is set in Item.Properties
+    public static int getDurabilityForType(ArmorItem.Type type) {
+        return new int[]{13, 15, 16, 11}[type.getSlot().getIndex()] * 5;
+    }
 
-            @Override
-            public int getEnchantmentValue() {
-                return 4;
-            }
-
-            @Override
-            public SoundEvent getEquipSound() {
-                return ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("item.armor.equip_leather"));
-            }
-
-            @Override
-            public Ingredient getRepairIngredient() {
-                return Ingredient.of();
-            }
-
-            @Override
-            public String getName() {
-                return "chick_mask";
-            }
-
-            @Override
-            public float getToughness() {
-                return 0f;
-            }
-
-            @Override
-            public float getKnockbackResistance() {
-                return 0f;
-            }
-        }, type, properties);
+    // 1.20.1: ArmorMaterial#getDefenseForType; used by ModArmorMaterials.CHICK_MASK
+    public static int getDefenseForType(ArmorItem.Type type) {
+        return new int[]{0, 0, 0, 1}[type.getSlot().getIndex()];
     }
 
     public static class Helmet extends ChickMaskItem {
@@ -105,13 +78,13 @@ public abstract class ChickMaskItem extends ArmorItem {
         }
 
         @Override
-        public void appendHoverText(ItemStack itemstack, Level world, List<Component> list, TooltipFlag flag) {
+        public void appendHoverText(ItemStack itemstack, Item.TooltipContext world, List<Component> list, TooltipFlag flag) {
             super.appendHoverText(itemstack, world, list, flag);
         }
 
         @Override
-        public String getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, String type) {
-            return "jigsaw_pp:textures/models/armor/chick.png";
+        public ResourceLocation getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer, boolean innerModel) {
+            return ResourceLocation.parse("jigsaw_pp:textures/models/armor/chick.png");
         }
 
         @Override
@@ -135,17 +108,17 @@ public abstract class ChickMaskItem extends ArmorItem {
                 }
                 // =========== niggaz
 
-                if (itemstack.getOrCreateTag().getDouble("penis") < 120) {
-                    itemstack.getOrCreateTag().putDouble("penis", (itemstack.getOrCreateTag().getDouble("penis") + 1));
+                if (itemstack.getOrDefault(ModDataComponents.PENIS, 0.0D) < 120) {
+                    itemstack.set(ModDataComponents.PENIS, (itemstack.getOrDefault(ModDataComponents.PENIS, 0.0D) + 1));
                 }
 
                 if (!pEntity.isShiftKeyDown()) {
-                    itemstack.getOrCreateTag().putBoolean("sus", (false));
-                } else if (itemstack.getOrCreateTag().getDouble("penis") >= 30
-                        && !itemstack.getOrCreateTag().getBoolean("sus")
-                        && pEntity.isShiftKeyDown() && (itemstack.getOrCreateTag().getDouble("penis") < 130)) {
+                    itemstack.set(ModDataComponents.SUS, (false));
+                } else if (itemstack.getOrDefault(ModDataComponents.PENIS, 0.0D) >= 30
+                        && !itemstack.getOrDefault(ModDataComponents.SUS, false)
+                        && pEntity.isShiftKeyDown() && (itemstack.getOrDefault(ModDataComponents.PENIS, 0.0D) < 130)) {
 
-                    itemstack.getOrCreateTag().putDouble("chick", (itemstack.getOrCreateTag().getDouble("chick") + 1));
+                    itemstack.set(ModDataComponents.CHICK, (itemstack.getOrDefault(ModDataComponents.CHICK, 0.0D) + 1));
                     if (world instanceof ServerLevel serverLevel) {
                         serverLevel.sendParticles(ParticleTypes.FLAME, pEntity.getX(), pEntity.getY(), pEntity.getZ(), 1, 0.1, 0.1, 0.1, 0.01);
                     }
@@ -156,7 +129,7 @@ public abstract class ChickMaskItem extends ArmorItem {
                     }
                     }
                 }
-            if ((itemstack.getOrCreateTag().getDouble("chick") > 100) && pEntity.isShiftKeyDown()){
+            if ((itemstack.getOrDefault(ModDataComponents.CHICK, 0.0D) > 100) && pEntity.isShiftKeyDown()){
 
                     // Play sound only once (server will broadcast to clients)
                     Level level = (Level) world;
@@ -181,11 +154,11 @@ public abstract class ChickMaskItem extends ArmorItem {
                         }
                     }
 
-                    itemstack.getOrCreateTag().putBoolean("sus", (true));
+                    itemstack.set(ModDataComponents.SUS, (true));
                     if (pEntity instanceof Player _player)
                         _player.getCooldowns().addCooldown(itemstack.getItem(), 60);
-                    itemstack.getOrCreateTag().putDouble("penis", 0);
-                    itemstack.getOrCreateTag().putDouble("chick", 0);
+                    itemstack.set(ModDataComponents.PENIS, 0);
+                    itemstack.set(ModDataComponents.CHICK, 0);
                 }
             }
         }

@@ -1,5 +1,6 @@
 package net.svisvi.jigsawpp.item;
 
+import net.svisvi.jigsawpp.procedures.ut.LegacyItemHurt;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -38,10 +39,10 @@ import com.google.common.collect.Multimap;
 import com.google.common.collect.ImmutableMultimap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.MinecraftForge;
+import net.neoforged.neoforge.common.NeoForge;
 import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.svisvi.jigsawpp.effect.init.ModEffects;
 import net.svisvi.jigsawpp.particles.ModParticleTypes;
 import net.svisvi.jigsawpp.particles.ModParticles;
@@ -197,7 +198,7 @@ public class EggsItem extends Item {
 
                 public void start(Level world, int waitTicks) {
                     this.waitTicks = waitTicks;
-                    MinecraftForge.EVENT_BUS.register(this);
+                    NeoForge.EVENT_BUS.register(this);
                     this.world = world;
                 }
 
@@ -211,13 +212,13 @@ public class EggsItem extends Item {
                 }
 
                 private void run() {
-                    entity.addEffect(new MobEffectInstance(ModEffects.EGGED.get(), 600, 0, (true), (true)));
-                    MinecraftForge.EVENT_BUS.unregister(this);
+                    entity.addEffect(new MobEffectInstance(ModEffects.EGGED, 600, 0, (true), (true)));
+                    NeoForge.EVENT_BUS.unregister(this);
                 }
             }.start(world, 5);
             {
                 ItemStack _ist = itemstack;
-                if (_ist.hurt(2, entity.level().random, null)) {
+                if (LegacyItemHurt.hurt(_ist, 2, entity.level().random, null)) {
                     _ist.shrink(1);
                     _ist.setDamageValue(0);
                 }
@@ -234,9 +235,9 @@ public class EggsItem extends Item {
                 loop = loop + 1;
             }
                 if (!world.isClientSide()) {
-                    world.playSound(null, new BlockPos((int)entity.getX(), (int)entity.getY(), (int)entity.getZ()), ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("block.basalt.break")), SoundSource.PLAYERS, 2, -1);
+                    world.playSound(null, new BlockPos((int)entity.getX(), (int)entity.getY(), (int)entity.getZ()), BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("block.basalt.break")), SoundSource.PLAYERS, 2, -1);
                 } else {
-                    world.playLocalSound((entity.getX()), (entity.getY()), (entity.getZ()), ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("block.basalt.break")), SoundSource.PLAYERS, 2, -1, false);
+                    world.playLocalSound((entity.getX()), (entity.getY()), (entity.getZ()), BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("block.basalt.break")), SoundSource.PLAYERS, 2, -1, false);
                 }
             {
                 final Vec3 _center = new Vec3((entity.getX()), (entity.getY()), (entity.getZ()));
@@ -251,7 +252,7 @@ public class EggsItem extends Item {
         } else if (entity.isShiftKeyDown()) {
             {
                 ItemStack _ist = itemstack;
-                if (_ist.hurt(1, entity.level().random, null)) {
+                if (LegacyItemHurt.hurt(_ist, 1, entity.level().random, null)) {
                     _ist.shrink(1);
                     _ist.setDamageValue(0);
                 }
@@ -267,9 +268,9 @@ public class EggsItem extends Item {
                 loop = loop + 1;
             }
                 if (!world.isClientSide()) {
-                    world.playSound(null, new BlockPos((int)x, (int)y, (int)z), ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("block.anvil.land")), SoundSource.PLAYERS, 2, -1);
+                    world.playSound(null, new BlockPos((int)x, (int)y, (int)z), BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("block.anvil.land")), SoundSource.PLAYERS, 2, -1);
                 } else {
-                    world.playLocalSound(x, y, z, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("block.anvil.land")), SoundSource.PLAYERS, 2, -1, false);
+                    world.playLocalSound(x, y, z, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("block.anvil.land")), SoundSource.PLAYERS, 2, -1, false);
                 }
             {
                 final Vec3 _center = new Vec3(x, y, z);

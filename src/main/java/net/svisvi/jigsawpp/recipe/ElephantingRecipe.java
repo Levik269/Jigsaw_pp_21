@@ -75,7 +75,7 @@ public class ElephantingRecipe implements Recipe<SimpleContainer> {
     }
     public static class Serializer implements RecipeSerializer<ElephantingRecipe> {
         public static final Serializer INSTANCE = new Serializer();
-        public static final ResourceLocation ID = new ResourceLocation(JigsawPpMod.MODID, "elephanting");
+        public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(JigsawPpMod.MODID, "elephanting");
 
         @Override
         public ElephantingRecipe fromJson(ResourceLocation pRecipeId, JsonObject pSerializedRecipe) {

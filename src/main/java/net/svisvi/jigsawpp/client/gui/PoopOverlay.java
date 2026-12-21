@@ -13,8 +13,7 @@ import net.svisvi.jigsawpp.effect.init.ModEffects;
 
 public class PoopOverlay {
     static final Minecraft mc = Minecraft.getInstance();
-    private static final ResourceLocation POOP = new ResourceLocation(JigsawPpMod.MODID,
-            "textures/gui/poop_overlay.png");
+    private static final ResourceLocation POOP = ResourceLocation.fromNamespaceAndPath(JigsawPpMod.MODID, "textures/gui/poop_overlay.png");
 
     public static final IGuiOverlay HUD_POOP = ((gui, guiGraphics, partialTick, screenWidth, screenHeight) -> {
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
@@ -40,7 +39,7 @@ public class PoopOverlay {
     public static boolean renderingCondition(Entity entity) {
         if (entity == null)
             return false;
-        if (entity instanceof Player _livEnt0 && _livEnt0.hasEffect(ModEffects.POOP.get())) {
+        if (entity instanceof Player _livEnt0 && _livEnt0.hasEffect(ModEffects.POOP)) {
             return true;
         }
         return false;

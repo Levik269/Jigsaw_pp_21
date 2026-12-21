@@ -1,5 +1,6 @@
 package net.svisvi.jigsawpp.item;
 
+import net.svisvi.jigsawpp.procedures.ut.LegacyItemHurt;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.world.level.Level;
@@ -45,7 +46,7 @@ public class BeaverzookaItem extends Item implements CustomArmPoseItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack itemstack, Level world, List<Component> list, TooltipFlag flag) {
+    public void appendHoverText(ItemStack itemstack, Item.TooltipContext world, List<Component> list, TooltipFlag flag) {
         super.appendHoverText(itemstack, world, list, flag);
         list.add(Component.translatable("item.jigsaw_pp.beaverzooka.desc"));
     }
@@ -56,7 +57,7 @@ public class BeaverzookaItem extends Item implements CustomArmPoseItem {
     }
 
     @Override
-    public int getUseDuration(ItemStack itemstack) {
+    public int getUseDuration(ItemStack itemstack, LivingEntity entity) {
         return 128;
     }
 
@@ -84,7 +85,7 @@ public class BeaverzookaItem extends Item implements CustomArmPoseItem {
                         entityarrow.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
                     } else {
                         if (new ItemStack(ModItems.BEAVER_AMMO.get()).isDamageableItem()) {
-                            if (stack.hurt(1, world.getRandom(), entity)) {
+                            if (LegacyItemHurt.hurt(stack, 1, world.getRandom(), entity)) {
                                 stack.shrink(1);
                                 stack.setDamageValue(0);
                                 if (stack.isEmpty())

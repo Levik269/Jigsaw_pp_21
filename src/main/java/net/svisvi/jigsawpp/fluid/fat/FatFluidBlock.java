@@ -18,10 +18,10 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
-import net.minecraftforge.common.MinecraftForge;
+import net.neoforged.neoforge.common.NeoForge;
 import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.svisvi.jigsawpp.block.init.ModBlocks;
 import net.svisvi.jigsawpp.effect.PoopEffect;
 import net.svisvi.jigsawpp.effect.init.ModEffects;
@@ -76,7 +76,7 @@ public class FatFluidBlock extends LiquidBlock {
 
                 public void start(LevelAccessor world, int waitTicks) {
                     this.waitTicks = waitTicks;
-                    MinecraftForge.EVENT_BUS.register(this);
+                    NeoForge.EVENT_BUS.register(this);
                     this.world = world;
                 }
 
@@ -94,15 +94,15 @@ public class FatFluidBlock extends LiquidBlock {
                         world.setBlock(pPos, ModBlocks.FAT_BLOCK.get().defaultBlockState(), 3);
                         if (world instanceof Level _level) {
                             if (!_level.isClientSide()) {
-                                _level.playSound(null, pPos, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("block.lava.extinguish")), SoundSource.BLOCKS, 1, 1);
+                                _level.playSound(null, pPos, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("block.lava.extinguish")), SoundSource.BLOCKS, 1, 1);
                             } else {
-                                _level.playLocalSound(pPos, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("block.lava.extinguish")), SoundSource.BLOCKS, 1, 1, false);
+                                _level.playLocalSound(pPos, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("block.lava.extinguish")), SoundSource.BLOCKS, 1, 1, false);
                             }
                         }
                         if (world instanceof ServerLevel _level)
                             _level.sendParticles(ParticleTypes.ELECTRIC_SPARK, pPos.getX(), pPos.getY(), pPos.getZ(), 5, 1, 1.2, 1, 0.2);
                     }
-                    MinecraftForge.EVENT_BUS.unregister(this);
+                    NeoForge.EVENT_BUS.unregister(this);
                 }
             }.start(world, 20);
         }

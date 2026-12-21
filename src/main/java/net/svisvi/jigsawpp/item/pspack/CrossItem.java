@@ -1,5 +1,8 @@
 package net.svisvi.jigsawpp.item.pspack;
 
+import net.minecraft.world.level.block.Block;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -16,9 +19,7 @@ import net.minecraft.world.level.block.Blocks;
 import java.awt.*;
 
 public class CrossItem extends SwordItem {
-
-    public CrossItem() {
-        super(new Tier() {
+    private static final Tier TIER = new Tier() {
             public int getUses() {
                 return 300;
             }
@@ -31,9 +32,10 @@ public class CrossItem extends SwordItem {
                 return 10f;
             }
 
-            public int getLevel() {
-                return 1;
-            }
+            // 1.20.1: getLevel() = 1; Forge 1.20.1 treated an unsorted tier by vanilla level rules
+			public TagKey<Block> getIncorrectBlocksForDrops() {
+				return BlockTags.INCORRECT_FOR_STONE_TOOL;
+			}
 
             public int getEnchantmentValue() {
                 return 50;
@@ -42,7 +44,11 @@ public class CrossItem extends SwordItem {
             public Ingredient getRepairIngredient() {
                 return Ingredient.of(new ItemStack(Blocks.OBSIDIAN));
             }
-        }, 3, -3.7f, new Properties());
+        };
+
+
+    public CrossItem() {
+        super(TIER, new Properties().attributes(SwordItem.createAttributes(TIER, 3, -3.7f)));
     }
 
     @Override

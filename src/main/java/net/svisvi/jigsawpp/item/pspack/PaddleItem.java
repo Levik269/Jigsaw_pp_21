@@ -1,5 +1,9 @@
 package net.svisvi.jigsawpp.item.pspack;
 
+import net.svisvi.jigsawpp.procedures.ut.LegacyItemHurt;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.RandomSource;
@@ -16,8 +20,7 @@ import net.svisvi.jigsawpp.item.init.ModItems;
 import java.util.List;
 
 public class PaddleItem extends SwordItem {
-    public PaddleItem() {
-        super(new Tier() {
+    private static final Tier TIER = new Tier() {
             public int getUses() {
                 return 128;
             }
@@ -30,9 +33,10 @@ public class PaddleItem extends SwordItem {
                 return 3f;
             }
 
-            public int getLevel() {
-                return 2;
-            }
+            // 1.20.1: getLevel() = 2; Forge 1.20.1 treated an unsorted tier by vanilla level rules
+			public TagKey<Block> getIncorrectBlocksForDrops() {
+				return BlockTags.INCORRECT_FOR_IRON_TOOL;
+			}
 
             public int getEnchantmentValue() {
                 return 10;
@@ -41,10 +45,13 @@ public class PaddleItem extends SwordItem {
             public Ingredient getRepairIngredient() {
                 return Ingredient.of(new ItemStack(Items.STRING));
             }
-        }, 1, -3f, new Properties());
+        };
+
+    public PaddleItem() {
+        super(TIER, new Properties().attributes(SwordItem.createAttributes(TIER, 1, -3f)));
     }
     @Override
-    public void appendHoverText(ItemStack itemstack, Level world, List<Component> list, TooltipFlag flag) {
+    public void appendHoverText(ItemStack itemstack, Item.TooltipContext world, List<Component> list, TooltipFlag flag) {
         super.appendHoverText(itemstack, world, list, flag);
         list.add(Component.translatable("item.jigsaw_pp.paddle.desc"));
     }
@@ -60,7 +67,7 @@ public class PaddleItem extends SwordItem {
             if (Math.random() < 0.01) {
                 {
                     ItemStack _ist = itemstack;
-                    if (_ist.hurt(1, RandomSource.create(), null)) {
+                    if (LegacyItemHurt.hurt(_ist, 1, RandomSource.create(), null)) {
                         _ist.shrink(1);
                         _ist.setDamageValue(0);
                     }
