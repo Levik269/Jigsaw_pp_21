@@ -116,10 +116,8 @@ dependencies {
 
     // Create is not used by the code, only by JSON recipes: runtime only, for checking them.
     if (project.with_create.toBoolean()) {
+        // Create 6.0.11 bundles Registrate, Ponder and Flywheel (META-INF/jarjar), so the jar alone is enough
         localRuntime("com.simibubi.create:create-${minecraft_version}:${create_version}") { transitive = false }
-        localRuntime("net.createmod.ponder:ponder-neoforge:${ponder_version}") { transitive = false }
-        localRuntime("dev.engine-room.flywheel:flywheel-neoforge-${minecraft_version}:${flywheel_version}") { transitive = false }
-        localRuntime("com.tterrag.registrate:Registrate:${registrate_version}") { transitive = false }
     }
 
     // Better Combat only reads weapon_attributes / attack_animations JSON.

@@ -53,7 +53,7 @@ public class ExtinguisherItemExtension {
 //                        return SpawnEntity;
 //                    }
 //                }.getArrow(level, 0, 0);
-//                _SpawnEntity.setPos(blockSource.pos().getX(), blockSource.pos().getY() - 0.1, blockSource.pos().getZ());
+//                _SpawnEntity.setPos(blockSource.getPos().getX(), blockSource.getPos().getY() - 0.1, blockSource.getPos().getZ());
             for (int i = 0; i <= 5; i++) {
                 Projectile _SpawnEntity = new ExtinguisherProjectile(ModEntities.EXTINGUISHER_PROJECTILE.get(), position.x(), position.y(), position.z(), level);
 

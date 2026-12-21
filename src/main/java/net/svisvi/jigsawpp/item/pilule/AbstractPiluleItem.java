@@ -53,7 +53,7 @@ public class AbstractPiluleItem extends Item {
     }
 //    public AbstractPiluleItem(MobEffectInstance effect, MobEffectInstance second_effect) {
 //        super(new Item.Properties().stacksTo(16).rarity(Rarity.COMMON)
-//                .food((new FoodProperties.Builder()).nutrition(0).saturationModifier(0f).alwaysEdible()/* .meat(): since 1.20.5 -> item tag #minecraft:meat */
+//                .food((new FoodProperties.Builder()).nutrition(0).saturationMod(0f).alwaysEat().meat()
 //                        .effect(effect, 1F)
 //                        .effect(second_effect, 1F)
 //                        .build()));
@@ -76,7 +76,7 @@ public class AbstractPiluleItem extends Item {
         Player player = Minecraft.getInstance().player;
         boolean isCreative = player != null && player.isCreative();
 
-        //List<MobEffectInstance> efs = LegacyPotionUtils.getMobEffects(itemstack);
+        //List<MobEffectInstance> efs = PotionUtils.getMobEffects(itemstack);
 
         list.add(Component.translatable("item.jigsaw_pp.pilule.duration"));
         list.add(Component.literal(Integer.toString(this.duration()/20))
@@ -186,7 +186,7 @@ public class AbstractPiluleItem extends Item {
         Iterator<MobEffectInstance> itr = entityLiving.getActiveEffectsMap().values().iterator();
         while (itr.hasNext()) {
             MobEffectInstance effect = itr.next();
-//            if (NeoForge.EVENT_BUS.post(new PotionEvent.PotionRemoveEvent(entityLiving, effect))) {
+//            if (MinecraftForge.EVENT_BUS.post(new PotionEvent.PotionRemoveEvent(entityLiving, effect))) {
 //                continue;
 //            }
             if (effect.getEffect().value().isBeneficial() == false && !effect.getEffect().is(ModEffects.PURGATIVE)) {

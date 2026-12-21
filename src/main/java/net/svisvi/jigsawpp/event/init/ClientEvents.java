@@ -6,6 +6,6 @@ import net.neoforged.fml.common.Mod;
 import net.svisvi.jigsawpp.JigsawPpMod;
 
 public class ClientEvents {
-//    @EventBusSubscriber(modid = JigsawPpMod.MODID, value = Dist.CLIENT)
+//    @Mod.EventBusSubscriber(modid = JigsawPpMod.MODID, value = Dist.CLIENT)
 //    public static class ClientModBusEvents
 }

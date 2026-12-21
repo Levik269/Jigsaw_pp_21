@@ -27,7 +27,7 @@ for rel, reg in FILEREG.items():
     if not os.path.exists(p):
         continue
     src = strip_comments(open(p, encoding='utf-8').read())
-    for m in re.finditer(r'(?:\.(?:register|registerItem|registerBlock|registerSimpleItem|registerSimpleBlock|registerComponentType)|[^.\w]register)\(\s*"([a-z0-9_./]+)"', src):
+    for m in re.finditer(r'(?:\.(?:register|registerMenuTypes|registerItem|registerBlock|registerSimpleItem|registerSimpleBlock|registerComponentType)|[^.\w]register(?:MenuTypes)?)\(\s*"([a-z0-9_./]+)"', src):
         out.add((reg, m.group(1)))
 # block items: ModItems  X = block(ModBlocks.Y)  -> id of block Y
 bp = os.path.join(java, 'block/init/ModBlocks.java')

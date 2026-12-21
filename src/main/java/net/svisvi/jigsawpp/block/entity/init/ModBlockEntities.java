@@ -22,7 +22,7 @@ import net.svisvi.jigsawpp.block.init.ModBlocks;
 @EventBusSubscriber(modid = JigsawPpMod.MODID, bus = EventBusSubscriber.Bus.MOD)
 public class ModBlockEntities {
     public static final DeferredRegister<BlockEntityType<?>> REGISTRY = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, JigsawPpMod.MODID);
-    //public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<?>> FACTORY_HEATER_BLOCK = register("factory_heater", ModBlocks.FACTORY_HEATER, FactoryHeaterBlockEntity::new);
+    //public static final RegistryObject<BlockEntityType<?>> FACTORY_HEATER_BLOCK = register("factory_heater", ModBlocks.FACTORY_HEATER, FactoryHeaterBlockEntity::new);
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PurgenFactoryBlockEntity>> PURGEN_FACTORY_BE = REGISTRY.register("purgen_factory_be", () ->
             BlockEntityType.Builder.of(PurgenFactoryBlockEntity::new,

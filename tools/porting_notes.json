@@ -15,5 +15,10 @@
  "at:public net.minecraft.world.level.block.entity.BeehiveBlockEntity f_58733_": "savedFlowerPos уже public в NeoForge и не используется → убрано",
  "at:public-f net.minecraft.client.renderer.LevelRenderer f_109458_": "hasRenderedAllChunks нет в 1.21.1, не используется → убрано",
  "reg:enchantment:purgen_armor_piercing": "data/jigsaw_pp/enchantment/purgen_armor_piercing.json",
- "reg:gamerule:removePoonami": "проверить вручную (TESTING.md §5)"
+ "reg:gamerule:removePoonami": "проверить вручную (TESTING.md §5)",
+ "mixin:client.LevelRendererMixin": "renderSky(Matrix4f…) и renderSectionLayer: инъекции применились (defaultRequire 1), код неба выполнялся в runClientTest без ошибок; картинка глазами не проверена",
+ "mixin:client.FogRendererMixin": "setupColor/clearColor: применился; визуально не проверено",
+ "mixin:client.PlayerRendererMixin": "getArmPose INVOKE_ASSIGN getItemInHand: применился",
+ "mixin:ShearsDispenserItemBehaviorMixin": "tryShearBeehive: применился (сервер/клиент); поведение — TESTING.md §8",
+ "mixin:LivingEntityCanStandOnFluidMixin": "canStandOnFluid HEAD: применился"
 }

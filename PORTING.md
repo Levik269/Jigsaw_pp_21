@@ -128,15 +128,28 @@
 - **Отступы пассажиров.** `getPassengersRidingOffset`/`getMyRidingOffset` (1.20.1) заменены точками крепления (1.20.2). Для транспорта мода (ракета, кресло, пауки) позиция пересчитана так, чтобы совпадать с 1.20.1 для игрока, скелета, зомби, чешуйницы, эндермита и бобра-зомби; для прочих пассажиров 1.21 использует свои точки крепления, точного совпадения с 1.20.1 нет.
 - **`MeleeAttackGoal`**: в 1.21 атака проверяется пересечением хитбоксов и прямой видимостью. Для мобов мода сохранена проверка 1.20.1 (квадрат дистанции и `getAttackReachSqr`, без проверки видимости) — `procedures/ut/LegacyMeleeAttackGoal`. Порог пересчёта пути в `tick()` теперь считается по обычной, а не «воспринимаемой» дистанции (поля приватные).
 
+## Результаты проверки (этап 4)
+
+| Проверка | Результат |
+|---|---|
+| `./gradlew clean build` | BUILD SUCCESSFUL, `build/libs/jigsawPP-Beta-0.3x.jar` (без классов GameTest) |
+| Сверка реестров (`tools/registry_ids.py`, эталон vs порт) | разница только добавленные `armor_material` ×23 и `data_component_type` ×15 (объяснено выше); items 195, blocks 40, entities 45, effects 13, potions 10, sounds 18, particles 8, fluids 4/2, BE 2, menu 1 (в предварительном подсчёте задачи 2; в коде регистрируется один `purgen_factory_menu`), paintings 12, enchantments 1, gamerules 4 |
+| Число JSON по категориям | рецепты 194 = 194 (+8 отключённых `.json.d` = 8), лут 7 = 7, biome modifiers 6 = 6, теги `forge` 7 → 4 `c` + 3 ванильных; добавлены теги meat, enchantable/*, undead, arthropod, non_treasure, enchantable/purgen_gun; 12 картин и 1 чары — новые JSON |
+| `runServer` (JEI+Patchouli) | `Done (4.551s)`, без NoClassDefFound и ошибок mixin |
+| Варианты запуска сервера | без опциональных модов — Done, 0 ошибок; с Create 6.0.11 — Done, 2999 рецептов; с Better Combat 2.4.0 — Done, реестр атрибутов оружия загружен |
+| Ошибки ресурсов `jigsaw_pp` в логах | исправлены 3 ошибки рецептов (kapital, paddle, arm); остался `purgen_factory/milk/tomato_purgen` (нужен `farmersdelight:tomato`, как и в 1.20.1); предупреждения моделей — баги оригинала (см. выше) |
+| GameTests (`runGameTestServer`) | 8/8: предметы 195 (сохранение/загрузка с компонентами), складывание пилюль, блоки 40 (установка/дроп), сущности 45 (спавн, 100 тиков, сохранение/загрузка), эффекты 13, три типа рецептов, пилюли (purity/duration_buff), полный цикл фабрики + capabilities со всех сторон + сохранение |
+| `runClient` | клиент загрузил мир, оверлеи `poop`/`bvsod` и «пургеновое» небо отработали без исключений; визуальный результат глазами **не проверен** (см. TESTING.md) |
+
 ## Чеклист
 
 ### Сводка
 <!-- BEGIN:summary -->
 | Статус | Пунктов |
 |---|---|
-| компилируется | 551 |
+| компилируется | 547 |
 | перенесено в датапак | 13 |
-| проверено в игре | 318 |
+| проверено в игре | 323 |
 | удалено (см. причину) | 9 |
 <!-- END:summary -->
 
@@ -438,6 +451,7 @@
 | item | `yoba_poop` | проверено в игре |  |
 | item | `zombie_beaver_spawn_egg` | проверено в игре |  |
 | item | `zombie_beaver_spawner_spawn_egg` | проверено в игре |  |
+| menu | `purgen_factory_menu` | компилируется |  |
 | mob_effect | `bvsod` | проверено в игре |  |
 | mob_effect | `egged` | проверено в игре |  |
 | mob_effect | `empregnation` | проверено в игре |  |
@@ -512,11 +526,11 @@
 <!-- BEGIN:mixins -->
 | Mixin | Сторона | Статус | Примечание |
 |---|---|---|---|
-| `ShearsDispenserItemBehaviorMixin` | mixins | компилируется |  |
-| `LivingEntityCanStandOnFluidMixin` | mixins | компилируется |  |
-| `client.PlayerRendererMixin` | client | компилируется |  |
-| `client.LevelRendererMixin` | client | компилируется |  |
-| `client.FogRendererMixin` | client | компилируется |  |
+| `ShearsDispenserItemBehaviorMixin` | mixins | проверено в игре | tryShearBeehive: применился (сервер/клиент); поведение — TESTING.md §8 |
+| `LivingEntityCanStandOnFluidMixin` | mixins | проверено в игре | canStandOnFluid HEAD: применился |
+| `client.PlayerRendererMixin` | client | проверено в игре | getArmPose INVOKE_ASSIGN getItemInHand: применился |
+| `client.LevelRendererMixin` | client | проверено в игре | renderSky(Matrix4f…) и renderSectionLayer: инъекции применились (defaultRequire 1), код неба выполнялся в runClientTest без ошибок; картинка глазами не проверена |
+| `client.FogRendererMixin` | client | проверено в игре | setupColor/clearColor: применился; визуально не проверено |
 <!-- END:mixins -->
 
 ### Access transformer

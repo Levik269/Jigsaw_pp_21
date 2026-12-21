@@ -87,7 +87,7 @@ public class PurgenPiluleProjectile extends ThrowableItemProjectile implements I
                 this.getItem().getItem().finishUsingItem(this.getItem(), ent.level(), ent);
             }
         }
-//        PoopEffect.addEffectLiquidWay(pResult.getEntity(),(new MobEffectInstance(ModEffects.POOP, 60, 1, false, false)));
+//        PoopEffect.addEffectLiquidWay(pResult.getEntity(),(new MobEffectInstance(ModEffects.POOP.get(), 60, 1, false, false)));
     }
 
     /**

@@ -90,7 +90,7 @@ public class Tube19Item extends Item {
         Iterator<MobEffectInstance> itr = entityLiving.getActiveEffectsMap().values().iterator();
         while (itr.hasNext()) {
             MobEffectInstance effect = itr.next();
-//            if (NeoForge.EVENT_BUS.post(new PotionEvent.PotionRemoveEvent(entityLiving, effect))) {
+//            if (MinecraftForge.EVENT_BUS.post(new PotionEvent.PotionRemoveEvent(entityLiving, effect))) {
 //                continue;
 //            }
             if (effect.getEffect().value().isBeneficial() == false) {
@@ -119,7 +119,7 @@ public class Tube19Item extends Item {
             Random random = new Random();
             MobEffectInstance randomEffect = badEffects.get(random.nextInt(badEffects.size()));
 //            System.out.println(randomEffect.toString());
-//            randomEffect.getEffect().value().removeAttributeModifiers(entityLiving.getAttributes());
+//            randomEffect.getEffect().removeAttributeModifiers(entityLiving, entityLiving.getAttributes(), randomEffect.getAmplifier());
             entityLiving.removeEffect(randomEffect.getEffect());
 
         }

@@ -163,7 +163,7 @@ public class PurgativeEffect extends MobEffect {
                     //RAD-HANDLER
                 }
 //                else if (mobEffectInstance.getAmplifier() == 1) {
-//                    entity.igniteForSeconds(1);
+//                    entity.setSecondsOnFire(1);
 //                }
             }
 

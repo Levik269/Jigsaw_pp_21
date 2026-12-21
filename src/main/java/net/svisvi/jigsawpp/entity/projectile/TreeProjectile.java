@@ -69,11 +69,11 @@ public class TreeProjectile extends ThrowableItemProjectile implements ItemSuppl
         super.onHitEntity(pResult);
         pResult.getEntity().hurt(this.damageSources().thrown(this, this.getOwner()), 0.5F);
 //        if (pResult.getEntity() instanceof LivingEntity ent) {
-//            if (PurgativeEffect.poopAdditionConditionLiquidWay(ent, new MobEffectInstance(ModEffects.PURGATIVE, 21, 0))) {
+//            if (PurgativeEffect.poopAdditionConditionLiquidWay(ent, new MobEffectInstance(ModEffects.PURGATIVE.get(), 21, 0))) {
 //                this.getItem().getItem().finishUsingItem(this.getItem(), ent.level(), ent);
 //            }
 //        }
-//        PoopEffect.addEffectLiquidWay(pResult.getEntity(),(new MobEffectInstance(ModEffects.POOP, 60, 1, false, false)));
+//        PoopEffect.addEffectLiquidWay(pResult.getEntity(),(new MobEffectInstance(ModEffects.POOP.get(), 60, 1, false, false)));
     }
 
     /**

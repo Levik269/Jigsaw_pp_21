@@ -74,7 +74,7 @@ public class SlonGunGreenProjectile extends ThrowableItemProjectile implements I
         super.onHitEntity(pResult);
         pResult.getEntity().hurt(this.damageSources().thrown(this, this.getOwner()), damage);
         PoopEffect.addEffectLiquidWay(pResult.getEntity(),(new MobEffectInstance(ModEffects.POOP, 240, 0, false, false)));
-        //PurgativeEffect.addEffectLiquidWay(pResult.getEntity(), (new MobEffectInstance(ModEffects.PURGATIVE, 40, 1, false, false)));
+        //PurgativeEffect.addEffectLiquidWay(pResult.getEntity(), (new MobEffectInstance(ModEffects.PURGATIVE.get(), 40, 1, false, false)));
     }
     public static Projectile shoot (Level pLevel, LivingEntity pEntity, float pVelocity, float pInaccuracy){
         if (!pLevel.isClientSide) {

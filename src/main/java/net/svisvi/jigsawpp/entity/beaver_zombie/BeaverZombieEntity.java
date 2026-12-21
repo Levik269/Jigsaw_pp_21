@@ -391,7 +391,7 @@ public class BeaverZombieEntity extends Monster {
                  // Chicken chicken1 = (Chicken)EntityType.CHICKEN.create(this.level());
                  // if (chicken1 != null) {
                    //  chicken1.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
-                   //  chicken1.finalizeSpawn(pLevel, pDifficulty, MobSpawnType.JOCKEY, (SpawnGroupData)null);
+                   //  chicken1.finalizeSpawn(pLevel, pDifficulty, MobSpawnType.JOCKEY, (SpawnGroupData)null, (CompoundTag)null);
                    //  chicken1.setChickenJockey(true);
                    //  this.startRiding(chicken1);
                    //  pLevel.addFreshEntity(chicken1);

@@ -131,7 +131,7 @@ public class PurgenFactoryBlock extends BaseEntityBlock {
 //    @Override
 //    public boolean canHarvestBlock(BlockState state, BlockGetter world, BlockPos pos, Player player) {
 //        if (player.getInventory().getSelected().getItem() instanceof TieredItem tieredItem)
-//            return tieredItem.getTier().getLevel() >= 0 && player.getInventory().getSelected().is(ItemTags.create(ResourceLocation.parse("forge:pickaxes")));
+//            return tieredItem.getTier().getLevel() >= 0 && player.getInventory().getSelected().is(ItemTags.create(new ResourceLocation("forge:pickaxes")));
 //        return false;
 //    }
 

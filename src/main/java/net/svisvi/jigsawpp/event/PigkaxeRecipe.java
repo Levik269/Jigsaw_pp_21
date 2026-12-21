@@ -85,10 +85,10 @@ public class PigkaxeRecipe {
 //                || (sourceentity instanceof LivingEntity _livEnt ? _livEnt.getOffhandItem() : ItemStack.EMPTY).getItem() == Blocks.LIGHTNING_ROD.asItem())
 //                && entity instanceof Pig
 //                && !(sourceentity instanceof ServerPlayer _plr && _plr.level() instanceof ServerLevel
-//                ? _plr.getAdvancements().getOrStartProgress(_plr.server.getAdvancements().getAdvancement(ResourceLocation.parse("jigsaw:pigkaxeachievement"))).isDone()
+//                ? _plr.getAdvancements().getOrStartProgress(_plr.server.getAdvancements().getAdvancement(new ResourceLocation("jigsaw:pigkaxeachievement"))).isDone()
 //                : false)) {
 //            if (sourceentity instanceof ServerPlayer _player) {
-//                Advancement _adv = _player.server.getAdvancements().getAdvancement(ResourceLocation.parse("jigsaw:pigkaxeachievement"));
+//                Advancement _adv = _player.server.getAdvancements().getAdvancement(new ResourceLocation("jigsaw:pigkaxeachievement"));
 //                AdvancementProgress _ap = _player.getAdvancements().getOrStartProgress(_adv);
 //                if (!_ap.isDone()) {
 //                    Iterator _iterator = _ap.getRemainingCriteria().iterator();

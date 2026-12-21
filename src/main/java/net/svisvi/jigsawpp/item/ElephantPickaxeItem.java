@@ -11,7 +11,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.*;
-//import net.neoforged.neoforge.common.extensions.IBlockStateExtension;
+//import net.minecraftforge.common.extensions.IForgeBlockState;
 import net.minecraft.world.level.LevelAccessor;
 
 import net.minecraft.world.level.block.state.BlockState;
@@ -36,7 +36,7 @@ import org.jetbrains.annotations.NotNull;
 //import net.minecraft.world.level.LevelReader;
 //import net.minecraft.server.level.ServerLevel;
 //import net.minecraft.server.MinecraftServer;
-//import net.neoforged.neoforge.server.ServerLifecycleHooks;
+//import net.minecraftforge.server.ServerLifecycleHooks;
 
 
 import java.util.List;

@@ -34,7 +34,7 @@ import net.svisvi.jigsawpp.JigsawPpMod;
 import net.svisvi.jigsawpp.entity.init.ModEntities;
 
 
-//@EventBusSubscriber
+//@Mod.EventBusSubscriber
 public class StoneBeaverEntity extends Monster {
 //    @SubscribeEvent
 //    public static void addLivingEntityToBiomes(BiomeLoadingEvent event) {

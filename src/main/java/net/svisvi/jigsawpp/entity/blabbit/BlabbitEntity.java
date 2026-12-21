@@ -86,7 +86,7 @@ public class BlabbitEntity extends Monster implements IShearable, Shearable {
 
     private final ItemStackHandler itemHandler = new ItemStackHandler(2);
 
-    //private static final Set<ResourceLocation> SPAWN_BIOMES = Set.of(ResourceLocation.withDefaultNamespace("beach"), ResourceLocation.withDefaultNamespace("swamp"));
+    //private static final Set<ResourceLocation> SPAWN_BIOMES = Set.of(new ResourceLocation("beach"), new ResourceLocation("swamp"));
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {

@@ -77,7 +77,7 @@ public class PurgenManBlessingEffect extends MobEffect {
 //
 //    private void handleMobSlotReplacement(LivingEntity entity, ItemStack original, ItemStack replacement) {
 //        // For mobs, we need to use the capability system
-//        entity.getCapability(Capabilities.ITEM_HANDLER).ifPresent(handler -> {
+//        entity.getCapability(ForgeCapabilities.ITEM_HANDLER).ifPresent(handler -> {
 //            for (int i = 0; i < handler.getSlots(); i++) {
 //                if (handler.getStackInSlot(i) == original) {
 //                    handler.extractItem(i, original.getCount(), false);

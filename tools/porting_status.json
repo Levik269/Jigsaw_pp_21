@@ -39,5 +39,10 @@
  "at:public net.minecraft.world.level.block.BeehiveBlock m_49603_(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)V": "компилируется",
  "at:public net.minecraft.world.level.block.BeehiveBlock m_49654_(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)Z": "компилируется",
  "at:public net.minecraft.world.level.block.BeehiveBlock m_49649_(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)V": "компилируется",
- "at:public net.minecraft.world.level.block.entity.BeehiveBlockEntity m_58759_(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/entity/BeehiveBlockEntity$BeeReleaseStatus;)Ljava/util/List;": "компилируется"
+ "at:public net.minecraft.world.level.block.entity.BeehiveBlockEntity m_58759_(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/entity/BeehiveBlockEntity$BeeReleaseStatus;)Ljava/util/List;": "компилируется",
+ "mixin:ShearsDispenserItemBehaviorMixin": "проверено в игре",
+ "mixin:LivingEntityCanStandOnFluidMixin": "проверено в игре",
+ "mixin:client.PlayerRendererMixin": "проверено в игре",
+ "mixin:client.LevelRendererMixin": "проверено в игре",
+ "mixin:client.FogRendererMixin": "проверено в игре"
 }

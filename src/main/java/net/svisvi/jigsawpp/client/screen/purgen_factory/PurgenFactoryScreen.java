@@ -47,7 +47,7 @@ public class PurgenFactoryScreen extends AbstractContainerScreen<PurgenFactoryMe
 
         pGuiGraphics.blit(TEXTURE, x, y, 0, 0, imageWidth, imageHeight);
         renderer.render(pGuiGraphics.pose(), x + 62, y + 11, menu.getFluidStack());
-        //pGuiGraphics.blit(ResourceLocation.fromNamespaceAndPath(JigsawPpMod.MODID, "textures/gui/wide.png"), x+ 62, y+ 11, 0, 0, imageWidth, imageHeight);
+        //pGuiGraphics.blit(new ResourceLocation(JigsawPpMod.MODID, "textures/gui/wide.png"), x+ 62, y+ 11, 0, 0, imageWidth, imageHeight);
     }
 
     private void renderProgressArrow(GuiGraphics pGuiGraphics, int x, int y){

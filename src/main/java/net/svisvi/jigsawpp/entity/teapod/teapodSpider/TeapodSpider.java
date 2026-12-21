@@ -164,7 +164,7 @@ public class TeapodSpider extends Monster implements RangedAttackMob{
          Skeleton skeleton = (Skeleton)EntityType.SKELETON.create(this.level());
          if (skeleton != null) {
             skeleton.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
-            skeleton.finalizeSpawn(pLevel, pDifficulty, pReason, (SpawnGroupData)null);
+            skeleton.finalizeSpawn(pLevel, pDifficulty, pReason, (SpawnGroupData)null, (CompoundTag)null);
             skeleton.startRiding(this);
          }
       }*/
@@ -179,7 +179,7 @@ public class TeapodSpider extends Monster implements RangedAttackMob{
       /*if (pSpawnData instanceof SpiderEffectsGroupData spider$spidereffectsgroupdata) {
          MobEffect mobeffect = spider$spidereffectsgroupdata.effect;
          if (mobeffect != null) {
-            this.addEffect(new MobEffectInstance(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(mobeffect), -1));
+            this.addEffect(new MobEffectInstance(mobeffect, -1));
          }
       }*/
 
