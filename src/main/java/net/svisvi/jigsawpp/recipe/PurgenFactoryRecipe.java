@@ -137,16 +137,16 @@ public class PurgenFactoryRecipe implements Recipe<ContainerRecipeInput> {
                 new PurgenFactoryRecipe(inputs, output, purity * 4, additionalTime, malChance, ParsePotion.parseFromJson(potionStats), fstack, potionStats)));
 
         /*
-         * Network order of 1.20.1. Note: toNetwork wrote purity and additionalTime with writeFloat but fromNetwork
-         * read them with readInt (original bug, see PORTING.md). Kept as is: same byte count, so the stream stays
-         * aligned, the client just gets the float bits as ints.
+         * Network order of 1.20.1. purity and additionalTime are ints: 1.20.1 wrote them with writeFloat and read
+         * them with readInt, so a client on a dedicated server got the float bits as ints (original bug, fixed: both
+         * sides use int now, see PORTING.md).
          */
         public static final StreamCodec<RegistryFriendlyByteBuf, PurgenFactoryRecipe> STREAM_CODEC = StreamCodec.of(
                 (pBuffer, pRecipe) -> {
                     RecipeCodecs.INGREDIENTS_STREAM_CODEC.encode(pBuffer, pRecipe.inputItems);
                     ItemStack.OPTIONAL_STREAM_CODEC.encode(pBuffer, pRecipe.getResultItem(null));
-                    pBuffer.writeFloat(pRecipe.getPurity(null));
-                    pBuffer.writeFloat(pRecipe.getAdditionalTime(null));
+                    pBuffer.writeInt(pRecipe.getPurity(null));
+                    pBuffer.writeInt(pRecipe.getAdditionalTime(null));
                     pBuffer.writeFloat(pRecipe.getMalChance(null));
                     ItemStack.OPTIONAL_STREAM_CODEC.encode(pBuffer, pRecipe.getPotionStack());
                     FluidStack.OPTIONAL_STREAM_CODEC.encode(pBuffer, pRecipe.getFluidStack());

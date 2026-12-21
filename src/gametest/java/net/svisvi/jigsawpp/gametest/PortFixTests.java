@@ -269,4 +269,34 @@ public class PortFixTests {
         }
         JigsawGameTests.report(helper, "beaver staff", failures, 2);
     }
+
+    /**
+     * Every purgen_factory recipe survives the network codec (server -> client recipe sync): purity, additionalTime
+     * and the other values read back equal, and the codec reads exactly the bytes it wrote.
+     */
+    @GameTest(template = "arena")
+    public static void purgenFactoryRecipeNetworkCodec(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        List<String> failures = new ArrayList<>();
+        var recipes = level.getRecipeManager().getAllRecipesFor(net.svisvi.jigsawpp.recipe.PurgenFactoryRecipe.Type.INSTANCE);
+        for (RecipeHolder<net.svisvi.jigsawpp.recipe.PurgenFactoryRecipe> holder : recipes) {
+            net.svisvi.jigsawpp.recipe.PurgenFactoryRecipe sent = holder.value();
+            net.minecraft.network.RegistryFriendlyByteBuf buf = new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(), level.registryAccess());
+            net.svisvi.jigsawpp.recipe.PurgenFactoryRecipe.Serializer.STREAM_CODEC.encode(buf, sent);
+            net.svisvi.jigsawpp.recipe.PurgenFactoryRecipe got = net.svisvi.jigsawpp.recipe.PurgenFactoryRecipe.Serializer.STREAM_CODEC.decode(buf);
+            String id = holder.id().toString();
+            JigsawPpMod.LOGGER.info("[gametest] {}: purity {} -> {}, additionalTime {} -> {}, malChance {} -> {}", id,
+                    sent.getPurity(null), got.getPurity(null), sent.getAdditionalTime(null), got.getAdditionalTime(null), sent.getMalChance(null), got.getMalChance(null));
+            if (got.getPurity(null) != sent.getPurity(null)) failures.add(id + " purity " + sent.getPurity(null) + " -> " + got.getPurity(null));
+            if (got.getAdditionalTime(null) != sent.getAdditionalTime(null)) failures.add(id + " additionalTime " + sent.getAdditionalTime(null) + " -> " + got.getAdditionalTime(null));
+            if (got.getMalChance(null) != sent.getMalChance(null)) failures.add(id + " malChance " + sent.getMalChance(null) + " -> " + got.getMalChance(null));
+            if (!ItemStack.matches(got.getResultItem(null), sent.getResultItem(null))) failures.add(id + " result");
+            if (!ItemStack.matches(got.getPotionStack(), sent.getPotionStack())) failures.add(id + " potion");
+            if (!net.neoforged.neoforge.fluids.FluidStack.matches(got.getFluidStack(), sent.getFluidStack())) failures.add(id + " fluid");
+            if (got.getIngredients().size() != sent.getIngredients().size()) failures.add(id + " ingredients");
+            if (buf.readableBytes() != 0) failures.add(id + " " + buf.readableBytes() + " bytes left unread");
+        }
+        if (recipes.isEmpty()) failures.add("no purgen_factory recipes");
+        JigsawGameTests.report(helper, "purgen_factory network codec", failures, recipes.size());
+    }
 }
