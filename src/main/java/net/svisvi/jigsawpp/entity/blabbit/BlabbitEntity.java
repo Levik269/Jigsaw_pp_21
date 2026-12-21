@@ -1,4 +1,7 @@
 package net.svisvi.jigsawpp.entity.blabbit;
+import java.util.ArrayList;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.svisvi.jigsawpp.procedures.ut.EnchantmentLookup;
 
 import net.svisvi.jigsawpp.procedures.ut.LegacyMeleeAttackGoal;
 import net.minecraft.core.BlockPos;
@@ -444,6 +447,24 @@ public class BlabbitEntity extends Monster implements IShearable, Shearable {
         return FOODS.contains(pStack.getItem());
     }
 
+
+    /*
+     * 1.20.1 Forge IForgeShearable#isShearable(ItemStack, Level, BlockPos) / #onSheared(Player, ItemStack, Level, BlockPos, int fortune).
+     * NeoForge 1.21 IShearable dropped the fortune argument and calls both methods on both sides, while Forge 1.20.1
+     * returned early on the client; the client call therefore does nothing here, the server call runs the old code.
+     */
+    @Override
+    public boolean isShearable(@Nullable Player player, ItemStack item, Level level, BlockPos pos) {
+        return this.isShearable(item, level, pos);
+    }
+
+    @Override
+    public List<ItemStack> onSheared(@Nullable Player player, ItemStack item, Level level, BlockPos pos) {
+        if (level.isClientSide()) {
+            return new ArrayList<ItemStack>();
+        }
+        return this.onSheared(player, item, level, pos, EnchantmentLookup.getLevel(item, Enchantments.FORTUNE));
+    }
 
     //NO BALLS ?
     public boolean isShearable(@NotNull ItemStack item, Level level, BlockPos pos) {

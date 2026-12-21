@@ -1,4 +1,6 @@
 package net.svisvi.jigsawpp.entity.drist_tnt;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.Pose;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -124,6 +126,12 @@ public class PooclearTnt extends Entity implements TraceableEntity {
 
     protected float getEyeHeight(Pose pPose, EntityDimensions pSize) {
         return 0.15F;
+    }
+
+    // 1.20.1 Entity#getEyeHeight(Pose, EntityDimensions) (removed in 1.20.5): the eye height now lives in the dimensions
+    @Override
+    public EntityDimensions getDimensions(Pose pPose) {
+        return super.getDimensions(pPose).withEyeHeight(this.getEyeHeight(pPose, super.getDimensions(pPose)));
     }
 
     public void setFuse(int pLife) {

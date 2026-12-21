@@ -351,6 +351,13 @@ public class BeaverZombieEntity extends Monster {
       return this.isBaby() ? 0.93F : 1.74F;
    }
 
+   // 1.20.1 getStandingEyeHeight (removed in 1.20.5: eye height is part of EntityDimensions). The age scale is already in
+   // super's dimensions and 1.20.1 returned an absolute value, so the same number is set as the eye height here.
+   @Override
+   protected EntityDimensions getDefaultDimensions(Pose pPose) {
+      return super.getDefaultDimensions(pPose).withEyeHeight(this.getStandingEyeHeight(pPose, super.getDefaultDimensions(pPose)));
+   }
+
    public boolean canHoldItem(ItemStack pStack) {
       return pStack.is(Items.EGG) && this.isBaby() && this.isPassenger() ? false : super.canHoldItem(pStack);
    }

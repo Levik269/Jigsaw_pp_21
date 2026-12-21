@@ -104,6 +104,12 @@ public class PrimedDristTnt extends Entity implements TraceableEntity {
         return 0.15F;
     }
 
+    // 1.20.1 Entity#getEyeHeight(Pose, EntityDimensions) (removed in 1.20.5): the eye height now lives in the dimensions
+    @Override
+    public EntityDimensions getDimensions(Pose pPose) {
+        return super.getDimensions(pPose).withEyeHeight(this.getEyeHeight(pPose, super.getDimensions(pPose)));
+    }
+
     public void setFuse(int pLife) {
         this.entityData.set(DATA_FUSE_ID, pLife);
     }

@@ -647,7 +647,8 @@ public class JetstreamChairEntity extends Entity {
         }
     }
 
-    public void lerpTo(double pX, double pY, double pZ, float pYaw, float pPitch, int pPosRotationIncrements, boolean pTeleport) {
+    @Override
+    public void lerpTo(double pX, double pY, double pZ, float pYaw, float pPitch, int pPosRotationIncrements) { // 1.20.1 also had boolean pTeleport (unused)
         this.lx = pX;
         this.ly = pY;
         this.lz = pZ;

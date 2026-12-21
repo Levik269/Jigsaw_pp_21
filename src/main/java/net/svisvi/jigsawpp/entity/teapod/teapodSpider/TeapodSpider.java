@@ -190,6 +190,13 @@ public class TeapodSpider extends Monster implements RangedAttackMob{
       return 0.65F;
    }
 
+   // 1.20.1 getStandingEyeHeight (removed in 1.20.5: eye height is part of EntityDimensions). The age scale is already in
+   // super's dimensions and 1.20.1 returned an absolute value, so the same number is set as the eye height here.
+   @Override
+   protected EntityDimensions getDefaultDimensions(Pose pPose) {
+      return super.getDefaultDimensions(pPose).withEyeHeight(this.getStandingEyeHeight(pPose, super.getDefaultDimensions(pPose)));
+   }
+
    static {
       // 1.20.1 defined this on Spider.class; since 1.20.5 that crashes the entity on creation (data array sized by own class)
       DATA_FLAGS_ID = SynchedEntityData.defineId(TeapodSpider.class, EntityDataSerializers.BYTE);
