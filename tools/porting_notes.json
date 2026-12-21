@@ -1,1 +1,19 @@
-{}
+{
+ "at:public net.minecraft.server.MinecraftServer f_129744_": "не используется кодом мода → убрано",
+ "at:public net.minecraft.world.item.crafting.RecipeManager$byType": "неверная цель (byType — поле, а не класс), не используется → убрано",
+ "at:public net.minecraft.world.level.block.entity.BeehiveBlockEntity$BeeData": "не используется (у бюста свой BeeData) → убрано",
+ "at:public-f net.minecraft.world.entity.Mob m_6096_(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResult;": "оставлено: public-f Mob interact(...) (BlabbitEntity переопределяет final-метод)",
+ "at:public net.minecraft.world.entity.Mob m_21499_(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResult;": "оставлено: checkAndHandleImportantInteractions",
+ "at:public net.minecraft.world.level.block.BeehiveBlock m_49603_(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)V": "оставлено: trySpawnDripParticles",
+ "at:public net.minecraft.world.level.block.BeehiveBlock m_49654_(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)Z": "оставлено: hiveContainsBees",
+ "at:public net.minecraft.world.level.block.BeehiveBlock m_49649_(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)V": "оставлено: angerNearbyBees",
+ "at:public net.minecraft.world.level.block.entity.BeehiveBlockEntity m_155161_(Lnet/minecraft/nbt/CompoundTag;)V": "removeIgnoredBeeTags удалён в 1.20.5 → своя копия в LeninBustBlockEntity, строка убрана",
+ "at:public net.minecraft.world.level.block.entity.BeehiveBlockEntity m_58736_(ILnet/minecraft/world/entity/animal/Bee;)V": "setBeeReleaseData ушёл в Occupant (private) → своя копия, строка убрана",
+ "at:public net.minecraft.world.level.block.entity.BeehiveBlockEntity m_58759_(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/entity/BeehiveBlockEntity$BeeReleaseStatus;)Ljava/util/List;": "оставлено: releaseAllOccupants",
+ "at:public net.minecraft.world.entity.LivingEntity m_262803_()Lnet/minecraft/world/phys/Vec3;": "getMeleeAttackReferencePosition удалён в 1.20.2 → LegacyMeleeAttackGoal, строка убрана",
+ "at:public net.minecraft.world.level.block.entity.BeehiveBlockEntity f_58732_": "stored уже public в NeoForge и не используется → убрано",
+ "at:public net.minecraft.world.level.block.entity.BeehiveBlockEntity f_58733_": "savedFlowerPos уже public в NeoForge и не используется → убрано",
+ "at:public-f net.minecraft.client.renderer.LevelRenderer f_109458_": "hasRenderedAllChunks нет в 1.21.1, не используется → убрано",
+ "reg:enchantment:purgen_armor_piercing": "data/jigsaw_pp/enchantment/purgen_armor_piercing.json",
+ "reg:gamerule:removePoonami": "проверить вручную (TESTING.md §5)"
+}

@@ -52,6 +52,12 @@ neoForge {
             client()
             gameDirectory = project.file('run')
         }
+        // Client that loads straight into run/saves/porttest (used for the port's visual checks, see TESTING.md)
+        clientTest {
+            client()
+            gameDirectory = project.file('run')
+            programArguments.addAll '--quickPlaySingleplayer', 'porttest'
+        }
         server {
             server()
             gameDirectory = project.file('run-server')

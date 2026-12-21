@@ -16,7 +16,7 @@ FILEREG = {
     'client/screen/ModMenuTypes.java': 'menu', 'init/ModPaintings.java': 'painting_variant',
     'enchantment/ModEnchantments.java': 'enchantment', 'init/ModTabs.java': 'creative_mode_tab',
     'poi_types/ModPoiTypes.java': 'point_of_interest_type', 'recipe/ModRecipes.java': 'recipe_serializer',
-    'init/ModDataComponents.java': 'data_component_type', 
+    'init/ModDataComponents.java': 'data_component_type', 'item/init/ModArmorMaterials.java': 'armor_material', 
 }
 out = set()
 def strip_comments(s):
@@ -27,7 +27,7 @@ for rel, reg in FILEREG.items():
     if not os.path.exists(p):
         continue
     src = strip_comments(open(p, encoding='utf-8').read())
-    for m in re.finditer(r'\.(?:register|registerItem|registerBlock|registerSimpleItem|registerSimpleBlock)\(\s*"([a-z0-9_./]+)"', src):
+    for m in re.finditer(r'(?:\.(?:register|registerItem|registerBlock|registerSimpleItem|registerSimpleBlock|registerComponentType)|[^.\w]register)\(\s*"([a-z0-9_./]+)"', src):
         out.add((reg, m.group(1)))
 # block items: ModItems  X = block(ModBlocks.Y)  -> id of block Y
 bp = os.path.join(java, 'block/init/ModBlocks.java')
