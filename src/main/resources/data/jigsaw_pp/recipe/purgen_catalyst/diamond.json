@@ -1,0 +1,22 @@
+{
+  "type": "jigsaw_pp:purgen_catalyst",
+  "ingredients": [
+    {
+      "item": "minecraft:diamond"
+    }
+  ],
+  "result": {
+    "id": "minecraft:bread",
+    "count": 0
+  },
+  "purity": 2.0,
+  "additionalTime": 2.0,
+  "malChance": 0.2,
+  "potionStats": [
+    {
+      "potion": "minecraft:water",
+      "duration": 10,
+      "amplifier": 0
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    },
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "farmersdelight"
+    }
+  ],
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "item": "jigsaw_pp:poops"
+    }
+  ],
+  "results": [
+    {
+      "count": 8,
+      "id": "farmersdelight:minced_beef"
+    }
+  ],
+  "processing_time": 400
+}

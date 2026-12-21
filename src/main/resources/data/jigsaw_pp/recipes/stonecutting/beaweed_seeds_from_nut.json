@@ -1,8 +1,0 @@
-{
-  "type": "minecraft:stonecutting",
-  "count": 2,
-  "ingredient": {
-    "item": "jigsaw_pp:beaweed_nut"
-  },
-  "result": "jigsaw_pp:beaweed_seeds"
-}

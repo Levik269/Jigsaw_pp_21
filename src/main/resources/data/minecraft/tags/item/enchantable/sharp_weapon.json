@@ -1,0 +1,29 @@
+{
+  "replace": false,
+  "values": [
+    "jigsaw_pp:admin_stick",
+    "jigsaw_pp:arm",
+    "jigsaw_pp:beaver_axe",
+    "jigsaw_pp:beaver_knife",
+    "jigsaw_pp:beaver_staff",
+    "jigsaw_pp:beaver_staff_honey",
+    "jigsaw_pp:beaweed_checker",
+    "jigsaw_pp:brown_cutlass",
+    "jigsaw_pp:cross",
+    "jigsaw_pp:empty_bottle",
+    "jigsaw_pp:ershik",
+    "jigsaw_pp:friendship_fan",
+    "jigsaw_pp:ladle",
+    "jigsaw_pp:paddle",
+    "jigsaw_pp:pirate_cutlass",
+    "jigsaw_pp:pizdoor",
+    "jigsaw_pp:ponos_cutlass",
+    "jigsaw_pp:pricel_rapier",
+    "jigsaw_pp:road_sign",
+    "jigsaw_pp:rose_bottle",
+    "jigsaw_pp:shishkin",
+    "jigsaw_pp:shit_stick",
+    "jigsaw_pp:skewer",
+    "jigsaw_pp:teapot_hammer"
+  ]
+}

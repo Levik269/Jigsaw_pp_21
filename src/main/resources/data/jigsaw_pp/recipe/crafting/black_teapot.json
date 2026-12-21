@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:blasting",
+  "ingredient": {
+    "item": "jigsaw_pp:teapot"
+  },
+  "result": {
+    "id": "jigsaw_pp:black_teapot"
+  },
+  "experience": 1,
+  "cookingtime": 300
+}

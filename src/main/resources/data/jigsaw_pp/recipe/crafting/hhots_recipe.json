@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "minecraft:heart_of_the_sea"
+  },
+  "result": {
+    "id": "jigsaw_pp:half_heart_of_the_sea",
+    "count": 2
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "type": "jigsaw_pp:purgen_catalyst",
+  "ingredients": [
+    {
+      "item": "jigsaw_pp:radiation_catalyst_non_activated"
+    }
+  ],
+  "result": {
+    "id": "jigsaw_pp:radiation_catalyst_activated",
+    "count": 1
+  },
+  "purity": 1.0,
+  "additionalTime": 1.0,
+  "malChance": 1.7,
+  "potionStats": [
+    {
+      "potion": "minecraft:water",
+      "duration": 10,
+      "amplifier": 0
+    }
+  ]
+}

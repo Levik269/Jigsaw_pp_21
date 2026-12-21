@@ -1,0 +1,8 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": {
+    "type": "neoforge:any"
+  },
+  "features": "jigsaw_pp:beaweed",
+  "step": "vegetal_decoration"
+}

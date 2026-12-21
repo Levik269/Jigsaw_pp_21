@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " 1 ",
+    "121",
+    "   "
+  ],
+  "key": {
+    "1": {
+      "type": "neoforge:components",
+      "items": "minecraft:splash_potion",
+      "components": {
+        "minecraft:potion_contents": {
+          "potion": "minecraft:poison"
+        }
+      },
+      "strict": true
+    },
+    "2": {
+      "item": "jigsaw_pp:teapot"
+    }
+  },
+  "result": {
+    "id": "jigsaw_pp:farfuhrer",
+    "count": 1
+  }
+}

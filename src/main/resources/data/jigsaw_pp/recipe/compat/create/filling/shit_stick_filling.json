@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "create:filling",
+  "ingredients": [
+    {
+      "item": "minecraft:stick"
+    },
+    {
+      "type": "neoforge:single",
+      "amount": 1000,
+      "fluid": "jigsaw_pp:ponos"
+    }
+  ],
+  "results": [
+    {
+      "id": "jigsaw_pp:shit_stick"
+    }
+  ]
+}

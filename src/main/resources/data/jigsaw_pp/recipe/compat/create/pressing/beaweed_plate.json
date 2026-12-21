@@ -1,0 +1,21 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "create:pressing",
+  "ingredients": [
+    [
+      {
+        "item": "jigsaw_pp:beaweed_block"
+      }
+    ]
+  ],
+  "results": [
+    {
+      "id": "jigsaw_pp:beaweed_plate"
+    }
+  ]
+}

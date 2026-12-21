@@ -1,0 +1,12 @@
+{
+  "type": "jigsaw_pp:elephanting",
+  "ingredients": [
+    {
+      "item": "jigsaw_pp:slon_gun"
+    }
+  ],
+  "result": {
+    "id": "jigsaw_pp:slon_gun_green",
+    "count": 1
+  }
+}

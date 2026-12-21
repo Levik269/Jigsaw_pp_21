@@ -1,0 +1,12 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": {
+    "type": "neoforge:any"
+  },
+  "spawners": {
+    "type": "jigsaw_pp:stone_beaver",
+    "weight": 9,
+    "minCount": 1,
+    "maxCount": 2
+  }
+}

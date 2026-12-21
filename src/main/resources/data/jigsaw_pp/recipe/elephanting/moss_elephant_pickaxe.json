@@ -1,0 +1,12 @@
+{
+  "type": "jigsaw_pp:elephanting",
+  "ingredients": [
+    {
+      "item": "jigsaw_pp:elephant_pickaxe"
+    }
+  ],
+  "result": {
+    "id": "jigsaw_pp:moss_elephant_pickaxe",
+    "count": 1
+  }
+}

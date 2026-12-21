@@ -1,0 +1,42 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:foods/tomato"
+      }
+    }
+  ],
+  "type": "jigsaw_pp:purgen_factory",
+  "ingredients": [
+    {
+      "item": "farmersdelight:tomato"
+    },
+    {
+      "item": "jigsaw_pp:beaweed_block"
+    }
+  ],
+  "result": {
+    "id": "jigsaw_pp:basic_purgen_pilule",
+    "count": 1
+  },
+  "fluid": {
+    "fluid_name": "minecraft:milk",
+    "amount": 250
+  },
+  "purity": 19,
+  "additionalTime": 40,
+  "malChance": 0.08,
+  "potionStats": [
+    {
+      "potion": "minecraft:water",
+      "duration": 10,
+      "amplifier": 0
+    }
+  ]
+}

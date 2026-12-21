@@ -1,0 +1,12 @@
+{
+  "type": "jigsaw_pp:elephanting",
+  "ingredients": [
+    {
+      "item": "jigsaw_pp:pork_block"
+    }
+  ],
+  "result": {
+    "id": "jigsaw_pp:pig_tuffyak",
+    "count": 1
+  }
+}

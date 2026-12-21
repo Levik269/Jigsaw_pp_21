@@ -1,0 +1,12 @@
+{
+  "type": "jigsaw_pp:elephanting",
+  "ingredients": [
+    {
+      "item": "jigsaw_pp:pooped_bread"
+    }
+  ],
+  "result": {
+    "id": "jigsaw_pp:useless_pie",
+    "count": 1
+  }
+}

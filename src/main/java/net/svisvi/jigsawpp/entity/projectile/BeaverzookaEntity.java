@@ -184,8 +184,8 @@ public class BeaverzookaEntity extends AbstractArrow implements ItemSupplier {
     }
     public static HashSet<TagKey<Block>> notReplaceableTags = new HashSet<TagKey<Block>>();
     static {
-        notReplaceableTags.add(BlockTags.create(ResourceLocation.parse("forge:barrels/wooden")));
-        notReplaceableTags.add(BlockTags.create(ResourceLocation.parse("forge:chests/wooden")));
+        notReplaceableTags.add(BlockTags.create(ResourceLocation.parse("c:barrels/wooden")));
+        notReplaceableTags.add(BlockTags.create(ResourceLocation.parse("c:chests/wooden")));
     }
     public static HashSet<SoundType> replaceableSoundTypes = new HashSet<SoundType>();
     static {

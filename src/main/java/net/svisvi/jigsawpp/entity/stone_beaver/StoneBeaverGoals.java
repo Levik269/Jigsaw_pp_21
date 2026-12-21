@@ -44,7 +44,7 @@ public class StoneBeaverGoals {
 //                System.out.println("EDGER");
                 BlockPos blockpos = getLookPos(mob);
                 BlockPos downPos = mob.blockPosition().below();
-                return this.level.getBlockState(blockpos).is(BlockTags.create(ResourceLocation.parse("forge:ores"))) || this.level.getBlockState(downPos).is(BlockTags.create(ResourceLocation.parse("forge:ores")));
+                return this.level.getBlockState(blockpos).is(BlockTags.create(ResourceLocation.parse("c:ores"))) || this.level.getBlockState(downPos).is(BlockTags.create(ResourceLocation.parse("c:ores")));
             }
         }
 
@@ -71,7 +71,7 @@ public class StoneBeaverGoals {
             if (this.eatAnimationTick == this.adjustedTickDelay(4)) {
                 BlockPos blockpos = getLookPos(mob);
                 BlockPos downPos = mob.blockPosition().below();
-                if (this.level.getBlockState(blockpos).is(BlockTags.create(ResourceLocation.parse("forge:ores")))) {
+                if (this.level.getBlockState(blockpos).is(BlockTags.create(ResourceLocation.parse("c:ores")))) {
 //                    System.out.println("GOONER");
                     if (EventHooks.canEntityGrief(this.level, this.mob)) {
                         this.level.levelEvent(2001, blockpos, Block.getId(this.level.getBlockState(blockpos).getBlock().defaultBlockState()));
@@ -84,7 +84,7 @@ public class StoneBeaverGoals {
                     }
 
                     this.mob.ate();
-                } else if (this.level.getBlockState(downPos).is(BlockTags.create(ResourceLocation.parse("forge:ores")))) {
+                } else if (this.level.getBlockState(downPos).is(BlockTags.create(ResourceLocation.parse("c:ores")))) {
                     if (EventHooks.canEntityGrief(this.level, this.mob)) {
                         this.level.levelEvent(2001, downPos, Block.getId(this.level.getBlockState(downPos).getBlock().defaultBlockState()));
                         this.level.setBlock(downPos, Blocks.AIR.defaultBlockState(), 2);
@@ -224,7 +224,7 @@ public class StoneBeaverGoals {
         }
 
         protected boolean isValidTarget(LevelReader level, BlockPos blockpos){
-            return (level.getBlockState(blockpos).is(BlockTags.create(ResourceLocation.parse("forge:ores"))));
+            return (level.getBlockState(blockpos).is(BlockTags.create(ResourceLocation.parse("c:ores"))));
         };
     }
 }
