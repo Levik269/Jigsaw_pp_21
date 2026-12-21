@@ -11,7 +11,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.level.storage.loot.LootParams;
-import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -104,8 +104,8 @@ public class TeapotBlock extends Block {
     }
 
     @Override
-    public BlockPathTypes getBlockPathType(BlockState state, BlockGetter world, BlockPos pos, Mob entity) {
-        return BlockPathTypes.DAMAGE_CAUTIOUS;
+    public PathType getBlockPathType(BlockState state, BlockGetter world, BlockPos pos, Mob entity) {
+        return PathType.DAMAGE_CAUTIOUS; // 1.20.1 BlockPathTypes.DAMAGE_CAUTIOUS
     }
 
 //    @Override

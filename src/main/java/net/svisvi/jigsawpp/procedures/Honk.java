@@ -39,7 +39,7 @@ public class Honk {
                 itemstack.set(ModDataComponents.SUS, (true));
                 if (entity instanceof Player _player)
                     _player.getCooldowns().addCooldown(itemstack.getItem(), 60);
-                itemstack.set(ModDataComponents.PENIS, 0);
+                itemstack.set(ModDataComponents.PENIS, 0.0D);
             }
         }
     }

@@ -7,7 +7,7 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.client.gui.overlay.IGuiOverlay;
+import net.minecraft.client.gui.LayeredDraw;
 import net.svisvi.jigsawpp.JigsawPpMod;
 import net.svisvi.jigsawpp.effect.init.ModEffects;
 
@@ -15,7 +15,10 @@ public class BeaverSODOverlay {
     static final Minecraft mc = Minecraft.getInstance();
     private static final ResourceLocation BVSOD = ResourceLocation.fromNamespaceAndPath(JigsawPpMod.MODID, "textures/gui/bvsod.png");
 
-    public static final IGuiOverlay HUD_POOP = ((gui, guiGraphics, partialTick, screenWidth, screenHeight) -> {
+    // 1.20.1 IGuiOverlay (gui, guiGraphics, partialTick, screenWidth, screenHeight) -> LayeredDraw.Layer (guiGraphics, deltaTracker)
+    public static final LayeredDraw.Layer HUD_POOP = ((guiGraphics, deltaTracker) -> {
+        int screenWidth = guiGraphics.guiWidth();
+        int screenHeight = guiGraphics.guiHeight();
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1.0f,1.0f,1.0f,1.0f);
         RenderSystem.setShaderTexture(0, BVSOD);

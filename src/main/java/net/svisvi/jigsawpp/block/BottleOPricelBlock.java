@@ -1,5 +1,6 @@
 package net.svisvi.jigsawpp.block;
 
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -99,7 +100,7 @@ public class BottleOPricelBlock extends Block implements SimpleWaterloggedBlock 
     }
 
     @Override
-    public ItemStack getCloneItemStack(BlockState state, HitResult target, BlockGetter world, BlockPos pos, Player player) {
+    public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader world, BlockPos pos, Player player) {
         return new ItemStack(Blocks.POPPY);
     }
 

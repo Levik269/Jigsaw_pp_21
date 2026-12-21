@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "jigsaw_pp:teapod_spider",
+    "jigsaw_pp:black_teapod_spider",
+    "jigsaw_pp:raw_teapod_spider",
+    "jigsaw_pp:beaver_spider"
+  ]
+}

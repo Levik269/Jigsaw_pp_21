@@ -1,6 +1,9 @@
 package net.svisvi.jigsawpp.block.entity;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -19,7 +22,7 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.alchemy.PotionUtils;
+import net.svisvi.jigsawpp.procedures.ut.LegacyPotionUtils;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
@@ -27,9 +30,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.capabilities.Capability;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.minecraftforge.common.util.LazyOptional;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
@@ -54,7 +55,9 @@ import net.svisvi.jigsawpp.networking.ModMessages;
 import net.svisvi.jigsawpp.networking.packet.FluidSyncS2CPacket;
 import net.svisvi.jigsawpp.particles.ModParticleTypes;
 import net.svisvi.jigsawpp.procedures.ut.DristExplosion;
+import net.svisvi.jigsawpp.recipe.ContainerRecipeInput;
 import net.svisvi.jigsawpp.recipe.PurgenFactoryRecipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -63,8 +66,7 @@ import java.util.stream.IntStream;
 
 public class PurgenFactoryBlockEntity extends BaseContainerBlockEntity implements MenuProvider, WorldlyContainer {
     private final ItemStackHandler itemHandler = new ItemStackHandler(8);
-    private LazyOptional<IItemHandler> lazyItemHandler = LazyOptional.empty();
-    private LazyOptional<IFluidHandler> lazyFluidHandler = LazyOptional.empty();
+    // 1.20.1 LazyOptional item/fluid handlers -> block capabilities registered in ModBlockEntities#registerCapabilities
     protected final ContainerData data;
     private int progress = 0;
     private int maxProgress = 780;
@@ -143,24 +145,24 @@ public class PurgenFactoryBlockEntity extends BaseContainerBlockEntity implement
     //slot 6 OUTPUT
     private static final int OUTPUT_SLOT = 6;
 
-    net.minecraftforge.common.util.LazyOptional<? extends net.minecraftforge.items.IItemHandler>[] handlers =
-            net.minecraftforge.items.wrapper.SidedInvWrapper.create(this, Direction.UP, Direction.DOWN, Direction.NORTH);
-    @Override
-    public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
-        if(!this.remove && side != null && cap == Capabilities.ITEM_HANDLER) {
-            //return lazyItemHandler.cast();
-            if (side == Direction.UP)
-                return handlers[0].cast();
-            else if (side == Direction.DOWN)
-                return handlers[1].cast();
-            else
-                return handlers[2].cast();
-        }
-        if (cap == Capabilities.FLUID_HANDLER) {
-            return lazyFluidHandler.cast();
-        }
+    /*
+     * 1.20.1 getCapability: ITEM_HANDLER with a side -> SidedInvWrapper for UP, DOWN, and the NORTH wrapper for every
+     * horizontal side; no side -> BaseContainerBlockEntity's unsided InvWrapper; FLUID_HANDLER (any side) -> FLUID_TANK.
+     * Since NeoForge 20.3 these are registered in RegisterCapabilitiesEvent, see ModBlockEntities#registerCapabilities.
+     */
+    public IItemHandler getItemHandlerCapability(@Nullable Direction side) {
+        if (side == null)
+            return new net.neoforged.neoforge.items.wrapper.InvWrapper(this);
+        if (side == Direction.UP)
+            return new net.neoforged.neoforge.items.wrapper.SidedInvWrapper(this, Direction.UP);
+        else if (side == Direction.DOWN)
+            return new net.neoforged.neoforge.items.wrapper.SidedInvWrapper(this, Direction.DOWN);
+        else
+            return new net.neoforged.neoforge.items.wrapper.SidedInvWrapper(this, Direction.NORTH);
+    }
 
-        return super.getCapability(cap, side);
+    public IFluidHandler getFluidHandlerCapability(@Nullable Direction side) {
+        return FLUID_TANK;
     }
 
     @Nullable
@@ -178,17 +180,23 @@ public class PurgenFactoryBlockEntity extends BaseContainerBlockEntity implement
     @Override
     public void onLoad() {
         super.onLoad();
-        lazyItemHandler = LazyOptional.of(() -> itemHandler);
-        lazyFluidHandler = LazyOptional.of(() -> FLUID_TANK);
+    }
+
+    // BaseContainerBlockEntity needs the slots as a list (item components when the block is picked/placed with contents)
+    @Override
+    protected NonNullList<ItemStack> getItems() {
+        NonNullList<ItemStack> items = NonNullList.withSize(this.itemHandler.getSlots(), ItemStack.EMPTY);
+        for (int i = 0; i < items.size(); i++) {
+            items.set(i, this.itemHandler.getStackInSlot(i));
+        }
+        return items;
     }
 
     @Override
-    public void invalidateCaps() {
-        super.invalidateCaps();
-        lazyItemHandler.invalidate();
-        lazyFluidHandler.invalidate();
-        for (int x = 0; x < handlers.length; x++)
-            handlers[x].invalidate();
+    protected void setItems(NonNullList<ItemStack> items) {
+        for (int i = 0; i < items.size() && i < this.itemHandler.getSlots(); i++) {
+            this.itemHandler.setStackInSlot(i, items.get(i));
+        }
     }
 
     public void drops(){
@@ -211,22 +219,22 @@ public class PurgenFactoryBlockEntity extends BaseContainerBlockEntity implement
 
 
     @Override
-    protected void saveAdditional(CompoundTag pTag) {
-        pTag.put("inventory", itemHandler.serializeNBT());
+    protected void saveAdditional(CompoundTag pTag, HolderLookup.Provider pRegistries) {
+        pTag.put("inventory", itemHandler.serializeNBT(pRegistries));
         pTag.putInt("purgen_factory.progress", progress);
-        pTag.put("fluidTank", FLUID_TANK.writeToNBT(new CompoundTag()));
+        pTag.put("fluidTank", FLUID_TANK.writeToNBT(pRegistries, new CompoundTag()));
 
 
-        super.saveAdditional(pTag);
+        super.saveAdditional(pTag, pRegistries);
     }
 
     @Override
-    public void load(CompoundTag pTag) {
-        super.load(pTag);
-        itemHandler.deserializeNBT(pTag.getCompound("inventory"));
+    protected void loadAdditional(CompoundTag pTag, HolderLookup.Provider pRegistries) {
+        super.loadAdditional(pTag, pRegistries);
+        itemHandler.deserializeNBT(pRegistries, pTag.getCompound("inventory"));
         progress = pTag.getInt("purgen_factory.progress");
         if (pTag.get("fluidTank") instanceof CompoundTag compoundTag)
-            FLUID_TANK.readFromNBT(compoundTag);
+            FLUID_TANK.readFromNBT(pRegistries, compoundTag);
 
 
     }
@@ -456,7 +464,7 @@ public class PurgenFactoryBlockEntity extends BaseContainerBlockEntity implement
                     _level.addFreshEntity(emitter);
                     break;
                 case "purgen_gas":
-                    List<MobEffectInstance> eflist = PotionUtils.getMobEffects(builtPurgen);
+                    List<MobEffectInstance> eflist = LegacyPotionUtils.getMobEffects(builtPurgen);
                     eflist.add(new MobEffectInstance(ModEffects.PURGATIVE, 200, 2));
                     PurgativeGasClass gassy = new PurgativeGasClass(eflist);
                     PurgativeGasEmitterEntity purgen_emitter = new PurgativeGasEmitterEntity(_level, pPos.getX(), pPos.getY(), pPos.getZ(), 5f, 700, gassy);
@@ -503,10 +511,10 @@ public class PurgenFactoryBlockEntity extends BaseContainerBlockEntity implement
                 && itemHandler.getStackInSlot(1).getCount() >= partenSize()
                 //free ingredients
                 && itemHandler.getStackInSlot(2).getCount() >= partenSize()
-                && itemHandler.getStackInSlot(2).getItem().isEdible()
+                && itemHandler.getStackInSlot(2).getItem().components().has(DataComponents.FOOD)
                 //optional items
                 && ((itemHandler.getStackInSlot(3).getCount() >= partenSize()
-                && itemHandler.getStackInSlot(3).getItem().isEdible())
+                && itemHandler.getStackInSlot(3).getItem().components().has(DataComponents.FOOD))
                 || itemHandler.getStackInSlot(3) == ItemStack.EMPTY)
                 //pilules
                 && itemHandler.getStackInSlot(5).getCount() >= partenSize()
@@ -538,10 +546,11 @@ public class PurgenFactoryBlockEntity extends BaseContainerBlockEntity implement
     }
 
 
-    public static <C extends Container, T extends Recipe<C>> Optional<PurgenFactoryRecipe> getRecipeFor(RecipeType<PurgenFactoryRecipe> pRecipeType, SimpleContainer pInventory, Level pLevel, FluidStack fstack) {
+    public static <C extends Container, T extends Recipe<?>> Optional<PurgenFactoryRecipe> getRecipeFor(RecipeType<PurgenFactoryRecipe> pRecipeType, SimpleContainer pInventory, Level pLevel, FluidStack fstack) {
 
-        return pLevel.getRecipeManager().getAllRecipesFor(pRecipeType).stream().filter((svo) -> {
-            return svo.match(pInventory, fstack, pLevel);
+        ContainerRecipeInput input = new ContainerRecipeInput(pInventory);
+        return pLevel.getRecipeManager().getAllRecipesFor(pRecipeType).stream().map(RecipeHolder::value).filter((svo) -> {
+            return svo.match(input, fstack, pLevel);
         }).findFirst();
     }
 
@@ -615,7 +624,7 @@ public class PurgenFactoryBlockEntity extends BaseContainerBlockEntity implement
     @Override
     public void setItem(int pSlot, ItemStack pStack) {
         ItemStack itemstack = this.itemHandler.getStackInSlot(pSlot);
-        boolean flag = !pStack.isEmpty() && ItemStack.isSameItemSameTags(itemstack, pStack);
+        boolean flag = !pStack.isEmpty() && ItemStack.isSameItemSameComponents(itemstack, pStack);
         this.itemHandler.setStackInSlot(pSlot, pStack);
         if (pStack.getCount() > this.getMaxStackSize()) {
             pStack.setCount(this.getMaxStackSize());

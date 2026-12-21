@@ -1,5 +1,9 @@
 package net.svisvi.jigsawpp.block.purgen_factory;
 
+import com.mojang.serialization.MapCodec;
+import net.svisvi.jigsawpp.procedures.ut.LegacyBlockUse;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -40,7 +44,7 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
-import net.minecraftforge.network.NetworkHooks;
+import net.neoforged.neoforge.fluids.FluidUtil;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.svisvi.jigsawpp.block.entity.PurgenFactoryBlockEntity;
 import org.jetbrains.annotations.Nullable;
@@ -52,6 +56,14 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 
 public class PurgenFactoryBlock extends BaseEntityBlock {
+    // codec() is required since 1.20.5; the block has a no-arg constructor, so the properties are not part of it
+    public static final MapCodec<PurgenFactoryBlock> CODEC = simpleCodec(properties -> new PurgenFactoryBlock());
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return CODEC;
+    }
+
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
 
     public PurgenFactoryBlock() {
@@ -177,14 +189,19 @@ public class PurgenFactoryBlock extends BaseEntityBlock {
 //    }
 
 
+    // 1.20.1 Block#use -> useItemOn (same calls: each hand, empty hand included); body kept in use(...) below
     @Override
+    protected ItemInteractionResult useItemOn(ItemStack pStack, BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer, InteractionHand pHand, BlockHitResult pHit) {
+        return LegacyBlockUse.toItemInteractionResult(this.use(pState, pLevel, pPos, pPlayer, pHand, pHit));
+    }
+
     public InteractionResult use(BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer, InteractionHand pHand, BlockHitResult pHit) {
         if (!pLevel.isClientSide()) {
             if (pPlayer.getItemInHand(pHand).getItem() instanceof BucketItem bucketItem) {
                 BlockEntity entity = pLevel.getBlockEntity(pPos);
                 if (entity instanceof PurgenFactoryBlockEntity pf){
-                    if ((pf.FLUID_TANK.getFluid().isFluidEqual(pPlayer.getItemInHand(pHand)) || pf.FLUID_TANK.getFluid().isEmpty()) && pf.FLUID_TANK.getFluidAmount() <= 7000){
-                    pf.FLUID_TANK.fill(new FluidStack(bucketItem.getFluid(), 1000), IFluidHandler.FluidAction.EXECUTE);
+                    if ((FluidUtil.getFluidContained(pPlayer.getItemInHand(pHand)).map(contained -> FluidStack.isSameFluidSameComponents(pf.FLUID_TANK.getFluid(), contained)).orElse(false) || pf.FLUID_TANK.getFluid().isEmpty()) && pf.FLUID_TANK.getFluidAmount() <= 7000){
+                    pf.FLUID_TANK.fill(new FluidStack(bucketItem.content, 1000), IFluidHandler.FluidAction.EXECUTE);
 
                     if (!pLevel.isClientSide()) {
                         pLevel.playSound(null, pPos, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("item.bucket.empty")), SoundSource.BLOCKS, 0.7f, 1);
@@ -207,7 +224,7 @@ public class PurgenFactoryBlock extends BaseEntityBlock {
 
                 BlockEntity entity = pLevel.getBlockEntity(pPos);
                 if (entity instanceof PurgenFactoryBlockEntity) {
-                    NetworkHooks.openScreen(((ServerPlayer) pPlayer), (PurgenFactoryBlockEntity) entity, pPos);
+                    ((ServerPlayer) pPlayer).openMenu((PurgenFactoryBlockEntity) entity, pPos);
                 } else {
                     throw new IllegalStateException("Our Container provider is missing!");
                 }

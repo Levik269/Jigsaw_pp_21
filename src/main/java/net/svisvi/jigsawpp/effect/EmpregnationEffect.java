@@ -1,4 +1,5 @@
 package net.svisvi.jigsawpp.effect;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -74,8 +75,8 @@ public class EmpregnationEffect extends MobEffect {
     @Override
     public boolean applyEffectTick(LivingEntity pLivingEntity, int pAmplifier) {
         super.applyEffectTick(pLivingEntity, pAmplifier);
-        if (pLivingEntity.getEffect(this).getDuration() <= 1){
-            pLivingEntity.removeEffect(this);
+        if (pLivingEntity.getEffect(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(this)).getDuration() <= 1){
+            pLivingEntity.removeEffect(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(this));
             Level level = pLivingEntity.level();
 
             BlockPos pos = pLivingEntity.getOnPos().above();

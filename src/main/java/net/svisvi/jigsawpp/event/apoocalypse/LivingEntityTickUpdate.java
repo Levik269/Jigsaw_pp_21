@@ -5,8 +5,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.event.TickEvent;
-import net.neoforged.neoforge.event.entity.living.LivingEvent;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.Mod;
 import net.svisvi.jigsawpp.effect.init.ModEffects;
@@ -15,8 +14,9 @@ import net.svisvi.jigsawpp.gamerules.ModGameRules;
 @EventBusSubscriber
 public class LivingEntityTickUpdate {
     @SubscribeEvent
-    public static void onLivingTick(LivingEvent.LivingTickEvent event) {
-        LivingEntity entity = event.getEntity();
+    // 1.20.1: LivingEvent.LivingTickEvent (fired at the start of LivingEntity#tick) -> EntityTickEvent.Pre (right before Entity#tick)
+    public static void onLivingTick(EntityTickEvent.Pre event) {
+        if (!(event.getEntity() instanceof LivingEntity entity)) return;
         Level level = entity.level();
         if (entity.level().isClientSide() || !entity.isAlive() || !isOverworld(level)) return;
 

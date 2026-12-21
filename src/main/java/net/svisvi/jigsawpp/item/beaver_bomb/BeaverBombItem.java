@@ -1,5 +1,7 @@
 package net.svisvi.jigsawpp.item.beaver_bomb;
 
+import net.svisvi.jigsawpp.procedures.ut.EnchantmentLookup;
+import net.minecraft.core.Holder;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
@@ -44,9 +46,20 @@ public class BeaverBombItem extends Item {
 //        return super.isEnchantable(pStack);
 //    }
 
+    // 1.20.1 Forge canApplyAtEnchantingTable decided both the table and Enchantment#canEnchant (anvil, /enchant, loot).
+    // NeoForge 1.21 splits that into isPrimaryItemFor (table) and supportsEnchantment (everything else): same rule for both.
     @Override
-    public boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
-        return enchantment == Enchantments.BINDING_CURSE;
+    public boolean isPrimaryItemFor(ItemStack stack, Holder<Enchantment> enchantment) {
+        return canApplyAtEnchantingTable(stack, enchantment);
+    }
+
+    @Override
+    public boolean supportsEnchantment(ItemStack stack, Holder<Enchantment> enchantment) {
+        return canApplyAtEnchantingTable(stack, enchantment);
+    }
+
+    public boolean canApplyAtEnchantingTable(ItemStack stack, Holder<Enchantment> enchantment) {
+        return enchantment.is(Enchantments.BINDING_CURSE);
     }
 
     @Override
@@ -64,7 +77,7 @@ public class BeaverBombItem extends Item {
                 if (!world.isClientSide) {
                     BeaverBombProjectile thrownegg = new BeaverBombProjectile(world, entityLiving);
                     thrownegg.setItem(itemstack);
-                    if (itemstack.getEnchantmentLevel(Enchantments.BINDING_CURSE) > 0) {
+                    if (EnchantmentLookup.getLevel(itemstack, Enchantments.BINDING_CURSE) > 0) {
                         thrownegg.setBinding(true);
                     }
                     thrownegg.shootFromRotation(entityLiving, entityLiving.getXRot(), entityLiving.getYRot(), 0.0F, 0.6F, 1.0F);

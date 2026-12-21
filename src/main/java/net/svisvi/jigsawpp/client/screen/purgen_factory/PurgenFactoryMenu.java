@@ -1,5 +1,6 @@
 package net.svisvi.jigsawpp.client.screen.purgen_factory;
 
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
@@ -23,7 +24,7 @@ public class PurgenFactoryMenu extends AbstractContainerMenu {
     private final ContainerData data;
     private FluidStack fluidStack;
 
-    public PurgenFactoryMenu(int pContainerId, Inventory inv, FriendlyByteBuf extraData){
+    public PurgenFactoryMenu(int pContainerId, Inventory inv, RegistryFriendlyByteBuf extraData){
         this(pContainerId, inv, inv.player.level().getBlockEntity(extraData.readBlockPos()), new SimpleContainerData(8));
     }
 
@@ -38,7 +39,8 @@ public class PurgenFactoryMenu extends AbstractContainerMenu {
         addPlayerHotbar(inv);
         addPlayerInventory(inv);
 
-        this.blockEntity.getCapability(Capabilities.ITEM_HANDLER).ifPresent(iItemHandler -> {
+        // 1.20.1 getCapability(ITEM_HANDLER) with no side = unsided InvWrapper of the block entity
+        java.util.Optional.of(this.blockEntity.getItemHandlerCapability(null)).ifPresent(iItemHandler -> {
             this.addSlot(new SlotItemHandler(iItemHandler, 0, 26, 6));
             this.addSlot(new SlotItemHandler(iItemHandler, 1, 26, 24));
             this.addSlot(new SlotItemHandler(iItemHandler, 2, 26, 42));

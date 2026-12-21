@@ -1,5 +1,7 @@
 package net.svisvi.jigsawpp.item;
 
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.svisvi.jigsawpp.procedures.ut.LegacyItemHurt;
 
 import net.minecraft.core.particles.ParticleTypes;
@@ -40,7 +42,7 @@ import com.google.common.collect.ImmutableMultimap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
-import net.minecraftforge.event.TickEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.svisvi.jigsawpp.effect.init.ModEffects;
@@ -65,7 +67,7 @@ public class EggsItem extends Item {
 
     @Override
     public boolean mineBlock(ItemStack itemstack, Level world, BlockState blockstate, BlockPos pos, LivingEntity entity) {
-        itemstack.hurtAndBreak(1, entity, i -> i.broadcastBreakEvent(EquipmentSlot.MAINHAND));
+        itemstack.hurtAndBreak(1, entity, EquipmentSlot.MAINHAND);
         return true;
     }
 
@@ -80,7 +82,7 @@ public class EggsItem extends Item {
         double loop_big = 0;
         double speed2 = 0;
 
-        itemstack.hurtAndBreak(2, entity, i -> i.broadcastBreakEvent(EquipmentSlot.MAINHAND));
+        itemstack.hurtAndBreak(2, entity, EquipmentSlot.MAINHAND);
         //if (entity.level() instanceof ServerLevel _level) {
             DamageSource egged = new DamageSource(entity.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(DamageTypes.GENERIC), sourceentity);
         //}
@@ -154,15 +156,13 @@ public class EggsItem extends Item {
     }
 
     @Override
-    public Multimap<Attribute, AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot equipmentSlot) {
-        if (equipmentSlot == EquipmentSlot.MAINHAND) {
-            ImmutableMultimap.Builder<Attribute, AttributeModifier> builder = ImmutableMultimap.builder();
-            builder.putAll(super.getDefaultAttributeModifiers(equipmentSlot));
-            builder.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_UUID, "Tool modifier", 2f, AttributeModifier.Operation.ADDITION));
-            builder.put(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Tool modifier", -2.2, AttributeModifier.Operation.ADDITION));
-            return builder.build();
-        }
-        return super.getDefaultAttributeModifiers(equipmentSlot);
+    // 1.20.1 getDefaultAttributeModifiers(EquipmentSlot): "Tool modifier" damage 2, speed -2.2 in the main hand, on top of super (empty for a plain Item).
+    // Since 1.20.5 the modifiers are ItemAttributeModifiers with slot groups; ids replace the BASE_ATTACK_* UUIDs.
+    public ItemAttributeModifiers getDefaultAttributeModifiers(ItemStack stack) {
+        return ItemAttributeModifiers.builder()
+                .add(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_ID, 2f, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+                .add(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_ID, -2.2, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+                .build();
     }
 
     @Override
@@ -203,8 +203,8 @@ public class EggsItem extends Item {
                 }
 
                 @SubscribeEvent
-                public void tick(TickEvent.ServerTickEvent event) {
-                    if (event.phase == TickEvent.Phase.END) {
+                public void tick(ServerTickEvent.Post event) { // 1.20.1: TickEvent.ServerTickEvent, phase END
+                    {
                         this.ticks += 1;
                         if (this.ticks >= this.waitTicks)
                             run();

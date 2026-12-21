@@ -17,7 +17,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.predicate.BlockStatePredicate;
 import net.neoforged.neoforge.common.data.BlockTagsProvider;
-import net.minecraftforge.common.data.ForgeBlockTagsProvider;
 import net.neoforged.neoforge.event.EventHooks;
 import net.minecraft.core.registries.BuiltInRegistries;
 
@@ -74,7 +73,7 @@ public class StoneBeaverGoals {
                 BlockPos downPos = mob.blockPosition().below();
                 if (this.level.getBlockState(blockpos).is(BlockTags.create(ResourceLocation.parse("forge:ores")))) {
 //                    System.out.println("GOONER");
-                    if (EventHooks.getMobGriefingEvent(this.level, this.mob)) {
+                    if (EventHooks.canEntityGrief(this.level, this.mob)) {
                         this.level.levelEvent(2001, blockpos, Block.getId(this.level.getBlockState(blockpos).getBlock().defaultBlockState()));
                         this.level.setBlock(blockpos, Blocks.AIR.defaultBlockState(), 2);
                         if (!this.level.isClientSide()) {
@@ -86,7 +85,7 @@ public class StoneBeaverGoals {
 
                     this.mob.ate();
                 } else if (this.level.getBlockState(downPos).is(BlockTags.create(ResourceLocation.parse("forge:ores")))) {
-                    if (EventHooks.getMobGriefingEvent(this.level, this.mob)) {
+                    if (EventHooks.canEntityGrief(this.level, this.mob)) {
                         this.level.levelEvent(2001, downPos, Block.getId(this.level.getBlockState(downPos).getBlock().defaultBlockState()));
                         this.level.setBlock(downPos, Blocks.AIR.defaultBlockState(), 2);
                         if (!this.level.isClientSide()) {

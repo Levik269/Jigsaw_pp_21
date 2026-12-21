@@ -5,6 +5,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.svisvi.jigsawpp.recipe.PurgenCatalystRecipe;
+import net.svisvi.jigsawpp.recipe.ContainerRecipeInput;
+import net.minecraft.world.item.crafting.RecipeHolder;
 
 import java.util.Optional;
 
@@ -13,7 +15,7 @@ public class PurgenCatalystRecipeReader {
         SimpleContainer inventory = new SimpleContainer(1);
         inventory.setItem(0, catalyst);
 
-        return level.getRecipeManager().getRecipeFor(PurgenCatalystRecipe.Type.INSTANCE, inventory, level);
+        return level.getRecipeManager().getRecipeFor(PurgenCatalystRecipe.Type.INSTANCE, new ContainerRecipeInput(inventory), level).map(RecipeHolder::value);
     }
     public static float getMalChanceK(PurgenCatalystRecipe recipe){
         return recipe.getMalChanceK(null);

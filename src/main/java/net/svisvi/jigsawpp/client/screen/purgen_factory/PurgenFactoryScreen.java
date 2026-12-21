@@ -73,7 +73,8 @@ public class PurgenFactoryScreen extends AbstractContainerScreen<PurgenFactoryMe
 
     @Override
     public void render(GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
-        renderBackground(pGuiGraphics);
+        // 1.20.1 called renderBackground(pGuiGraphics) here; since 1.20.2 Screen#render draws the background itself,
+        // and a second call would blur twice in one frame (IllegalStateException in 1.21)
         super.render(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
         renderTooltip(pGuiGraphics, pMouseX, pMouseY);
         int x = (width - imageWidth)/2;

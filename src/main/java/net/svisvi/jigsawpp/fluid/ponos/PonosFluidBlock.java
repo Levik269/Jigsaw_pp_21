@@ -27,7 +27,7 @@ import net.minecraft.core.BlockPos;
 
 public class PonosFluidBlock extends LiquidBlock {
     public PonosFluidBlock() {
-        super(() -> ModFluids.PONOS.get(), BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).strength(100f).noCollission().noLootTable().liquid().pushReaction(PushReaction.DESTROY).sound(SoundType.EMPTY).replaceable());
+        super(ModFluids.PONOS.get(), BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).strength(100f).noCollission().noLootTable().liquid().pushReaction(PushReaction.DESTROY).sound(SoundType.EMPTY).replaceable());
     }
     @Override
     public int getFlammability(BlockState state, BlockGetter world, BlockPos pos, Direction face) {

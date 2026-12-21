@@ -12,7 +12,7 @@ public class PonosFluidInteractionHandler {
         FluidInteractionRegistry.addInteraction(
                 ModFluidTypes.PONOS_TYPE.get(),
                 new FluidInteractionRegistry.InteractionInformation(
-                        NeoForgeMod.LAVA_TYPE.get(),
+                        NeoForgeMod.LAVA_TYPE.value(),
                         fluidState -> {
                             if (fluidState.isSource()) {
                                 return ModBlocks.COPROLITE.get().defaultBlockState();
@@ -25,7 +25,7 @@ public class PonosFluidInteractionHandler {
 
         // Lava + Custom Fluid (same result)
         FluidInteractionRegistry.addInteraction(
-                NeoForgeMod.LAVA_TYPE.get(),
+                NeoForgeMod.LAVA_TYPE.value(),
                 new FluidInteractionRegistry.InteractionInformation(
                         ModFluidTypes.PONOS_TYPE.get(),
                         fluidState -> {

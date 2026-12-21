@@ -80,7 +80,7 @@ public class BeaverzookaItem extends Item implements CustomArmPoseItem {
                 }
                 if (entity.getAbilities().instabuild || stack != ItemStack.EMPTY) {
                     BeaverzookaEntity entityarrow = BeaverzookaEntity.shoot(world, entity, new Random(), 0.5f, 1, 1);
-                    itemstack.hurtAndBreak(1, entity, e -> e.broadcastBreakEvent(entity.getUsedItemHand()));
+                    itemstack.hurtAndBreak(1, entity, LivingEntity.getSlotForHand(entity.getUsedItemHand()));
                     if (entity.getAbilities().instabuild) {
                         entityarrow.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
                     } else {

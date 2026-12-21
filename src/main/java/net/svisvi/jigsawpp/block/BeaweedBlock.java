@@ -1,5 +1,6 @@
 package net.svisvi.jigsawpp.block;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.world.item.Item;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -21,6 +22,14 @@ import java.util.Collections;
 import java.util.List;
 
 public class BeaweedBlock extends FallingBlock {
+    // codec() is required since 1.20.5; the block has a no-arg constructor, so the properties are not part of it
+    public static final MapCodec<BeaweedBlock> CODEC = simpleCodec(properties -> new BeaweedBlock());
+
+    @Override
+    protected MapCodec<? extends FallingBlock> codec() {
+        return CODEC;
+    }
+
     public BeaweedBlock() {
         super(Properties.of().instrument(NoteBlockInstrument.BASEDRUM).sound(SoundType.MUD).strength(1f, 0f));
     }

@@ -19,7 +19,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.alchemy.PotionUtils;
+import net.svisvi.jigsawpp.procedures.ut.LegacyPotionUtils;
 import net.minecraft.world.level.Level;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -76,7 +76,7 @@ public class AbstractPiluleItem extends Item {
         Player player = Minecraft.getInstance().player;
         boolean isCreative = player != null && player.isCreative();
 
-        //List<MobEffectInstance> efs = PotionUtils.getMobEffects(itemstack);
+        //List<MobEffectInstance> efs = LegacyPotionUtils.getMobEffects(itemstack);
 
         list.add(Component.translatable("item.jigsaw_pp.pilule.duration"));
         list.add(Component.literal(Integer.toString(this.duration()/20))
@@ -96,9 +96,9 @@ public class AbstractPiluleItem extends Item {
         }
 
         if (purity(itemstack) >= EFFECTS_REVEAL || isCreative || doctorEnabled(player)) {
-            if (PotionUtils.getMobEffects(itemstack) != null) {
+            if (LegacyPotionUtils.getMobEffects(itemstack) != null) {
                 list.add(Component.translatable("item.jigsaw_pp.pilule.sec_effect"));
-                for (MobEffectInstance mobeffectinstance : PotionUtils.getMobEffects(itemstack)) {
+                for (MobEffectInstance mobeffectinstance : LegacyPotionUtils.getMobEffects(itemstack)) {
                     list.add(Component.literal("§7")
                             .append(Component.translatable(mobeffectinstance.getDescriptionId())    .setStyle(PiluleStyles.effectLogic(mobeffectinstance)))
                             .append(Component.literal(" "))
@@ -153,12 +153,12 @@ public class AbstractPiluleItem extends Item {
             if (pilule.purity(itemstack) >=85 ){
                 curePotionEffects(entity);
             }
-            for(MobEffectInstance mobeffectinstance : PotionUtils.getMobEffects(itemstack)) {
-                if (mobeffectinstance.getEffect().isInstantenous()) {
+            for(MobEffectInstance mobeffectinstance : LegacyPotionUtils.getMobEffects(itemstack)) {
+                if (mobeffectinstance.getEffect().value().isInstantenous()) {
                     if (mobeffectinstance.getEffect().is(ModEffects.BAD_EFFECT)){
-                        mobeffectinstance.getEffect().applyInstantenousEffect(player, player, entity, mobeffectinstance.getAmplifier(), mobeffectinstance.getDuration());
+                        mobeffectinstance.getEffect().value().applyInstantenousEffect(player, player, entity, mobeffectinstance.getAmplifier(), mobeffectinstance.getDuration());
                     } else {
-                        mobeffectinstance.getEffect().applyInstantenousEffect(player, player, entity, mobeffectinstance.getAmplifier(), 1.0D);
+                        mobeffectinstance.getEffect().value().applyInstantenousEffect(player, player, entity, mobeffectinstance.getAmplifier(), 1.0D);
                     }
                 } else {
                     entity.addEffect(new MobEffectInstance(mobeffectinstance));
@@ -189,9 +189,9 @@ public class AbstractPiluleItem extends Item {
 //            if (NeoForge.EVENT_BUS.post(new PotionEvent.PotionRemoveEvent(entityLiving, effect))) {
 //                continue;
 //            }
-            if (effect.getEffect().isBeneficial() == false && !effect.getEffect().is(ModEffects.PURGATIVE)) {
+            if (effect.getEffect().value().isBeneficial() == false && !effect.getEffect().is(ModEffects.PURGATIVE)) {
                 //dont remove beneficial potions though such as speed, fire prot, night vision
-                effect.getEffect().removeAttributeModifiers(entityLiving, entityLiving.getAttributes(), effect.getAmplifier());
+                effect.getEffect().value().removeAttributeModifiers(entityLiving.getAttributes());
                 itr.remove();
                 ret = true;
                 //entityLiving.effectsDirty = true;
@@ -213,7 +213,7 @@ public class AbstractPiluleItem extends Item {
             logic = false;
             return logic;
         }
-        if (!PotionUtils.getMobEffects(first).equals(PotionUtils.getMobEffects(second))){
+        if (!LegacyPotionUtils.getMobEffects(first).equals(LegacyPotionUtils.getMobEffects(second))){
             logic = false;
             return logic;
         }

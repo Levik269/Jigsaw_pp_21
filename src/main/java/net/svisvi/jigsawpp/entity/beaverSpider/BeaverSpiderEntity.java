@@ -1,5 +1,7 @@
 package net.svisvi.jigsawpp.entity.beaverSpider;
 
+import net.minecraft.world.entity.Entity;
+import net.svisvi.jigsawpp.procedures.ut.LegacyRiding;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -13,7 +15,6 @@ import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -45,7 +46,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Blocks;
-import net.neoforged.bus.api.Event.Result;
 import net.svisvi.jigsawpp.entity.projectile.BeaverBombProjectile;
 import net.svisvi.jigsawpp.init.ModSounds;
 
@@ -73,9 +73,15 @@ public class BeaverSpiderEntity extends Monster implements RangedAttackMob{
       this.targetSelector.addGoal(2, new BeaverSpiderNearestAttackableTarget<>(this, Player.class));
   }
 
-  public double getPassengersRidingOffset() {
-    return (double)(this.getBbHeight() * 0.5F);
-  }
+    // 1.20.1 getPassengersRidingOffset() (removed in 1.20.2) -> passenger attachment point with the same result
+    public double getPassengersRidingOffset() {
+        return (double)(this.getBbHeight() * 0.5F);
+    }
+
+    @Override
+    protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dimensions, float partialTick) {
+        return LegacyRiding.attachment(this, passenger, this.getPassengersRidingOffset());
+    }
 
   protected PathNavigation createNavigation(Level pLevel) {
      return new WallClimberNavigation(this, pLevel);
@@ -127,15 +133,13 @@ public class BeaverSpiderEntity extends Monster implements RangedAttackMob{
 
   }
 
-  public MobType getMobType() {
-      return MobType.ARTHROPOD;
-  }
+  // 1.20.1 getMobType() = MobType.ARTHROPOD. MobType was removed in 1.20.5; the type is now in data/minecraft/tags/entity_type/arthropod.json
 
   public boolean canBeAffected(MobEffectInstance pPotioneffect) {
      if (pPotioneffect.getEffect().is(MobEffects.POISON)) {
-         MobEffectEvent.Applicable event = new MobEffectEvent.Applicable(this, pPotioneffect);
+         MobEffectEvent.Applicable event = new MobEffectEvent.Applicable(this, pPotioneffect, null);
          NeoForge.EVENT_BUS.post(event);
-         return event.getResult() == Result.ALLOW;
+         return event.getResult() == MobEffectEvent.Applicable.Result.APPLY; // 1.20.1 Event.Result.ALLOW
      } else {
          return super.canBeAffected(pPotioneffect);
      }
@@ -157,7 +161,8 @@ public class BeaverSpiderEntity extends Monster implements RangedAttackMob{
   }
 
   @Nullable
-  public SpawnGroupData finalizeSpawn(ServerLevelAccessor pLevel, DifficultyInstance pDifficulty, MobSpawnType pReason, @Nullable SpawnGroupData pSpawnData, @Nullable CompoundTag pDataTag) {
+  @Override // 1.20.1 also took CompoundTag pDataTag (unused here); removed in 1.20.5
+   public SpawnGroupData finalizeSpawn(ServerLevelAccessor pLevel, DifficultyInstance pDifficulty, MobSpawnType pReason, @Nullable SpawnGroupData pSpawnData) {
       //SpawnGroupData pSpawnData = super.finalizeSpawn(pLevel, pDifficulty, pReason, pSpawnData, pDataTag);
       //RandomSource randomsource = pLevel.getRandom();
       //prigoditsa
@@ -165,7 +170,7 @@ public class BeaverSpiderEntity extends Monster implements RangedAttackMob{
          Skeleton skeleton = (Skeleton)EntityType.SKELETON.create(this.level());
          if (skeleton != null) {
             skeleton.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
-            skeleton.finalizeSpawn(pLevel, pDifficulty, pReason, (SpawnGroupData)null, (CompoundTag)null);
+            skeleton.finalizeSpawn(pLevel, pDifficulty, pReason, (SpawnGroupData)null);
             skeleton.startRiding(this);
          }
       }*/
@@ -180,7 +185,7 @@ public class BeaverSpiderEntity extends Monster implements RangedAttackMob{
       /*if (pSpawnData instanceof SpiderEffectsGroupData spider$spidereffectsgroupdata) {
          MobEffect mobeffect = spider$spidereffectsgroupdata.effect;
          if (mobeffect != null) {
-            this.addEffect(new MobEffectInstance(mobeffect, -1));
+            this.addEffect(new MobEffectInstance(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(mobeffect), -1));
          }
       }*/
 

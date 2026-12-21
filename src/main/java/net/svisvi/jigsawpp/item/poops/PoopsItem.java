@@ -1,5 +1,7 @@
 package net.svisvi.jigsawpp.item.poops;
 
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.svisvi.jigsawpp.procedures.ut.LegacyItemHurt;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -62,15 +64,13 @@ public class PoopsItem extends Item {
     }
 
     @Override
-    public Multimap<Attribute, AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot slot) {
-        if (slot == EquipmentSlot.MAINHAND) {
-            ImmutableMultimap.Builder<Attribute, AttributeModifier> builder = ImmutableMultimap.builder();
-            builder.putAll(super.getDefaultAttributeModifiers(slot));
-            builder.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_UUID, "Ranged item modifier", (double) 0, AttributeModifier.Operation.ADDITION));
-            builder.put(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Ranged item modifier", -2.4, AttributeModifier.Operation.ADDITION));
-            return builder.build();
-        }
-        return super.getDefaultAttributeModifiers(slot);
+    // 1.20.1 getDefaultAttributeModifiers(EquipmentSlot): "Ranged item modifier" damage 0, speed -2.4 in the main hand, on top of super (empty for a plain Item).
+    // Since 1.20.5 the modifiers are ItemAttributeModifiers with slot groups; ids replace the BASE_ATTACK_* UUIDs.
+    public ItemAttributeModifiers getDefaultAttributeModifiers(ItemStack stack) {
+        return ItemAttributeModifiers.builder()
+                .add(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_ID, (double) 0, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+                .add(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_ID, -2.4, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+                .build();
     }
 
     public AbstractArrow newShoot(Level world, LivingEntity entity, Random rand){
@@ -115,7 +115,7 @@ public class PoopsItem extends Item {
                 Random rand = new Random();
                 if (entity.getAbilities().instabuild || stack != ItemStack.EMPTY) {
 
-                    itemstack.hurtAndBreak(1, entity, e -> e.broadcastBreakEvent(entity.getUsedItemHand()));
+                    itemstack.hurtAndBreak(1, entity, LivingEntity.getSlotForHand(entity.getUsedItemHand()));
                     AbstractArrow entityarrow = newShoot(world, entity, rand);
                     if (entity.getAbilities().instabuild) {
                         entityarrow.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;

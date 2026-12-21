@@ -112,7 +112,7 @@ public class BeaverZombieEatTreeGoal extends Goal {
         }
 
         public void breakBlockVerticaly(BlockPos downPos) {
-            if (EventHooks.getMobGriefingEvent(this.level, this.mob)) {
+            if (EventHooks.canEntityGrief(this.level, this.mob)) {
                         this.level.levelEvent(2001, downPos, Block.getId(this.level.getBlockState(downPos).getBlock().defaultBlockState()));
                         this.level.setBlock(downPos, Blocks.AIR.defaultBlockState(), 2);
                         if (!this.level.isClientSide()) {
@@ -124,7 +124,7 @@ public class BeaverZombieEatTreeGoal extends Goal {
         }      
 
         public void breakBlockHorizontaly(BlockPos blockpos){
-            if (EventHooks.getMobGriefingEvent(this.level, this.mob)) {
+            if (EventHooks.canEntityGrief(this.level, this.mob)) {
                  this.level.levelEvent(2001, blockpos, Block.getId(this.level.getBlockState(blockpos).getBlock().defaultBlockState()));
                  this.level.setBlock(blockpos, Blocks.AIR.defaultBlockState(), 2);
                  if (!this.level.isClientSide()) {

@@ -1,5 +1,6 @@
 package net.svisvi.jigsawpp.item.purgen_gun;
 
+import net.svisvi.jigsawpp.enchantment.PurgenArmorPiercing;
 import net.svisvi.jigsawpp.procedures.ut.LegacyItemHurt;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -77,7 +78,7 @@ public class PurgenGunItem extends Item implements CustomArmPoseItem {
         ItemStack itemstack = pPlayer.getItemInHand(pHand);
         //boolean flag = !pPlayer.getProjectile(itemstack).isEmpty();
 
-        InteractionResultHolder<ItemStack> ret = net.minecraftforge.event.EventHooks.onArrowNock(itemstack, pLevel, pPlayer, pHand, true);
+        InteractionResultHolder<ItemStack> ret = net.neoforged.neoforge.event.EventHooks.onArrowNock(itemstack, pLevel, pPlayer, pHand, true);
         if (ret != null) return ret;
 
             pPlayer.startUsingItem(pHand);
@@ -113,7 +114,7 @@ public class PurgenGunItem extends Item implements CustomArmPoseItem {
             if (randomValue < getMissfire()){ //осечка
                 missfire(pLevel, pPlayer, thisStack, purgenPilule);
             } else {
-                boolean hasArmorPiercing = thisStack.getEnchantmentLevel(ModEnchantments.PURGEN_PIERCING.get()) >= 1;
+                boolean hasArmorPiercing = PurgenArmorPiercing.getLevel(pLevel, thisStack) >= 1; // reads purgen_armor_piercing through its registry holder
                 PurgenPiluleProjectile.shoot(pLevel, pPlayer, 1.3f, inaccuracy, purgenPilule, hasArmorPiercing);
             }
         }

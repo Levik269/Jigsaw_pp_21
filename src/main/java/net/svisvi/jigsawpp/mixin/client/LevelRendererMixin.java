@@ -36,12 +36,16 @@ public abstract class LevelRendererMixin {
             at = @At("HEAD"),
             cancellable = true
     )
-    private void renderCustomSky(PoseStack poseStack, Matrix4f projectionMatrix, float partialTick,
+    // 1.21.1 renderSky(Matrix4f frustumMatrix, ...) replaced 1.20.1 renderSky(PoseStack, ...); vanilla 1.21 builds its pose
+    // stack from frustumMatrix the same way, so the old drawing code gets the same pose.
+    private void renderCustomSky(Matrix4f frustumMatrix, Matrix4f projectionMatrix, float partialTick,
                                  Camera camera, boolean isFoggy, Runnable skyFogSetup, CallbackInfo ci) {
         // Проверка игрового правила на клиенте
         if (!shouldApplyPurgenEffects()) return;
 
         ci.cancel();
+        PoseStack poseStack = new PoseStack();
+        poseStack.mulPose(frustumMatrix);
 
         // 1. Коричневое небо
         RenderSystem.setShader(GameRenderer::getPositionShader);
@@ -52,13 +56,12 @@ public abstract class LevelRendererMixin {
                 1.0f
         );
 
-        BufferBuilder buffer = Tesselator.getInstance().getBuilder();
-        buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
-        buffer.vertex(-1.0, -1.0, -1.0).endVertex();
-        buffer.vertex(1.0, -1.0, -1.0).endVertex();
-        buffer.vertex(1.0, 1.0, -1.0).endVertex();
-        buffer.vertex(-1.0, 1.0, -1.0).endVertex();
-        BufferUploader.drawWithShader(buffer.end());
+        BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
+        buffer.addVertex(-1.0F, -1.0F, -1.0F);
+        buffer.addVertex(1.0F, -1.0F, -1.0F);
+        buffer.addVertex(1.0F, 1.0F, -1.0F);
+        buffer.addVertex(-1.0F, 1.0F, -1.0F);
+        BufferUploader.drawWithShader(buffer.buildOrThrow());
 
         // 2. Звёзды (если правило активно)
         float starBrightness = level.getStarBrightness(partialTick) * (shouldApplyPurgenEffects() ? 1.0F : 0.0F);
@@ -77,7 +80,7 @@ public abstract class LevelRendererMixin {
     }
 
     @Inject(
-            method = "renderChunkLayer",
+            method = "renderSectionLayer", // 1.20.1 renderChunkLayer
 //            at = @At(
 //                    value = "INVOKE",
 //                    target = "Lcom/mojang/blaze3d/systems/RenderSystem;setShaderColor(FFFF)V"
@@ -85,7 +88,7 @@ public abstract class LevelRendererMixin {
             at = @At("HEAD"),
             cancellable = true
     )
-    public void renderCustomChunkLayer(RenderType pRenderType, PoseStack pPoseStack, double pCamX, double pCamY, double pCamZ, Matrix4f pProjectionMatrix, CallbackInfo ci){
+    public void renderCustomChunkLayer(RenderType pRenderType, double pCamX, double pCamY, double pCamZ, Matrix4f pFrustumMatrix, Matrix4f pProjectionMatrix, CallbackInfo ci){
         //RenderSystem.setShaderColor((float)BROWN_SKY_COLOR.x, (float)BROWN_SKY_COLOR.y, (float)BROWN_SKY_COLOR.z, 1.0f);
         if (shouldApplyPurgenEffects()) {
             // Override the shader color (forces brown + disables fade)
@@ -132,16 +135,15 @@ public abstract class LevelRendererMixin {
         );
 
         Matrix4f matrix = poseStack.last().pose();
-        BufferBuilder buffer = Tesselator.getInstance().getBuilder();
-        buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
 
         float size = 30.0f;
-        buffer.vertex(matrix, -size, 100.0F, -size).uv(0.0F, 0.0F).endVertex();
-        buffer.vertex(matrix, size, 100.0F, -size).uv(1.0F, 0.0F).endVertex();
-        buffer.vertex(matrix, size, 100.0F, size).uv(1.0F, 1.0F).endVertex();
-        buffer.vertex(matrix, -size, 100.0F, size).uv(0.0F, 1.0F).endVertex();
+        buffer.addVertex(matrix, -size, 100.0F, -size).setUv(0.0F, 0.0F);
+        buffer.addVertex(matrix, size, 100.0F, -size).setUv(1.0F, 0.0F);
+        buffer.addVertex(matrix, size, 100.0F, size).setUv(1.0F, 1.0F);
+        buffer.addVertex(matrix, -size, 100.0F, size).setUv(0.0F, 1.0F);
 
-        BufferUploader.drawWithShader(buffer.end());
+        BufferUploader.drawWithShader(buffer.buildOrThrow());
         poseStack.popPose();
     }
 

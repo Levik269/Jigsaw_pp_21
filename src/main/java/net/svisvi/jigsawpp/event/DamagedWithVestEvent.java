@@ -12,7 +12,8 @@ import net.svisvi.jigsawpp.item.armor.SuicideVestItem;
 @EventBusSubscriber
 public class DamagedWithVestEvent {
     @SubscribeEvent
-    public static void onEntityDeath(LivingDamageEvent event) {
+    // 1.20.1 LivingDamageEvent (after armor/absorption, before health changes) -> LivingDamageEvent.Pre (same place in actuallyHurt)
+    public static void onEntityDeath(LivingDamageEvent.Pre event) {
         if (event != null && event.getEntity() != null) {
             //f (event.getEntity() instanceof Player player){
                 if (event.getEntity().getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof SuicideVestItem vest){

@@ -1,5 +1,6 @@
 package net.svisvi.jigsawpp.block;
 
+import net.minecraft.core.Holder;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
@@ -66,7 +67,7 @@ public class PlateBreadBlock extends Block implements Equipable {
         return EquipmentSlot.HEAD;
     }
     @Override
-    public SoundEvent getEquipSound() {
+    public Holder<SoundEvent> getEquipSound() {
         return SoundEvents.ARMOR_EQUIP_IRON;
     }
 }

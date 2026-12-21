@@ -53,7 +53,7 @@ public class ModBlocks {
     public static final DeferredBlock<Block> FACTORY_HEATER = REGISTRY.register("factory_heater", () -> new FactoryHeaterBlock());
     public static final DeferredBlock<Block> PURGEN_FACTORY = REGISTRY.register("purgen_factory", () -> new PurgenFactoryBlock());
     public static final DeferredBlock<Block> BEAWEED = REGISTRY.register("beaweed",
-            () -> new Beaweed(BlockBehaviour.Properties.copy(Blocks.WHEAT).noOcclusion()
+            () -> new Beaweed(BlockBehaviour.Properties.ofLegacyCopy(Blocks.WHEAT).noOcclusion()
             ));
     public static final DeferredBlock<Block> KEGA = REGISTRY.register("kega", () -> new KegaBlock());
     public static final DeferredBlock<Block> KEGA_NULL = REGISTRY.register("kega_null", () -> new KegaNullBlock());

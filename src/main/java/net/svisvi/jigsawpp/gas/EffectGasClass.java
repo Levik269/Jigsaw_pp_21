@@ -1,5 +1,6 @@
 package net.svisvi.jigsawpp.gas;
 
+import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
@@ -17,7 +18,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class EffectGasClass extends AbstractGasClass{
-    public ParticleOptions particle = ParticleTypes.ENTITY_EFFECT;
+    /*
+     * 1.20.1 used the plain ParticleTypes.ENTITY_EFFECT; its client took the RGB color from the particle velocity, which
+     * the emitters spread as gaussian * 0.01, i.e. practically black. Since 1.20.5 the color is part of the option.
+     */
+    public static final ParticleOptions LEGACY_ENTITY_EFFECT = ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, 0.0F, 0.0F, 0.0F);
+    public ParticleOptions particle = LEGACY_ENTITY_EFFECT;
     public SoundEvent sound = SoundEvents.FIRE_EXTINGUISH;
 
 
@@ -30,7 +36,7 @@ public class EffectGasClass extends AbstractGasClass{
     }
 
     public EffectGasClass(List<MobEffectInstance> peffectlist){
-        this(ParticleTypes.ENTITY_EFFECT, SoundEvents.FIRE_EXTINGUISH, peffectlist);
+        this(LEGACY_ENTITY_EFFECT, SoundEvents.FIRE_EXTINGUISH, peffectlist);
     }
 
     @Override

@@ -61,7 +61,7 @@ public class RocketItem extends Item {
                 if ($$2 instanceof ServerLevel) {
                     ServerLevel $$8 = (ServerLevel)$$2;
                     Consumer<RocketEntity> $$9 = EntityType.createDefaultStackConfig($$8, $$5, pContext.getPlayer());
-                    RocketEntity $$10 = (RocketEntity) ModEntities.ROCKET.get().create($$8, $$5.getTag(), $$9, $$4, MobSpawnType.SPAWN_EGG, true, true);
+                    RocketEntity $$10 = (RocketEntity) ModEntities.ROCKET.get().create($$8, $$9, $$4, MobSpawnType.SPAWN_EGG, true, true);
                     if ($$10 == null) {
                         return InteractionResult.FAIL;
                     }

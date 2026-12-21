@@ -157,8 +157,8 @@ public abstract class ChickMaskItem extends ArmorItem {
                     itemstack.set(ModDataComponents.SUS, (true));
                     if (pEntity instanceof Player _player)
                         _player.getCooldowns().addCooldown(itemstack.getItem(), 60);
-                    itemstack.set(ModDataComponents.PENIS, 0);
-                    itemstack.set(ModDataComponents.CHICK, 0);
+                    itemstack.set(ModDataComponents.PENIS, 0.0D);
+                    itemstack.set(ModDataComponents.CHICK, 0.0D);
                 }
             }
         }

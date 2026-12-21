@@ -1,5 +1,6 @@
 package net.svisvi.jigsawpp.entity.projectile;
 
+import net.svisvi.jigsawpp.procedures.ut.EnchantmentLookup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -128,7 +129,7 @@ public class BeaverBombProjectile extends ThrowableItemProjectile {
 
             if (!((entity instanceof LivingEntity _entGetArmor ? temp = _entGetArmor.getItemBySlot(slotNames.get(i)) : ItemStack.EMPTY).getItem() instanceof BeaverItem)) {
 
-                    if (temp.getEnchantmentLevel(Enchantments.BINDING_CURSE) == 0) {
+                    if (EnchantmentLookup.getLevel(temp, Enchantments.BINDING_CURSE) == 0) {
                         ItemEntity entityToSpawn = new ItemEntity(level, pos.getX(), pos.getY(), pos.getZ(), temp);
                         entityToSpawn.setPickUpDelay(10);
                         level.addFreshEntity(entityToSpawn);
@@ -137,7 +138,7 @@ public class BeaverBombProjectile extends ThrowableItemProjectile {
                         if (i != 1) {
                             newStack = new ItemStack(beaverArmor.get(i));
                             if (binding) {
-                                newStack.enchant(Enchantments.BINDING_CURSE, 1);
+                                newStack.enchant(EnchantmentLookup.holder(level, Enchantments.BINDING_CURSE), 1);
                             }
                         }
                         if (entity instanceof Player _player) {

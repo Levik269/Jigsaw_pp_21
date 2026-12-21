@@ -4,6 +4,11 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.api.distmarker.Dist;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
+import net.svisvi.jigsawpp.client.gui.PurgenBundleClientTooltip;
+import net.svisvi.jigsawpp.item.ut.PurgenBundleTooltip;
 import net.neoforged.fml.common.Mod;
 import net.svisvi.jigsawpp.JigsawPpMod;
 import net.svisvi.jigsawpp.client.gui.BeaverSODOverlay;
@@ -25,7 +30,8 @@ import net.svisvi.jigsawpp.entity.rocket.RocketModel;
 import net.svisvi.jigsawpp.entity.stone_beaver.StoneBeaverModel;
 import net.svisvi.jigsawpp.entity.teapod.teapodSpider.TeapodSpiderModel;
 
-@EventBusSubscriber(modid = JigsawPpMod.MODID, bus = EventBusSubscriber.Bus.MOD)
+// 1.20.1 was registered without Dist.CLIENT (would load client classes on a dedicated server)
+@EventBusSubscriber(modid = JigsawPpMod.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public class ModEventBusClientEvents {
 
     @SubscribeEvent
@@ -67,10 +73,17 @@ public class ModEventBusClientEvents {
         event.registerLayerDefinition(ModModelLayers.BELLYJUNK_LAYER, BellyJunkModel::createBodyLayer);
     }
 
+    // 1.20.1 RegisterGuiOverlaysEvent#registerAboveAll("poop"/"bvsod") -> RegisterGuiLayersEvent, same ids in the mod namespace
     @SubscribeEvent
-    public static void registerGuiOverlays(RegisterGuiOverlaysEvent event) {
-        event.registerAboveAll("poop", PoopOverlay.HUD_POOP);
-        event.registerAboveAll("bvsod", BeaverSODOverlay.HUD_POOP);
+    public static void registerGuiOverlays(RegisterGuiLayersEvent event) {
+        event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(JigsawPpMod.MODID, "poop"), PoopOverlay.HUD_POOP);
+        event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(JigsawPpMod.MODID, "bvsod"), BeaverSODOverlay.HUD_POOP);
+    }
+
+    // PurgenBundleItem#getTooltipImage: own tooltip data since 1.21 (see PurgenBundleTooltip)
+    @SubscribeEvent
+    public static void registerTooltipComponents(RegisterClientTooltipComponentFactoriesEvent event) {
+        event.register(PurgenBundleTooltip.class, PurgenBundleClientTooltip::new);
     }
 
 

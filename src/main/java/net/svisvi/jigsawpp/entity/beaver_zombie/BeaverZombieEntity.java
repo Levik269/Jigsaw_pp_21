@@ -1,4 +1,6 @@
 package net.svisvi.jigsawpp.entity.beaver_zombie; 
+import net.minecraft.world.phys.Vec3;
+import net.svisvi.jigsawpp.JigsawPpMod;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoField;
@@ -34,7 +36,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.SpawnPlacements;
@@ -74,10 +75,7 @@ import net.minecraft.world.level.NaturalSpawner;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.common.NeoForgeConfig;
 import net.neoforged.neoforge.event.EventHooks;
-import net.minecraftforge.event.entity.living.ZombieEvent;
-import net.neoforged.bus.api.Event.Result;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.svisvi.jigsawpp.entity.blabbit.BlabbitEntity;
 import net.svisvi.jigsawpp.entity.moss_elephant.MossElephantEntity;
@@ -86,7 +84,11 @@ import net.svisvi.jigsawpp.item.init.ModItems;
 
 
 public class BeaverZombieEntity extends Monster {
-   private static final UUID SPEED_MODIFIER_BABY_UUID = UUID.fromString("B9766B59-9566-4402-BC1F-2EE2A276D836");
+   // 1.20.1: UUID B9766B59-9566-4402-BC1F-2EE2A276D836 (vanilla zombie baby modifier); modifiers use ids since 1.21
+   private static final ResourceLocation SPEED_MODIFIER_BABY_UUID = ResourceLocation.fromNamespaceAndPath(JigsawPpMod.MODID, "beaver_zombie_baby");
+   private static final ResourceLocation RANDOM_SPAWN_BONUS_ID = ResourceLocation.fromNamespaceAndPath(JigsawPpMod.MODID, "random_spawn_bonus");
+   private static final ResourceLocation ZOMBIE_RANDOM_SPAWN_BONUS_ID = ResourceLocation.fromNamespaceAndPath(JigsawPpMod.MODID, "zombie_random_spawn_bonus");
+   private static final ResourceLocation LEADER_ZOMBIE_BONUS_ID = ResourceLocation.fromNamespaceAndPath(JigsawPpMod.MODID, "leader_zombie_bonus");
    private static final AttributeModifier SPEED_MODIFIER_BABY;
    private static final EntityDataAccessor<Boolean> DATA_BABY_ID;
    private static final EntityDataAccessor<Integer> DATA_SPECIAL_TYPE_ID;
@@ -157,12 +159,14 @@ public class BeaverZombieEntity extends Monster {
       return (Boolean)this.getEntityData().get(DATA_BABY_ID);
    }
 
-   public int getExperienceReward() {
+   // 1.20.1 getExperienceReward(); since 1.21 the final getExperienceReward(level, killer) calls getBaseExperienceReward()
+   @Override
+   protected int getBaseExperienceReward() {
       if (this.isBaby()) {
          this.xpReward = (int)((double)this.xpReward * 2.5);
       }
 
-      return super.getExperienceReward();
+      return super.getBaseExperienceReward();
    }
 
    public void setBaby(boolean pChildZombie) {
@@ -202,7 +206,7 @@ public class BeaverZombieEntity extends Monster {
                if (itemstack.isDamageableItem()) {
                   itemstack.setDamageValue(itemstack.getDamageValue() + this.random.nextInt(2));
                   if (itemstack.getDamageValue() >= itemstack.getMaxDamage()) {
-                     this.broadcastBreakEvent(EquipmentSlot.HEAD);
+                     this.onEquippedItemBroken(itemstack.getItem(), EquipmentSlot.HEAD); // 1.20.1 broadcastBreakEvent(HEAD)
                      this.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
                   }
                }
@@ -211,7 +215,7 @@ public class BeaverZombieEntity extends Monster {
             }
 
             if (flag) {
-               this.setSecondsOnFire(8);
+               this.igniteForSeconds(8);
             }
          }
       }
@@ -236,7 +240,7 @@ public class BeaverZombieEntity extends Monster {
       if (flag) {
          float f = this.level().getCurrentDifficultyAt(this.blockPosition()).getEffectiveDifficulty();
          if (this.getMainHandItem().isEmpty() && this.isOnFire() && this.random.nextFloat() < f * 0.3F) {
-            pEntity.setSecondsOnFire(2 * (int)f);
+            pEntity.igniteForSeconds(2 * (int)f);
          }
       }
 
@@ -281,9 +285,7 @@ public class BeaverZombieEntity extends Monster {
       this.playSound(this.getStepSound(), 0.15F, 1.0F);
    }
 
-   public MobType getMobType() {
-      return MobType.UNDEAD;
-   }
+   // 1.20.1 getMobType() = MobType.UNDEAD. MobType was removed in 1.20.5; the type is now in data/minecraft/tags/entity_type/undead.json
 
    protected void populateDefaultEquipmentSlots(RandomSource pRandom, DifficultyInstance pDifficulty) {
       super.populateDefaultEquipmentSlots(pRandom, pDifficulty);
@@ -327,10 +329,10 @@ public class BeaverZombieEntity extends Monster {
 
             ZombieVillager zombievillager = (ZombieVillager)villager.convertTo(EntityType.ZOMBIE_VILLAGER, false);
             if (zombievillager != null) {
-               zombievillager.finalizeSpawn(pLevel, pLevel.getCurrentDifficultyAt(zombievillager.blockPosition()), MobSpawnType.CONVERSION, new ZombieGroupData(false, true), (CompoundTag)null);
+               zombievillager.finalizeSpawn(pLevel, pLevel.getCurrentDifficultyAt(zombievillager.blockPosition()), MobSpawnType.CONVERSION, new ZombieGroupData(false, true));
                zombievillager.setVillagerData(villager.getVillagerData());
                zombievillager.setGossips((Tag)villager.getGossips().store(NbtOps.INSTANCE));
-               zombievillager.setTradeOffers(villager.getOffers().createTag());
+               zombievillager.setTradeOffers(villager.getOffers().copy());
                zombievillager.setVillagerXp(villager.getVillagerXp());
                EventHooks.onLivingConvert(pEntity, zombievillager);
                if (!this.isSilent()) {
@@ -382,7 +384,7 @@ public class BeaverZombieEntity extends Monster {
                  // Chicken chicken1 = (Chicken)EntityType.CHICKEN.create(this.level());
                  // if (chicken1 != null) {
                    //  chicken1.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
-                   //  chicken1.finalizeSpawn(pLevel, pDifficulty, MobSpawnType.JOCKEY, (SpawnGroupData)null, (CompoundTag)null);
+                   //  chicken1.finalizeSpawn(pLevel, pDifficulty, MobSpawnType.JOCKEY, (SpawnGroupData)null);
                    //  chicken1.setChickenJockey(true);
                    //  this.startRiding(chicken1);
                    //  pLevel.addFreshEntity(chicken1);
@@ -396,34 +398,45 @@ public class BeaverZombieEntity extends Monster {
    }
 
    public static boolean getSpawnAsBabyOdds(RandomSource pRandom) {
-      return (double)pRandom.nextFloat() < (Double)ForgeConfig.SERVER.zombieBabyChance.get();
+      // 1.20.1: Forge config zombieBabyChance (default 0.05). NeoForge 21.1 has no such option, the default is used
+      return (double)pRandom.nextFloat() < 0.05D;
    }
 
    protected void handleAttributes(float pDifficulty) {
       this.randomizeReinforcementsChance();
-      this.getAttribute(Attributes.KNOCKBACK_RESISTANCE).addPermanentModifier(new AttributeModifier("Random spawn bonus", this.random.nextDouble() * 0.05000000074505806, Operation.ADDITION));
+      // 1.20.1 modifiers had random UUIDs and names; since 1.21 they need ids (vanilla Zombie ids, mod namespace).
+      // addOrReplace like vanilla 1.21: a repeated id would throw with addPermanentModifier
+      this.getAttribute(Attributes.KNOCKBACK_RESISTANCE).addOrReplacePermanentModifier(new AttributeModifier(RANDOM_SPAWN_BONUS_ID, this.random.nextDouble() * 0.05000000074505806, Operation.ADD_VALUE));
       double d0 = this.random.nextDouble() * 1.5 * (double)pDifficulty;
       if (d0 > 1.0) {
-         this.getAttribute(Attributes.FOLLOW_RANGE).addPermanentModifier(new AttributeModifier("Random zombie-spawn bonus", d0, Operation.MULTIPLY_TOTAL));
+         this.getAttribute(Attributes.FOLLOW_RANGE).addOrReplacePermanentModifier(new AttributeModifier(ZOMBIE_RANDOM_SPAWN_BONUS_ID, d0, Operation.ADD_MULTIPLIED_TOTAL));
       }
 
       if (this.random.nextFloat() < pDifficulty * 0.05F) {
-         this.getAttribute(Attributes.SPAWN_REINFORCEMENTS_CHANCE).addPermanentModifier(new AttributeModifier("Leader zombie bonus", this.random.nextDouble() * 0.25 + 0.5, Operation.ADDITION));
-         this.getAttribute(Attributes.MAX_HEALTH).addPermanentModifier(new AttributeModifier("Leader zombie bonus", this.random.nextDouble() * 3.0 + 1.0, Operation.MULTIPLY_TOTAL));
+         this.getAttribute(Attributes.SPAWN_REINFORCEMENTS_CHANCE).addOrReplacePermanentModifier(new AttributeModifier(LEADER_ZOMBIE_BONUS_ID, this.random.nextDouble() * 0.25 + 0.5, Operation.ADD_VALUE));
+         this.getAttribute(Attributes.MAX_HEALTH).addOrReplacePermanentModifier(new AttributeModifier(LEADER_ZOMBIE_BONUS_ID, this.random.nextDouble() * 3.0 + 1.0, Operation.ADD_MULTIPLIED_TOTAL));
       }
 
    }
 
    protected void randomizeReinforcementsChance() {
-      this.getAttribute(Attributes.SPAWN_REINFORCEMENTS_CHANCE).setBaseValue(this.random.nextDouble() * (Double)ForgeConfig.SERVER.zombieBaseSummonChance.get());
+      // 1.20.1: Forge config zombieBaseSummonChance (default 0.1). NeoForge 21.1 has no such option, the default is used
+      this.getAttribute(Attributes.SPAWN_REINFORCEMENTS_CHANCE).setBaseValue(this.random.nextDouble() * 0.1D);
+   }
+
+   // 1.20.1 getMyRidingOffset() (removed in 1.20.2): used by LegacyRiding and as the vehicle attachment point
+   @Override
+   public Vec3 getVehicleAttachmentPoint(Entity vehicle) {
+      return new Vec3(0.0D, -this.getMyRidingOffset(), 0.0D);
    }
 
    public double getMyRidingOffset() {
       return this.isBaby() ? 0.0 : -0.45;
    }
 
-   protected void dropCustomDeathLoot(DamageSource pSource, int pLooting, boolean pRecentlyHit) {
-      super.dropCustomDeathLoot(pSource, pLooting, pRecentlyHit);
+   @Override
+   protected void dropCustomDeathLoot(ServerLevel pLevel, DamageSource pSource, boolean pRecentlyHit) {
+      super.dropCustomDeathLoot(pLevel, pSource, pRecentlyHit);
       Entity entity = pSource.getEntity();
       if (entity instanceof Creeper creeper) {
          if (creeper.canDropMobsSkull()) {
@@ -458,10 +471,12 @@ public class BeaverZombieEntity extends Monster {
    }
 
    static {
-      SPEED_MODIFIER_BABY = new AttributeModifier(SPEED_MODIFIER_BABY_UUID, "Baby speed boost", 0.5, Operation.MULTIPLY_BASE);
-      DATA_BABY_ID = SynchedEntityData.defineId(Zombie.class, EntityDataSerializers.BOOLEAN);
-      DATA_SPECIAL_TYPE_ID = SynchedEntityData.defineId(Zombie.class, EntityDataSerializers.INT);
-      DATA_DROWNED_CONVERSION_ID = SynchedEntityData.defineId(Zombie.class, EntityDataSerializers.BOOLEAN);
+      SPEED_MODIFIER_BABY = new AttributeModifier(SPEED_MODIFIER_BABY_UUID, 0.5, Operation.ADD_MULTIPLIED_BASE);
+      // 1.20.1 defined these on Zombie.class. Since 1.20.5 the synched data array is sized by the entity's own class,
+      // so ids taken from another class crash the entity on creation (see PORTING.md). Same ids, own class.
+      DATA_BABY_ID = SynchedEntityData.defineId(BeaverZombieEntity.class, EntityDataSerializers.BOOLEAN);
+      DATA_SPECIAL_TYPE_ID = SynchedEntityData.defineId(BeaverZombieEntity.class, EntityDataSerializers.INT);
+      DATA_DROWNED_CONVERSION_ID = SynchedEntityData.defineId(BeaverZombieEntity.class, EntityDataSerializers.BOOLEAN);
       DOOR_BREAKING_PREDICATE = (p_34284_) -> {
          return p_34284_ == Difficulty.HARD;
       };

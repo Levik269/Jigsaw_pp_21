@@ -45,10 +45,9 @@ public class PatchouliGiving {
     if (ModList.get().isLoaded("patchouli")) {   // See https://vazkiimods.github.io/Patchouli/docs/patchouli-basics/giving-new
         if (ModServerConfigs.GIVE_PATCHOULI_BOOK.get()) {
             if (!hasPlayedBefore(player)) {
-                ItemStack book = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("patchouli", "guide_book")));
-                CompoundTag nbt = new CompoundTag();
-                nbt.putString("patchouli:book", "jigsaw_pp:kapital");
-                book.setTag(nbt);
+                // 1.20.1: patchouli:guide_book with NBT {"patchouli:book": "jigsaw_pp:kapital"}. Since 1.20.5 the book id is a
+                // Patchouli data component; the API builds exactly that stack (only reached when Patchouli is loaded)
+                ItemStack book = vazkii.patchouli.api.PatchouliAPI.get().getBookStack(ResourceLocation.fromNamespaceAndPath("jigsaw_pp", "kapital"));
                 player.addItem(book);
             }
         }}

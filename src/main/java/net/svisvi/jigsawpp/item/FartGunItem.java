@@ -89,7 +89,7 @@ public class FartGunItem extends Item implements CustomArmPoseItem {
                         //TeapotMissileEntity.shoot(world, entity, new Random(), 1.5f, 1, 1);
                     }
 
-                    itemstack.hurtAndBreak(1, entity, e -> e.broadcastBreakEvent(entity.getUsedItemHand()));
+                    itemstack.hurtAndBreak(1, entity, LivingEntity.getSlotForHand(entity.getUsedItemHand()));
 
                     if (entity.getAbilities().instabuild) {
                         //entityarrow.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;

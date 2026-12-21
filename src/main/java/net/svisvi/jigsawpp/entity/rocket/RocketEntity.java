@@ -5,6 +5,12 @@
 
 package net.svisvi.jigsawpp.entity.rocket;
 
+import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
+import net.svisvi.jigsawpp.procedures.ut.LegacyRiding;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.entity.LivingEntity;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.UnmodifiableIterator;
@@ -145,7 +151,7 @@ public class RocketEntity extends Entity implements IRadioActivatable {
                 if (validatePoopsName(poopsName)) {
                     if (!level.isClientSide()) {
                         ItemStack poopsCopy = new ItemStack(ModItems.POOPS.get());
-                        poopsCopy.setHoverName(Component.literal(poopsName)); // Preserve name
+                        poopsCopy.set(DataComponents.CUSTOM_NAME, Component.literal(poopsName)); // Preserve name
 
                         handStack.shrink(1);
                         this.setPoops(poopsCopy);
@@ -168,7 +174,7 @@ public class RocketEntity extends Entity implements IRadioActivatable {
         else if (handStack.is(Items.SHEARS)) {
             if (!this.getPoops().isEmpty()) {
                 if (!level.isClientSide()) {
-                    handStack.hurtAndBreak(1, pPlayer, (player) -> player.broadcastBreakEvent(pHand));
+                    handStack.hurtAndBreak(1, pPlayer, LivingEntity.getSlotForHand(pHand));
                     pPlayer.addItem(this.getPoops().copy());
                     this.setPoops(ItemStack.EMPTY);
                     shears();
@@ -179,7 +185,7 @@ public class RocketEntity extends Entity implements IRadioActivatable {
 
             if (!this.getBomb().isEmpty()) {
                 if (!level.isClientSide()) {
-                    handStack.hurtAndBreak(1, pPlayer, (player) -> player.broadcastBreakEvent(pHand));
+                    handStack.hurtAndBreak(1, pPlayer, LivingEntity.getSlotForHand(pHand));
                     pPlayer.addItem(this.getBomb().copy());
                     this.setBomb(ItemStack.EMPTY);
                     shears();
@@ -190,7 +196,7 @@ public class RocketEntity extends Entity implements IRadioActivatable {
 
             if (!this.getNameTagItem().isEmpty()) {
                 if (!level.isClientSide()) {
-                    handStack.hurtAndBreak(1, pPlayer, (player) -> player.broadcastBreakEvent(pHand));
+                    handStack.hurtAndBreak(1, pPlayer, LivingEntity.getSlotForHand(pHand));
                     pPlayer.addItem(this.getNameTagItem().copy());
                     this.setNameTagItem(ItemStack.EMPTY);
                     shears();
@@ -221,7 +227,7 @@ public class RocketEntity extends Entity implements IRadioActivatable {
                 if (!level.isClientSide()) {
                     String poopsName = getItemStackName(handStack);
                     ItemStack poopsCopy = new ItemStack(Items.NAME_TAG);
-                    poopsCopy.setHoverName(Component.literal(poopsName)); // Preserve name
+                    poopsCopy.set(DataComponents.CUSTOM_NAME, Component.literal(poopsName)); // Preserve name
 
                     handStack.shrink(1);
                     this.setNameTagItem(poopsCopy);
@@ -253,7 +259,8 @@ public class RocketEntity extends Entity implements IRadioActivatable {
             this.getEntityData().set(DATA_ID_NAMETAG, this.getNameTagItem());
 
             // Send update packet
-            Packet<?> packet = this.getAddEntityPacket();
+            // 1.20.1 Entity#getAddEntityPacket() = new ClientboundAddEntityPacket(this); 1.21 needs the ServerEntity, so the same packet is built by hand
+            Packet<?> packet = new ClientboundAddEntityPacket(this.getId(), this.getUUID(), this.getX(), this.getY(), this.getZ(), this.getXRot(), this.getYRot(), this.getType(), 0, this.getDeltaMovement(), (double)this.getYHeadRot());
             if (packet != null) {
                 ((ServerLevel)this.level()).getChunkSource().broadcast(this, packet);
             }
@@ -320,12 +327,18 @@ public class RocketEntity extends Entity implements IRadioActivatable {
         return this.canBePushed;
     }
 
-    protected Vec3 getRelativePortalPosition(Axis pAxis, BlockUtil.FoundRectangle pPortal) {
+    public Vec3 getRelativePortalPosition(Axis pAxis, BlockUtil.FoundRectangle pPortal) {
         return LivingEntity.resetForwardDirectionOfRelativePortalPosition(super.getRelativePortalPosition(pAxis, pPortal));
     }
 
+    // 1.20.1 getPassengersRidingOffset() (removed in 1.20.2) -> passenger attachment point with the same result
     public double getPassengersRidingOffset() {
-        return super.getPassengersRidingOffset() + 0.2f;
+        return LegacyRiding.defaultPassengersRidingOffset(this) + 0.2f;
+    }
+
+    @Override
+    protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dimensions, float partialTick) {
+        return LegacyRiding.attachment(this, passenger, this.getPassengersRidingOffset());
     }
 
     public Vec3 getDismountLocationForPassenger(LivingEntity pLivingEntity) {
@@ -342,7 +355,7 @@ public class RocketEntity extends Entity implements IRadioActivatable {
             while(var7.hasNext()) {
                 Pose pose = (Pose)var7.next();
                 EntityDimensions entitydimensions = pLivingEntity.getDimensions(pose);
-                float f = Math.min(entitydimensions.width, 1.0F) / 2.0F;
+                float f = Math.min(entitydimensions.width(), 1.0F) / 2.0F;
                 UnmodifiableIterator var11 = ((ImmutableList)POSE_DISMOUNT_HEIGHTS.get(pose)).iterator();
 
                 while(var11.hasNext()) {
@@ -357,7 +370,7 @@ public class RocketEntity extends Entity implements IRadioActivatable {
                             return DismountHelper.nonClimbableShape(this.level(), blockpos$mutableblockpos.below());
                         });
                         if (DismountHelper.isBlockFloorValid(d0)) {
-                            AABB aabb = new AABB((double)(-f), 0.0, (double)(-f), (double)f, (double)entitydimensions.height, (double)f);
+                            AABB aabb = new AABB((double)(-f), 0.0, (double)(-f), (double)f, (double)entitydimensions.height(), (double)f);
                             Vec3 vec3 = Vec3.upFromBottomCenterOf(blockpos$mutableblockpos, d0);
                             if (DismountHelper.canDismountTo(this.level(), pLivingEntity, aabb.move(vec3))) {
                                 pLivingEntity.setPose(pose);
@@ -374,7 +387,7 @@ public class RocketEntity extends Entity implements IRadioActivatable {
 
             while(var22.hasNext()) {
                 Pose pose1 = (Pose)var22.next();
-                double d2 = (double)pLivingEntity.getDimensions(pose1).height;
+                double d2 = (double)pLivingEntity.getDimensions(pose1).height();
                 int j = Mth.ceil(d1 - (double)blockpos$mutableblockpos.getY() + d2);
                 double d3 = DismountHelper.findCeilingFrom(blockpos$mutableblockpos, j, (p_289495_) -> {
                     return this.level().getBlockState(p_289495_).getCollisionShape(this.level(), p_289495_);
@@ -432,7 +445,7 @@ public class RocketEntity extends Entity implements IRadioActivatable {
             // Drop the rocket itself (if named, keep the name)
             ItemStack rocketStack = new ItemStack(this.getDropItem());
             if (this.hasCustomName()) {
-                rocketStack.setHoverName(this.getCustomName());
+                rocketStack.set(DataComponents.CUSTOM_NAME, this.getCustomName());
             }
             this.spawnAtLocation(rocketStack);
 
@@ -508,7 +521,7 @@ public class RocketEntity extends Entity implements IRadioActivatable {
         }
 
         this.checkBelowWorld();
-        this.handleNetherPortal();
+        this.handlePortal(); // 1.20.1 handleNetherPortal()
         double d5;
         if (this.level().isClientSide) {
             if (this.lSteps > 0) {
@@ -716,7 +729,7 @@ public class RocketEntity extends Entity implements IRadioActivatable {
             }
         } else if (this.getPersistentData().getBoolean("fused") == true && this.getPersistentData().getBoolean("fall_rocket") == true) {
             this.setDeltaMovement(new Vec3((this.getDeltaMovement().x()), (-1.4), (this.getDeltaMovement().z())));
-            this.setSecondsOnFire(1);
+            this.igniteForSeconds(1);
             if (this.level() instanceof ServerLevel _level)
                 _level.sendParticles(ParticleTypes.FLAME, x, (y + 2.3), z, 30, 0.1, 1.4, 0.1, 0.1);
             if (this.onGround()) {
@@ -802,13 +815,13 @@ public class RocketEntity extends Entity implements IRadioActivatable {
         }
 
         if (pCompound.contains("Poops")) {
-            this.setPoops(ItemStack.of(pCompound.getCompound("Poops")));
+            this.setPoops(ItemStack.parseOptional(this.registryAccess(), pCompound.getCompound("Poops")));
         }
         if (pCompound.contains("Bomb")) {
-            this.setBomb(ItemStack.of(pCompound.getCompound("Bomb")));
+            this.setBomb(ItemStack.parseOptional(this.registryAccess(), pCompound.getCompound("Bomb")));
         }
         if (pCompound.contains("Nametag")) {
-            this.setNameTagItem(ItemStack.of(pCompound.getCompound("Nametag")));
+            this.setNameTagItem(ItemStack.parseOptional(this.registryAccess(), pCompound.getCompound("Nametag")));
         }
 
     }
@@ -820,13 +833,13 @@ public class RocketEntity extends Entity implements IRadioActivatable {
             pCompound.putInt("DisplayOffset", this.getDisplayOffset());
         }
         if (!this.getPoops().isEmpty()) {
-            pCompound.put("Poops", this.getPoops().save(new CompoundTag()));
+            pCompound.put("Poops", this.getPoops().save(this.registryAccess(), new CompoundTag()));
         }
         if (!this.getBomb().isEmpty()) {
-            pCompound.put("Bomb", this.getBomb().save(new CompoundTag()));
+            pCompound.put("Bomb", this.getBomb().save(this.registryAccess(), new CompoundTag()));
         }
         if (!this.getNameTagItem().isEmpty()) {
-            pCompound.put("Nametag", this.getNameTagItem().save(new CompoundTag()));
+            pCompound.put("Nametag", this.getNameTagItem().save(this.registryAccess(), new CompoundTag()));
         }
 
     }

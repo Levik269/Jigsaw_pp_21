@@ -1,5 +1,6 @@
 package net.svisvi.jigsawpp.entity.gentleman;
 
+import net.svisvi.jigsawpp.procedures.ut.LegacyMeleeAttackGoal;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Random;
@@ -37,7 +38,7 @@ import net.svisvi.jigsawpp.item.sweet_bread.SweetBreadItem;
 
 public class GentleManGoals {
 
-    public abstract static class AbstractGentlemanPhase extends MeleeAttackGoal {
+    public abstract static class AbstractGentlemanPhase extends LegacyMeleeAttackGoal {
         protected final GentleManEntity gentleman;
         protected byte canUsePhase;  
         protected static final Random random = new Random();

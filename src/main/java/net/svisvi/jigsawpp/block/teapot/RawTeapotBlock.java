@@ -1,6 +1,7 @@
 
 package net.svisvi.jigsawpp.block.teapot;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ShovelItem;
@@ -30,6 +31,14 @@ import java.util.List;
 import java.util.Collections;
 
 public class RawTeapotBlock extends FallingBlock {
+    // codec() is required since 1.20.5; the block has a no-arg constructor, so the properties are not part of it
+    public static final MapCodec<RawTeapotBlock> CODEC = simpleCodec(properties -> new RawTeapotBlock());
+
+    @Override
+    protected MapCodec<? extends FallingBlock> codec() {
+        return CODEC;
+    }
+
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
 
     public RawTeapotBlock() {

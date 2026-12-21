@@ -1,12 +1,13 @@
 package net.svisvi.jigsawpp.entity.teapod.teapodSpider;
 
+import net.svisvi.jigsawpp.procedures.ut.LegacyMeleeAttackGoal;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 
 /**
  * TeapodAtackGoal
  */
-public class TeapodAtackGoal extends MeleeAttackGoal  {
+public class TeapodAtackGoal extends LegacyMeleeAttackGoal  {
 
      public TeapodAtackGoal(TeapodSpider pSpider) {
       super(pSpider, 1.0, true);

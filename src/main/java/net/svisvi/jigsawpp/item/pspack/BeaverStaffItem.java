@@ -32,7 +32,7 @@ import java.util.stream.Collectors;
 
 public class BeaverStaffItem extends SwordItem {
     public BeaverStaffItem(Tier tier) {
-        super(tier, 3, -3.4f, new Properties());
+        super(tier, new Properties().attributes(SwordItem.createAttributes(tier, 3, -3.4f)));
     }
 
     // 1.20.1 CompoundTag#getUUID threw a NullPointerException when "victim" was never set; kept (see PORTING.md, bugs)

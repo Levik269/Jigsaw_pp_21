@@ -1,5 +1,6 @@
 package net.svisvi.jigsawpp.entity.blabbit;
 
+import net.svisvi.jigsawpp.procedures.ut.LegacyMeleeAttackGoal;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -48,7 +49,6 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.DungeonHooks;
 import net.neoforged.neoforge.common.IShearable;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -122,12 +122,12 @@ public class BlabbitEntity extends Monster implements IShearable, Shearable {
 
     }
 
-    @Override
+    // 1.20.1 override of Mob#getPerceivedTargetDistanceSquareForMeleeAttack (removed in 1.20.2), used by BlabbitGoals
     public double getPerceivedTargetDistanceSquareForMeleeAttack(LivingEntity pEntity) {
         if (pEntity == null){
             return 1488;
         }
-        return Math.max(this.distanceToSqr(pEntity.getMeleeAttackReferencePosition()), this.distanceToSqr(pEntity.position()));
+        return Math.max(this.distanceToSqr(LegacyMeleeAttackGoal.getMeleeAttackReferencePosition(pEntity)), this.distanceToSqr(pEntity.position()));
     }
 
     @Override
@@ -273,7 +273,7 @@ public class BlabbitEntity extends Monster implements IShearable, Shearable {
         return ((this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F) * f;
     }
     @Override
-    protected void jumpFromGround() {
+    public void jumpFromGround() { // public since 1.20.5
 //        System.out.println("JUMPED");
         super.jumpFromGround();
         this.setJumping_1(true);
@@ -350,10 +350,7 @@ public class BlabbitEntity extends Monster implements IShearable, Shearable {
                 ;
     }
 
-    @Override
-    public MobType getMobType() {
-        return MobType.UNDEFINED;
-    }
+    // 1.20.1 getMobType() = MobType.UNDEFINED (the default). MobType was removed in 1.20.5; no tag needed
 
 //    @Nullable
 //    @Override
@@ -427,7 +424,7 @@ public class BlabbitEntity extends Monster implements IShearable, Shearable {
     }
 
     @Override
-    public boolean canBeLeashed(Player pPlayer) {
+    public boolean canBeLeashed() { // 1.20.1 canBeLeashed(Player); the player was not used
         return !this.isLeashed() && this.isFear();
     }
     public Vec3 getLeashOffset() {
@@ -472,7 +469,7 @@ public class BlabbitEntity extends Monster implements IShearable, Shearable {
 
         Rabbit rabbit = (Rabbit) EntityType.RABBIT.create(level);
         rabbit.moveTo(pos, 0.0F, 0.0F);
-        rabbit.finalizeSpawn((ServerLevelAccessor) level, level.getCurrentDifficultyAt(this.getOnPos()), MobSpawnType.CONVERSION, (SpawnGroupData)null, (CompoundTag)null);
+        rabbit.finalizeSpawn((ServerLevelAccessor) level, level.getCurrentDifficultyAt(this.getOnPos()), MobSpawnType.CONVERSION, (SpawnGroupData)null);
         level.addFreshEntity(rabbit);
         this.discard();
         return list;
@@ -520,7 +517,7 @@ public class BlabbitEntity extends Monster implements IShearable, Shearable {
         }
         Rabbit rabbit = (Rabbit) EntityType.RABBIT.create(this.level());
         rabbit.moveTo(rabbit.getOnPos(), 0.0F, 0.0F);
-        rabbit.finalizeSpawn((ServerLevelAccessor) this.level(), this.level().getCurrentDifficultyAt(this.getOnPos()), MobSpawnType.CONVERSION, (SpawnGroupData)null, (CompoundTag)null);
+        rabbit.finalizeSpawn((ServerLevelAccessor) this.level(), this.level().getCurrentDifficultyAt(this.getOnPos()), MobSpawnType.CONVERSION, (SpawnGroupData)null);
         this.level().addFreshEntity(rabbit);
         this.discard();
 

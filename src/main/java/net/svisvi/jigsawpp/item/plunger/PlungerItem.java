@@ -1,5 +1,9 @@
 package net.svisvi.jigsawpp.item.plunger;
+import net.svisvi.jigsawpp.procedures.ut.EnchantmentLookup;
 
+import net.minecraft.core.Holder;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
 import net.minecraft.core.BlockPos;
@@ -32,18 +36,19 @@ import net.svisvi.jigsawpp.procedures.ut.IsInPoopOrPoopRain;
 
 import java.util.List;
 
-public class PlungerItem extends Item implements Vanishable {
+public class PlungerItem extends Item { // 1.20.1 also implemented Vanishable (removed in 1.20.5; curse of vanishing now uses #minecraft:enchantable/vanishing)
     public static final int THROW_THRESHOLD_TIME = 10;
     public static final float BASE_DAMAGE = 8.0F;
     public static final float SHOOT_POWER = 2.5F;
-    private final Multimap<Attribute, AttributeModifier> defaultModifiers;
+    private final ItemAttributeModifiers defaultModifiers;
 
     public PlungerItem(Item.Properties pProperties) {
         super(pProperties);
-        ImmutableMultimap.Builder<Attribute, AttributeModifier> $$1 = ImmutableMultimap.builder();
-        $$1.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_UUID, "Tool modifier", 5.0, Operation.ADDITION));
-        $$1.put(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Tool modifier", -2.9000000953674316, Operation.ADDITION));
-        this.defaultModifiers = $$1.build();
+        // 1.20.1 multimap "Tool modifier" (BASE_ATTACK_* UUIDs) for the main hand -> ItemAttributeModifiers, same values
+        this.defaultModifiers = ItemAttributeModifiers.builder()
+                .add(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_ID, 5.0, Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+                .add(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_ID, -2.9000000953674316, Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+                .build();
     }
 
     public boolean canAttackBlock(BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer) {
@@ -60,15 +65,13 @@ public class PlungerItem extends Item implements Vanishable {
 
     public void releaseUsing(ItemStack pStack, Level pLevel, LivingEntity pEntityLiving, int pTimeLeft) {
         if (pEntityLiving instanceof Player $$4) {
-            int $$5 = this.getUseDuration(pStack) - pTimeLeft;
+            int $$5 = this.getUseDuration(pStack, pEntityLiving) - pTimeLeft;
             if ($$5 >= 10) {
-                int $$6 = EnchantmentHelper.getRiptide(pStack);
+                int $$6 = EnchantmentLookup.getLevel(pStack, Enchantments.RIPTIDE); // 1.20.1 EnchantmentHelper.getRiptide
                 if ($$6 <= 0 || IsInPoopOrPoopRain.isInPoopOrPoopRain($$4)) {
                     //System.out.println("KTO POKAKAL");
                     if (!pLevel.isClientSide) {
-                        pStack.hurtAndBreak(1, $$4, (p_43388_) -> {
-                            p_43388_.broadcastBreakEvent(pEntityLiving.getUsedItemHand());
-                        });
+                        pStack.hurtAndBreak(1, $$4, LivingEntity.getSlotForHand(pEntityLiving.getUsedItemHand()));
                         if ($$6 == 0) {
                             ThrownPlungerEntity $$7 = new ThrownPlungerEntity(pLevel, $$4, pStack);
                             $$7.shootFromRotation($$4, $$4.getXRot(), $$4.getYRot(), 0.0F, 2.5F + (float)$$6 * 0.5F, 1.0F);
@@ -77,7 +80,7 @@ public class PlungerItem extends Item implements Vanishable {
                             }
 
                             pLevel.addFreshEntity($$7);
-                            pLevel.playSound((Player)null, $$7, SoundEvents.TRIDENT_THROW, SoundSource.PLAYERS, 1.0F, 1.0F);
+                            pLevel.playSound((Player)null, $$7, SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS, 1.0F, 1.0F);
                             if (!$$4.getAbilities().instabuild) {
                                 $$4.getInventory().removeItem(pStack);
                             }
@@ -97,7 +100,7 @@ public class PlungerItem extends Item implements Vanishable {
                         $$11 *= $$14 / $$13;
                         $$12 *= $$14 / $$13;
                         $$4.push((double)$$10, (double)$$11, (double)$$12);
-                        $$4.startAutoSpinAttack(20);
+                        $$4.startAutoSpinAttack(20, 8.0F, pStack); // 1.21 adds damage/item; a player's spin hit is still Player#attack, the damage value is unused for players
                         if ($$4.onGround()) {
                             float $$15 = 1.1999999F;
                             $$4.move(MoverType.SELF, new Vec3(0.0, 1.1999999284744263, 0.0));
@@ -105,11 +108,11 @@ public class PlungerItem extends Item implements Vanishable {
 
                         SoundEvent $$18;
                         if ($$6 >= 3) {
-                            $$18 = SoundEvents.TRIDENT_RIPTIDE_3;
+                            $$18 = SoundEvents.TRIDENT_RIPTIDE_3.value();
                         } else if ($$6 == 2) {
-                            $$18 = SoundEvents.TRIDENT_RIPTIDE_2;
+                            $$18 = SoundEvents.TRIDENT_RIPTIDE_2.value();
                         } else {
-                            $$18 = SoundEvents.TRIDENT_RIPTIDE_1;
+                            $$18 = SoundEvents.TRIDENT_RIPTIDE_1.value();
                         }
 
                         pLevel.playSound((Player)null, $$4, $$18, SoundSource.PLAYERS, 1.0F, 1.0F);
@@ -124,7 +127,7 @@ public class PlungerItem extends Item implements Vanishable {
         ItemStack $$3 = pPlayer.getItemInHand(pHand);
         if ($$3.getDamageValue() >= $$3.getMaxDamage() - 1) {
             return InteractionResultHolder.fail($$3);
-        } else if (EnchantmentHelper.getRiptide($$3) > 0 && !IsInPoopOrPoopRain.isInPoopOrPoopRain(pPlayer)) {
+        } else if (EnchantmentLookup.getLevel($$3, Enchantments.RIPTIDE) > 0 && !IsInPoopOrPoopRain.isInPoopOrPoopRain(pPlayer)) {
 //            System.out.println("GOON");
             return InteractionResultHolder.fail($$3);
         } else {
@@ -139,31 +142,40 @@ public class PlungerItem extends Item implements Vanishable {
         list.add(Component.translatable("item.jigsaw_pp.plunger.desc"));
     }
     public boolean hurtEnemy(ItemStack pStack, LivingEntity pTarget, LivingEntity pAttacker) {
-        pStack.hurtAndBreak(1, pAttacker, (p_43414_) -> {
-            p_43414_.broadcastBreakEvent(EquipmentSlot.MAINHAND);
-        });
+        pStack.hurtAndBreak(1, pAttacker, EquipmentSlot.MAINHAND);
         return true;
     }
 
     public boolean mineBlock(ItemStack pStack, Level pLevel, BlockState pState, BlockPos pPos, LivingEntity pEntityLiving) {
         if ((double)pState.getDestroySpeed(pLevel, pPos) != 0.0) {
-            pStack.hurtAndBreak(2, pEntityLiving, (p_43385_) -> {
-                p_43385_.broadcastBreakEvent(EquipmentSlot.MAINHAND);
-            });
+            pStack.hurtAndBreak(2, pEntityLiving, EquipmentSlot.MAINHAND);
         }
 
         return true;
     }
 
-    public Multimap<Attribute, AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot pEquipmentSlot) {
-        return pEquipmentSlot == EquipmentSlot.MAINHAND ? this.defaultModifiers : super.getDefaultAttributeModifiers(pEquipmentSlot);
+    // 1.20.1 per-slot getDefaultAttributeModifiers(EquipmentSlot): main hand -> defaultModifiers (slot group MAINHAND)
+    @Override
+    public ItemAttributeModifiers getDefaultAttributeModifiers(ItemStack stack) {
+        return this.defaultModifiers;
     }
 
     public int getEnchantmentValue() {
         return 1;
     }
+    // 1.20.1 Forge canApplyAtEnchantingTable decided both the table and Enchantment#canEnchant (anvil, /enchant, loot).
+    // NeoForge 1.21 splits that into isPrimaryItemFor (table) and supportsEnchantment (everything else): same rule for both.
     @Override
-    public boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
-        return (enchantment == Enchantments.LOYALTY || enchantment == Enchantments.RIPTIDE || enchantment == Enchantments.MENDING);
+    public boolean isPrimaryItemFor(ItemStack stack, Holder<Enchantment> enchantment) {
+        return canApplyAtEnchantingTable(stack, enchantment);
+    }
+
+    @Override
+    public boolean supportsEnchantment(ItemStack stack, Holder<Enchantment> enchantment) {
+        return canApplyAtEnchantingTable(stack, enchantment);
+    }
+
+    public boolean canApplyAtEnchantingTable(ItemStack stack, Holder<Enchantment> enchantment) {
+        return (enchantment.is(Enchantments.LOYALTY) || enchantment.is(Enchantments.RIPTIDE) || enchantment.is(Enchantments.MENDING));
     }
 }

@@ -13,7 +13,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import net.minecraftforge.network.PlayMessages;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.svisvi.jigsawpp.entity.init.ModEntities;
 import net.svisvi.jigsawpp.item.init.ModItems;
@@ -24,9 +23,7 @@ import java.util.Random;
 
 @OnlyIn(value = Dist.CLIENT, _interface = ItemSupplier.class)
 public class PoopisEntity extends PoopsEntity{
-    public PoopisEntity(PlayMessages.SpawnEntity packet, Level world) {
-        super(ModEntities.POOPIS.get(), world);
-    }
+    // 1.20.1 PlayMessages.SpawnEntity constructor (Forge custom client factory) removed: NeoForge has no such hook
 
     public PoopisEntity(EntityType<? extends PoopisEntity> type, Level world) {
         super(type, world);

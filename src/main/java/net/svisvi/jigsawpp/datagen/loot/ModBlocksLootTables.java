@@ -1,4 +1,5 @@
 package net.svisvi.jigsawpp.datagen.loot;
+import net.minecraft.core.HolderLookup;
 
 import net.minecraft.advancements.critereon.StatePropertiesPredicate;
 import net.minecraft.data.loot.BlockLootSubProvider;
@@ -12,7 +13,8 @@ import net.svisvi.jigsawpp.item.init.ModItems;
 import java.util.Set;
 
 public class ModBlocksLootTables extends BlockLootSubProvider {
-    public ModBlocksLootTables(){super(Set.of(), FeatureFlags.REGISTRY.allFlags());}
+    // 1.20.1 had a no-arg constructor; 1.21 loot providers need the registries (the class is not wired to a data generator, as before)
+    public ModBlocksLootTables(HolderLookup.Provider registries){super(Set.of(), FeatureFlags.REGISTRY.allFlags(), registries);}
     @Override
     protected void generate(){
 

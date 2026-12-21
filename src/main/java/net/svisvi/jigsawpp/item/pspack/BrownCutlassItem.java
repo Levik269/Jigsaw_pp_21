@@ -60,7 +60,7 @@ public class BrownCutlassItem extends SwordItem {
     public boolean hurtEnemy(ItemStack itemstack, LivingEntity entity, LivingEntity sourceentity) {
         boolean retval = super.hurtEnemy(itemstack, entity, sourceentity);
         //drainPoop(entity.level(), entity.getX(), entity.getY(), entity.getZ(), entity, sourceentity);
-        List<MobEffect> all_effects = ImmutableList.copyOf(BuiltInRegistries.MOB_EFFECT.getValues());
+        List<MobEffect> all_effects = ImmutableList.copyOf(BuiltInRegistries.MOB_EFFECT.stream().toList());
         Random rand = new Random();
         MobEffect ef = all_effects.get(rand.nextInt(all_effects.size()));
         MobEffect bad_ef = all_effects.get(rand.nextInt(all_effects.size()));
@@ -70,8 +70,8 @@ public class BrownCutlassItem extends SwordItem {
         for(;bad_ef.isBeneficial();){
             bad_ef = all_effects.get(rand.nextInt(all_effects.size()));
         }
-        entity.addEffect(new MobEffectInstance(bad_ef, rand.nextInt(40, 200), rand.nextInt(2)));
-        sourceentity.addEffect(new MobEffectInstance(ef, rand.nextInt(40, 200), rand.nextInt(2)));
+        entity.addEffect(new MobEffectInstance(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(bad_ef), rand.nextInt(40, 200), rand.nextInt(2)));
+        sourceentity.addEffect(new MobEffectInstance(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(ef), rand.nextInt(40, 200), rand.nextInt(2)));
 
 
         return retval;

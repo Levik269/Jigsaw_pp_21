@@ -1,52 +1,52 @@
 package net.svisvi.jigsawpp.recipe;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.GsonHelper;
-import net.minecraft.world.SimpleContainer;
-import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.PotionItem;
-import net.minecraft.world.item.alchemy.Potion;
-import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
 import net.svisvi.jigsawpp.JigsawPpMod;
-import org.jetbrains.annotations.Nullable;
+import net.svisvi.jigsawpp.procedures.ut.LegacyPotionUtils;
 
-import java.util.ArrayList;
 import java.util.List;
 
-public class PurgenCatalystRecipe implements Recipe<SimpleContainer> {
+public class PurgenCatalystRecipe implements Recipe<ContainerRecipeInput> {
     private final NonNullList<Ingredient> inputItems;
     private final ItemStack output;
-    private final ResourceLocation id;
     private final float purityK; //K stands for K-oefficient
     private final float additionalTimeK;
     private final float malChanceK;
     private final ItemStack potionStack;
+    // the "potionStats" JSON array the potion stack was built from (kept so the recipe can be encoded again)
+    private final List<RecipeCodecs.PotionStat> potionStats;
 
 
-    public PurgenCatalystRecipe(NonNullList<Ingredient> inputItems, ItemStack output, ResourceLocation id,
+    public PurgenCatalystRecipe(NonNullList<Ingredient> inputItems, ItemStack output,
                                 float p_purityK, float p_additionalTimeK, float p_malChanceK, ItemStack p_potion) {
+        this(inputItems, output, p_purityK, p_additionalTimeK, p_malChanceK, p_potion, List.of());
+    }
+
+    private PurgenCatalystRecipe(NonNullList<Ingredient> inputItems, ItemStack output,
+                                 float p_purityK, float p_additionalTimeK, float p_malChanceK, ItemStack p_potion, List<RecipeCodecs.PotionStat> potionStats) {
         this.inputItems = inputItems;
         this.output = output;
-        this.id = id;
         this.purityK = p_purityK;
         this.additionalTimeK = p_additionalTimeK;
         this.malChanceK = p_malChanceK;
         this.potionStack = p_potion;
+        this.potionStats = potionStats;
     }
 
     @Override
-    public boolean matches(SimpleContainer pContainer, Level pLevel) {
+    public boolean matches(ContainerRecipeInput pContainer, Level pLevel) {
         if(pLevel.isClientSide()){
             return false;
         }
@@ -59,7 +59,7 @@ public class PurgenCatalystRecipe implements Recipe<SimpleContainer> {
     }
 
     @Override
-    public ItemStack assemble(SimpleContainer pContainer, RegistryAccess pRegistryAccess) {
+    public ItemStack assemble(ContainerRecipeInput pContainer, HolderLookup.Provider pRegistryAccess) {
         return output.copy();
     }
 
@@ -69,7 +69,7 @@ public class PurgenCatalystRecipe implements Recipe<SimpleContainer> {
     }
 
     @Override
-    public ItemStack getResultItem(RegistryAccess pRegistryAccess) {
+    public ItemStack getResultItem(HolderLookup.Provider pRegistryAccess) {
         return output.copy();
     }
     public float getPurityK(RegistryAccess pRegistryAccess){
@@ -87,12 +87,7 @@ public class PurgenCatalystRecipe implements Recipe<SimpleContainer> {
     }
 
     public List<MobEffectInstance> getEffects(){
-        return PotionUtils.getMobEffects(potionStack);
-    }
-
-    @Override
-    public ResourceLocation getId() {
-        return id;
+        return LegacyPotionUtils.getMobEffects(potionStack);
     }
 
     @Override
@@ -114,57 +109,45 @@ public class PurgenCatalystRecipe implements Recipe<SimpleContainer> {
         public static final Serializer INSTANCE = new Serializer();
         public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(JigsawPpMod.MODID, "purgen_catalyst");
 
+        // JSON as in 1.20.1: "purity", "additionalTime", "malChance" (floats), "result", "ingredients" (first entry), "potionStats"
+        public static final MapCodec<PurgenCatalystRecipe> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                Codec.FLOAT.fieldOf("purity").forGetter(r -> r.purityK),
+                Codec.FLOAT.fieldOf("additionalTime").forGetter(r -> r.additionalTimeK),
+                Codec.FLOAT.fieldOf("malChance").forGetter(r -> r.malChanceK),
+                RecipeCodecs.RESULT.fieldOf("result").forGetter(r -> r.output),
+                RecipeCodecs.ingredients(1).fieldOf("ingredients").forGetter(r -> r.inputItems),
+                RecipeCodecs.POTION_STATS.fieldOf("potionStats").forGetter(r -> r.potionStats)
+        ).apply(i, (purityK, additionalTimeK, malChanceK, output, inputs, potionStats) ->
+                new PurgenCatalystRecipe(inputs, output, purityK, additionalTimeK, malChanceK, ParsePotion.parseFromJson(potionStats), potionStats)));
+
+        // network order of 1.20.1: ingredients, result, purity, additionalTime, malChance, potion stack
+        public static final StreamCodec<RegistryFriendlyByteBuf, PurgenCatalystRecipe> STREAM_CODEC = StreamCodec.of(
+                (pBuffer, pRecipe) -> {
+                    RecipeCodecs.INGREDIENTS_STREAM_CODEC.encode(pBuffer, pRecipe.inputItems);
+                    ItemStack.OPTIONAL_STREAM_CODEC.encode(pBuffer, pRecipe.getResultItem(null));
+                    pBuffer.writeFloat(pRecipe.getPurityK(null));
+                    pBuffer.writeFloat(pRecipe.getAdditionalTimeK(null));
+                    pBuffer.writeFloat(pRecipe.getMalChanceK(null));
+                    ItemStack.OPTIONAL_STREAM_CODEC.encode(pBuffer, pRecipe.getPotionStack());
+                },
+                pBuffer -> {
+                    NonNullList<Ingredient> inputs = RecipeCodecs.INGREDIENTS_STREAM_CODEC.decode(pBuffer);
+                    ItemStack output = ItemStack.OPTIONAL_STREAM_CODEC.decode(pBuffer);
+                    float purityK = pBuffer.readFloat();
+                    float additionalTimeK = pBuffer.readFloat();
+                    float malChanceK = pBuffer.readFloat();
+                    ItemStack potion = ItemStack.OPTIONAL_STREAM_CODEC.decode(pBuffer);
+                    return new PurgenCatalystRecipe(inputs, output, purityK, additionalTimeK, malChanceK, potion);
+                });
+
         @Override
-        public PurgenCatalystRecipe fromJson(ResourceLocation pRecipeId, JsonObject pSerializedRecipe) {
-            //primitives
-            float purityK = pSerializedRecipe.get("purity").getAsFloat();
-            float additionalTimeK = pSerializedRecipe.get("additionalTime").getAsFloat();;
-            float malChanceK = pSerializedRecipe.get("malChance").getAsFloat();;
-
-
-
-
-
-            ItemStack output = ShapedRecipe.itemStackFromJson(GsonHelper.getAsJsonObject(pSerializedRecipe, "result"));
-
-            JsonArray ingredients = GsonHelper.getAsJsonArray(pSerializedRecipe, "ingredients");
-            NonNullList<Ingredient> inputs = NonNullList.withSize(1, Ingredient.EMPTY);
-
-            for(int i = 0; i < inputs.size(); i++) {
-                inputs.set(i, Ingredient.fromJson(ingredients.get(i)));
-            }
-            return new PurgenCatalystRecipe(inputs, output, pRecipeId, purityK, additionalTimeK, malChanceK, ParsePotion.parseFromJson(pSerializedRecipe));
+        public MapCodec<PurgenCatalystRecipe> codec() {
+            return CODEC;
         }
 
         @Override
-        public @Nullable PurgenCatalystRecipe fromNetwork(ResourceLocation pRecipeId, FriendlyByteBuf pBuffer) {
-            NonNullList<Ingredient> inputs = NonNullList.withSize(pBuffer.readInt(), Ingredient.EMPTY);
-
-            for(int i = 0; i < inputs.size(); i++) {
-                inputs.set(i, Ingredient.fromNetwork(pBuffer));
-            }
-            ItemStack output = pBuffer.readItem();
-
-            float purityK = pBuffer.readFloat();
-            float additionalTimeK = pBuffer.readFloat();
-            float malChanceK = pBuffer.readFloat();
-            ItemStack potion = pBuffer.readItem();
-            return new PurgenCatalystRecipe(inputs, output, pRecipeId, purityK, additionalTimeK, malChanceK, potion);
-        }
-
-        @Override
-        public void toNetwork(FriendlyByteBuf pBuffer, PurgenCatalystRecipe pRecipe) {
-            pBuffer.writeInt(pRecipe.inputItems.size());
-
-            for(Ingredient ingredient : pRecipe.getIngredients()) {
-                ingredient.toNetwork(pBuffer);
-            }
-            pBuffer.writeItemStack(pRecipe.getResultItem(null), false);
-            pBuffer.writeFloat(pRecipe.getPurityK(null));
-            pBuffer.writeFloat(pRecipe.getAdditionalTimeK(null));
-            pBuffer.writeFloat(pRecipe.getMalChanceK(null));
-            pBuffer.writeItemStack(pRecipe.getPotionStack(), false);
-
+        public StreamCodec<RegistryFriendlyByteBuf, PurgenCatalystRecipe> streamCodec() {
+            return STREAM_CODEC;
         }
     }
 }

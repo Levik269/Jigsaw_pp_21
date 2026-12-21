@@ -1,11 +1,12 @@
 package net.svisvi.jigsawpp.entity.beaver_zombie;
 
+import net.svisvi.jigsawpp.procedures.ut.LegacyMeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 
 /**
  * BeaverZombieAttackGoal
  */
-public class BeaverZombieAttackGoal extends MeleeAttackGoal {
+public class BeaverZombieAttackGoal extends LegacyMeleeAttackGoal {
   private final BeaverZombieEntity Bzombie;
   private int raiseArmTicks;
 

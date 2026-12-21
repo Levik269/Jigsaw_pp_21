@@ -44,13 +44,13 @@ public class RandomBadEffect extends MobEffect {
 
     @Override
     public void applyInstantenousEffect(Entity source, Entity indirectSource, LivingEntity entity, int amplifier, double health) {
-        List<MobEffect> all_effects = ImmutableList.copyOf(BuiltInRegistries.MOB_EFFECT.getValues());
+        List<MobEffect> all_effects = ImmutableList.copyOf(BuiltInRegistries.MOB_EFFECT.stream().toList());
         Random rand = new Random();
         MobEffect ef = all_effects.get(rand.nextInt(all_effects.size()));
         for(;ef.isBeneficial() || ef.equals(ModEffects.PURGATIVE.get());){
             ef = all_effects.get(rand.nextInt(all_effects.size()));
         }
-        entity.addEffect(new MobEffectInstance(ef, (int)health, amplifier));
+        entity.addEffect(new MobEffectInstance(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(ef), (int)health, amplifier));
     }
 
         @Override

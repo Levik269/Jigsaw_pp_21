@@ -4,6 +4,8 @@ import net.svisvi.jigsawpp.init.ModDataComponents;
 import com.google.common.collect.ImmutableList;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.effect.MobEffect;
@@ -12,7 +14,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.alchemy.Potion;
-import net.minecraft.world.item.alchemy.PotionUtils;
+import net.svisvi.jigsawpp.procedures.ut.LegacyPotionUtils;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -47,15 +49,15 @@ public class PurgenPiluleBuilder {
 
     public static List<MobEffect> mediumEffects = new ArrayList<MobEffect>();
     static{
-        mediumEffects.add(MobEffects.BLINDNESS);
-        mediumEffects.add(MobEffects.CONFUSION);
-        mediumEffects.add(MobEffects.DARKNESS);
-        mediumEffects.add(MobEffects.DIG_SLOWDOWN);
-        mediumEffects.add(MobEffects.GLOWING);
-        mediumEffects.add(MobEffects.HUNGER);
-        mediumEffects.add(MobEffects.INVISIBILITY);
-        mediumEffects.add(MobEffects.MOVEMENT_SLOWDOWN);
-        mediumEffects.add(MobEffects.WEAKNESS);
+        mediumEffects.add(MobEffects.BLINDNESS.value());
+        mediumEffects.add(MobEffects.CONFUSION.value());
+        mediumEffects.add(MobEffects.DARKNESS.value());
+        mediumEffects.add(MobEffects.DIG_SLOWDOWN.value());
+        mediumEffects.add(MobEffects.GLOWING.value());
+        mediumEffects.add(MobEffects.HUNGER.value());
+        mediumEffects.add(MobEffects.INVISIBILITY.value());
+        mediumEffects.add(MobEffects.MOVEMENT_SLOWDOWN.value());
+        mediumEffects.add(MobEffects.WEAKNESS.value());
     }
     public static ItemStack build_main(Optional<PurgenFactoryRecipe> o_recipe, ItemStack food1, ItemStack food2, ItemStack catalyst, Level level, BlockPos pos, BlockState state){
         return buildFromPurity_5(buildFromCatalyst_2(buildFromRandom_4(buildFromWorld_3(
@@ -70,7 +72,7 @@ public class PurgenPiluleBuilder {
         ItemStack output_stack = recipe.getResultItem(null);
         AbstractPiluleItem.setDurationBuff(recipe.getAdditionalTime(null), output_stack);
         AbstractPiluleItem.setPurity(recipe.getPurity(null), output_stack);
-        PotionUtils.setCustomEffects(output_stack, recipe.getEffects());
+        LegacyPotionUtils.setCustomEffects(output_stack, recipe.getEffects());
         return output_stack;
     }
 
@@ -80,24 +82,24 @@ public class PurgenPiluleBuilder {
         int purity = purgen_stack.getOrDefault(ModDataComponents.PURITY, 0);
         List<MobEffectInstance> efs = new ArrayList<MobEffectInstance>();
 
-        float multiplication = food1.getItem().getFoodProperties().getNutrition() /4f
-                + food1.getItem().getFoodProperties().getNutrition() / 2f * (food1.getItem().getFoodProperties().getSaturationModifier() / 1.2f);
+        float multiplication = itemFood(food1).nutrition() /4f
+                + itemFood(food1).nutrition() / 2f * (saturationModifier(itemFood(food1)) / 1.2f);
         multiplication*=1.5;
 
         dur_buff += (int) multiplication / 2;
         purity *= multiplication / 9;
 
 
-        if (food1.getItem().getFoodProperties().getEffects() != null) {
-            for (Pair<MobEffectInstance, Float> pair : food1.getItem().getFoodProperties().getEffects()) {
-                efs.add(pair.getFirst());
+        if (itemFood(food1).effects() != null) {
+            for (FoodProperties.PossibleEffect pair : itemFood(food1).effects()) {
+                efs.add(pair.effect());
             }
 
         }
 
         if (food2 != ItemStack.EMPTY) {
-            multiplication = food2.getItem().getFoodProperties().getNutrition() /4f
-                    + food2.getItem().getFoodProperties().getNutrition() /2f * food2.getItem().getFoodProperties().getSaturationModifier() /1.2f;
+            multiplication = itemFood(food2).nutrition() /4f
+                    + itemFood(food2).nutrition() /2f * saturationModifier(itemFood(food2)) /1.2f;
             multiplication*=1.5;
 
             dur_buff += (int) multiplication / 2;
@@ -108,9 +110,9 @@ public class PurgenPiluleBuilder {
                 purity /= 9;
             }
 
-            if (food2.getItem().getFoodProperties().getEffects() != null) {
-                for (Pair<MobEffectInstance, Float> pair : food2.getItem().getFoodProperties().getEffects()) {
-                    efs.add(pair.getFirst());
+            if (itemFood(food2).effects() != null) {
+                for (FoodProperties.PossibleEffect pair : itemFood(food2).effects()) {
+                    efs.add(pair.effect());
                 }
 
             }
@@ -119,9 +121,22 @@ public class PurgenPiluleBuilder {
         }
         AbstractPiluleItem.setDurationBuff((int) dur_buff, purgen_stack);
         AbstractPiluleItem.setPurity((int) (purity /2), purgen_stack);
-        PotionUtils.setCustomEffects(purgen_stack, efs);
+        LegacyPotionUtils.setCustomEffects(purgen_stack, efs);
         return purgen_stack;
 
+    }
+
+    // 1.20.1 Item#getFoodProperties(): the item's own food (default components in 1.21)
+    private static FoodProperties itemFood(ItemStack food) {
+        return food.getItem().components().get(DataComponents.FOOD);
+    }
+
+    /*
+     * 1.20.1 FoodProperties#getSaturationModifier. 1.21 only stores saturation = nutrition * modifier * 2, so the
+     * modifier is recovered from it (it is only ever multiplied by nutrition here; nutrition 0 gives 0 either way).
+     */
+    private static float saturationModifier(FoodProperties food) {
+        return food.nutrition() == 0 ? 0f : food.saturation() / (food.nutrition() * 2.0F);
     }
 
     public static ItemStack buildFromCatalyst_2(ItemStack purgen_stack, ItemStack catalyst, Level level) {
@@ -145,7 +160,7 @@ public class PurgenPiluleBuilder {
         AbstractPiluleItem.setDurationBuff((int) dur_buff, purgen_stack);
         AbstractPiluleItem.setPurity((int) purity, purgen_stack);
         if (efs != null) {
-            PotionUtils.setCustomEffects(purgen_stack, efs);
+            LegacyPotionUtils.setCustomEffects(purgen_stack, efs);
         }
         //System.out.println(purgen_stack);
         return purgen_stack;
@@ -194,7 +209,7 @@ public class PurgenPiluleBuilder {
         }
         //System.out.println(purity);
         //upgraded pilule
-        List<MobEffectInstance> previous_list = PotionUtils.getCustomEffects(purgen_stack);
+        List<MobEffectInstance> previous_list = LegacyPotionUtils.getCustomEffects(purgen_stack);
 
         if (purity > 100){
             retStack = purgen_stack;
@@ -204,15 +219,15 @@ public class PurgenPiluleBuilder {
             retStack = new ItemStack(ModItems.ADVANCED_PURGEN_PILULE.get());
             AbstractPiluleItem.setPurity(purgen_stack.getOrDefault(ModDataComponents.PURITY, 0), retStack);
             AbstractPiluleItem.setDurationBuff(purgen_stack.getOrDefault(ModDataComponents.DURATION_BUFF, 0) + (int)((((purity+1%7) * (purity+1/10))*random.nextInt(purity+1/8))/100), retStack);
-            PotionUtils.setCustomEffects(retStack, concatEffectsLists(effectsFromPurity(purgen_stack.getOrDefault(ModDataComponents.PURITY, 0), 200+ purgen_stack.getOrDefault(ModDataComponents.DURATION_BUFF, 0)), previous_list));
+            LegacyPotionUtils.setCustomEffects(retStack, concatEffectsLists(effectsFromPurity(purgen_stack.getOrDefault(ModDataComponents.PURITY, 0), 200+ purgen_stack.getOrDefault(ModDataComponents.DURATION_BUFF, 0)), previous_list));
         } else if (purity >= 90){
             retStack = new ItemStack(ModItems.CRYSTAL_PURGEN_PILULE.get());
             AbstractPiluleItem.setPurity(purgen_stack.getOrDefault(ModDataComponents.PURITY, 0), retStack);
             AbstractPiluleItem.setDurationBuff(purgen_stack.getOrDefault(ModDataComponents.DURATION_BUFF, 0) + (int)((((purity+1%7) * (purity+1/10))*random.nextInt(purity+1/8))/100), retStack);
-            PotionUtils.setCustomEffects(retStack, concatEffectsLists(effectsFromPurity(purgen_stack.getOrDefault(ModDataComponents.PURITY, 0), 200+ purgen_stack.getOrDefault(ModDataComponents.DURATION_BUFF, 0)), previous_list));
+            LegacyPotionUtils.setCustomEffects(retStack, concatEffectsLists(effectsFromPurity(purgen_stack.getOrDefault(ModDataComponents.PURITY, 0), 200+ purgen_stack.getOrDefault(ModDataComponents.DURATION_BUFF, 0)), previous_list));
         } else {
             retStack = purgen_stack;
-            PotionUtils.setCustomEffects(retStack, concatEffectsLists(effectsFromPurity(purgen_stack.getOrDefault(ModDataComponents.PURITY, 0), 200+ purgen_stack.getOrDefault(ModDataComponents.DURATION_BUFF, 0)), previous_list));
+            LegacyPotionUtils.setCustomEffects(retStack, concatEffectsLists(effectsFromPurity(purgen_stack.getOrDefault(ModDataComponents.PURITY, 0), 200+ purgen_stack.getOrDefault(ModDataComponents.DURATION_BUFF, 0)), previous_list));
         }
 
 
@@ -260,7 +275,7 @@ public class PurgenPiluleBuilder {
 
 
         List<MobEffectInstance> effects = new ArrayList<MobEffectInstance>();
-        List<MobEffect> all_effects = ImmutableList.copyOf(BuiltInRegistries.MOB_EFFECT.getValues());
+        List<MobEffect> all_effects = ImmutableList.copyOf(BuiltInRegistries.MOB_EFFECT.stream().toList());
         Random random = new Random();
         if (purity >= 0 && purity < 20){
             for (int i = 0; i < Math.ceil(purity%5f + 1f); i++){
@@ -269,7 +284,7 @@ public class PurgenPiluleBuilder {
                     ef = all_effects.get(random.nextInt(all_effects.size()));
                 }
 
-                MobEffectInstance mef = new MobEffectInstance(ef, checkedNextInt(random, duration * 10, purity)*3, random.nextInt((Math.abs((int)Math.ceil((21 - purity)/4))+1)));
+                MobEffectInstance mef = new MobEffectInstance(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(ef), checkedNextInt(random, duration * 10, purity)*3, random.nextInt((Math.abs((int)Math.ceil((21 - purity)/4))+1)));
                 effects.add(mef);
             }
 
@@ -280,7 +295,7 @@ public class PurgenPiluleBuilder {
                     ef = all_effects.get(random.nextInt(all_effects.size()));
                 }
 
-                MobEffectInstance mef = new MobEffectInstance(ef, checkedNextInt(random, duration * 24, purity)*3, random.nextInt((Math.abs((int)Math.ceil((40 - purity)/5))+1)));
+                MobEffectInstance mef = new MobEffectInstance(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(ef), checkedNextInt(random, duration * 24, purity)*3, random.nextInt((Math.abs((int)Math.ceil((40 - purity)/5))+1)));
                 effects.add(mef);
             }
 
@@ -291,7 +306,7 @@ public class PurgenPiluleBuilder {
                     ef = all_effects.get(random.nextInt(all_effects.size()));
                 }
 
-                MobEffectInstance mef = new MobEffectInstance(ef, checkedNextInt(random, duration * 24, purity)*3, random.nextInt((Math.abs((int)Math.ceil((60 - purity)/5))+1)));
+                MobEffectInstance mef = new MobEffectInstance(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(ef), checkedNextInt(random, duration * 24, purity)*3, random.nextInt((Math.abs((int)Math.ceil((60 - purity)/5))+1)));
                 effects.add(mef);
             }
 
@@ -306,7 +321,7 @@ public class PurgenPiluleBuilder {
                     ef = all_effects.get(random.nextInt(all_effects.size()));
                 }
 
-                MobEffectInstance mef = new MobEffectInstance(ef, checkedNextInt(random, duration * 24, purity)*3, random.nextInt((Math.abs((int)Math.ceil((101 - purity)/4))+1)));
+                MobEffectInstance mef = new MobEffectInstance(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(ef), checkedNextInt(random, duration * 24, purity)*3, random.nextInt((Math.abs((int)Math.ceil((101 - purity)/4))+1)));
                 effects.add(mef);
             }
         }

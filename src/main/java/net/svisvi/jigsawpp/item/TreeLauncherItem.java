@@ -110,7 +110,7 @@ public class TreeLauncherItem extends Item implements CustomArmPoseItem {
         ItemStack itemstack = pPlayer.getItemInHand(pHand);
         //boolean flag = !pPlayer.getProjectile(itemstack).isEmpty();
 
-        InteractionResultHolder<ItemStack> ret = net.minecraftforge.event.EventHooks.onArrowNock(itemstack, pLevel, pPlayer, pHand, true);
+        InteractionResultHolder<ItemStack> ret = net.neoforged.neoforge.event.EventHooks.onArrowNock(itemstack, pLevel, pPlayer, pHand, true);
         if (ret != null) return ret;
 
         pPlayer.startUsingItem(pHand);

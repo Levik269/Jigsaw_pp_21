@@ -131,7 +131,7 @@ public class AbstractGasBottleItem extends Item {
     public InteractionResultHolder<ItemStack> use(Level pLevel, Player pPlayer, InteractionHand pUsedHand) {
         ItemStack itemstack = pPlayer.getItemInHand(pUsedHand);
         BlockHitResult blockhitresult = getPlayerPOVHitResult(pLevel, pPlayer, ClipContext.Fluid.ANY);
-        InteractionResultHolder<ItemStack> ret = net.minecraftforge.event.EventHooks.onBucketUse(pPlayer, pLevel, itemstack, blockhitresult);
+        InteractionResultHolder<ItemStack> ret = null; // 1.20.1 ForgeEventFactory.onBucketUse (FillBucketEvent): removed in NeoForge 21, no listener can change the result
         if (ret != null) return ret;
         if (blockhitresult.getType() == HitResult.Type.MISS) {
             return InteractionResultHolder.pass(itemstack);

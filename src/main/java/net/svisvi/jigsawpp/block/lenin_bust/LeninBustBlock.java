@@ -1,5 +1,8 @@
 package net.svisvi.jigsawpp.block.lenin_bust;
 
+import net.svisvi.jigsawpp.procedures.ut.LegacyBlockUse;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -94,7 +97,12 @@ public class LeninBustBlock extends BeehiveBlock {
         }
 
     }
+    // 1.20.1 Block#use -> useItemOn (same calls: each hand, empty hand included); body kept in use(...) below
     @Override
+    protected ItemInteractionResult useItemOn(ItemStack pStack, BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer, InteractionHand pHand, BlockHitResult pHit) {
+        return LegacyBlockUse.toItemInteractionResult(this.use(pState, pLevel, pPos, pPlayer, pHand, pHit));
+    }
+
     public InteractionResult use(BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer, InteractionHand pHand, BlockHitResult pHit) {
         ItemStack itemstack = pPlayer.getItemInHand(pHand);
         int i = (Integer)pState.getValue(HONEY_LEVEL);
@@ -104,9 +112,7 @@ public class LeninBustBlock extends BeehiveBlock {
             if (itemstack.canPerformAction(ItemAbilities.SHEARS_HARVEST)) {
                 pLevel.playSound(pPlayer, pPlayer.getX(), pPlayer.getY(), pPlayer.getZ(), SoundEvents.BEEHIVE_SHEAR, SoundSource.BLOCKS, 1.0F, 1.0F);
                 dropHoneycomb(pLevel, pPos);
-                itemstack.hurtAndBreak(1, pPlayer, (p_49571_) -> {
-                    p_49571_.broadcastBreakEvent(pHand);
-                });
+                itemstack.hurtAndBreak(1, pPlayer, LivingEntity.getSlotForHand(pHand));
                 flag = true;
                 pLevel.gameEvent(pPlayer, GameEvent.SHEAR, pPos);
             } else if (itemstack.is(Items.GLASS_BOTTLE)) {
@@ -140,7 +146,7 @@ public class LeninBustBlock extends BeehiveBlock {
 
             return InteractionResult.sidedSuccess(pLevel.isClientSide);
         } else {
-            return super.use(pState, pLevel, pPos, pPlayer, pHand, pHit);
+            return LegacyBlockUse.fromItemInteractionResult(super.useItemOn(pPlayer.getItemInHand(pHand), pState, pLevel, pPos, pPlayer, pHand, pHit));
         }
     }
 

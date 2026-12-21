@@ -1,4 +1,6 @@
 package net.svisvi.jigsawpp.entity.plunger;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.svisvi.jigsawpp.procedures.ut.EnchantmentLookup;
 
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -40,10 +42,10 @@ public class ThrownPlungerEntity extends AbstractArrow {
     }
 
     public ThrownPlungerEntity(Level pLevel, LivingEntity pShooter, ItemStack pStack) {
-        super(ModEntities.THROWN_PLUNGER.get(), pShooter, pLevel);
+        super(ModEntities.THROWN_PLUNGER.get(), pShooter, pLevel, pStack, null);
         this.tridentItem = new ItemStack(ModItems.PLUNGER.get());
         this.tridentItem = pStack.copy();
-        this.entityData.set(ID_LOYALTY, (byte)EnchantmentHelper.getLoyalty(pStack));
+        this.entityData.set(ID_LOYALTY, (byte)EnchantmentLookup.getLevel(pStack, Enchantments.LOYALTY)); // 1.20.1 EnchantmentHelper.getLoyalty
         this.entityData.set(ID_FOIL, pStack.hasFoil());
     }
 
@@ -101,6 +103,12 @@ public class ThrownPlungerEntity extends AbstractArrow {
         return this.tridentItem.copy();
     }
 
+    // 1.21: AbstractArrow keeps a pickup stack; the plunger itself, like the tridentItem default above
+    @Override
+    protected ItemStack getDefaultPickupItem() {
+        return new ItemStack(ModItems.PLUNGER.get());
+    }
+
     public boolean isFoil() {
         return (Boolean)this.entityData.get(ID_FOIL);
     }
@@ -113,12 +121,13 @@ public class ThrownPlungerEntity extends AbstractArrow {
     protected void onHitEntity(EntityHitResult pResult) {
         Entity $$1 = pResult.getEntity();
         float $$2 = 5.0F;
-        if ($$1 instanceof LivingEntity $$3) {
-            $$2 += EnchantmentHelper.getDamageBonus(this.tridentItem, $$3.getMobType());
-        }
-
         Entity $$4 = this.getOwner();
         DamageSource $$5 = this.damageSources().trident(this, (Entity)($$4 == null ? this : $$4));
+        // 1.20.1: += EnchantmentHelper.getDamageBonus(item, mobType); since 1.21 enchantment damage is data-driven (modifyDamage)
+        if ($$1 instanceof LivingEntity $$3 && this.level() instanceof ServerLevel serverLevel) {
+            $$2 = EnchantmentHelper.modifyDamage(serverLevel, this.tridentItem, $$3, $$5, $$2);
+        }
+
         this.dealtDamage = true;
         SoundEvent $$6 = SoundEvents.TRIDENT_HIT;
         if ($$1.hurt($$5, $$2)) {
@@ -128,9 +137,9 @@ public class ThrownPlungerEntity extends AbstractArrow {
 
             if ($$1 instanceof LivingEntity) {
                 LivingEntity $$7 = (LivingEntity)$$1;
-                if ($$4 instanceof LivingEntity) {
-                    EnchantmentHelper.doPostHurtEffects($$7, $$4);
-                    EnchantmentHelper.doPostDamageEffects((LivingEntity)$$4, $$7);
+                if ($$4 instanceof LivingEntity && this.level() instanceof ServerLevel serverLevel) {
+                    // 1.20.1 doPostHurtEffects + doPostDamageEffects -> one data-driven post-attack pass in 1.21
+                    EnchantmentHelper.doPostAttackEffectsWithItemSource(serverLevel, $$7, $$5, this.tridentItem);
                 }
 
                 this.doPostHurtEffects($$7);
@@ -147,7 +156,7 @@ public class ThrownPlungerEntity extends AbstractArrow {
                     $$10.moveTo(Vec3.atBottomCenterOf($$9));
                     $$10.setCause($$4 instanceof ServerPlayer ? (ServerPlayer)$$4 : null);
                     this.level().addFreshEntity($$10);
-                    $$6 = SoundEvents.TRIDENT_THUNDER;
+                    $$6 = SoundEvents.TRIDENT_THUNDER.value();
                     $$8 = 5.0F;
                 }
             }
@@ -157,7 +166,7 @@ public class ThrownPlungerEntity extends AbstractArrow {
     }
 
     public boolean isChanneling() {
-        return EnchantmentHelper.hasChanneling(this.tridentItem);
+        return EnchantmentLookup.getLevel(this.tridentItem, Enchantments.CHANNELING) > 0; // 1.20.1 EnchantmentHelper.hasChanneling
     }
 
     protected boolean tryPickup(Player pPlayer) {
@@ -178,16 +187,16 @@ public class ThrownPlungerEntity extends AbstractArrow {
     public void readAdditionalSaveData(CompoundTag pCompound) {
         super.readAdditionalSaveData(pCompound);
         if (pCompound.contains("Trident", 10)) {
-            this.tridentItem = ItemStack.of(pCompound.getCompound("Trident"));
+            this.tridentItem = ItemStack.parseOptional(this.registryAccess(), pCompound.getCompound("Trident"));
         }
 
         this.dealtDamage = pCompound.getBoolean("DealtDamage");
-        this.entityData.set(ID_LOYALTY, (byte)EnchantmentHelper.getLoyalty(this.tridentItem));
+        this.entityData.set(ID_LOYALTY, (byte)EnchantmentLookup.getLevel(this.tridentItem, Enchantments.LOYALTY));
     }
 
     public void addAdditionalSaveData(CompoundTag pCompound) {
         super.addAdditionalSaveData(pCompound);
-        pCompound.put("Trident", this.tridentItem.save(new CompoundTag()));
+        pCompound.put("Trident", this.tridentItem.saveOptional(this.registryAccess()));
         pCompound.putBoolean("DealtDamage", this.dealtDamage);
     }
 

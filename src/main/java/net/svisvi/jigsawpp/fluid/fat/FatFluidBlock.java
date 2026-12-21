@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.neoforge.common.NeoForge;
-import net.minecraftforge.event.TickEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.svisvi.jigsawpp.block.init.ModBlocks;
@@ -29,7 +29,7 @@ import net.svisvi.jigsawpp.fluid.init.ModFluids;
 
 public class FatFluidBlock extends LiquidBlock {
     public FatFluidBlock() {
-        super(() -> ModFluids.FAT.get(), Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(100f).noCollission().noLootTable().liquid().pushReaction(PushReaction.DESTROY).sound(SoundType.EMPTY).replaceable());
+        super(ModFluids.FAT.get(), Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(100f).noCollission().noLootTable().liquid().pushReaction(PushReaction.DESTROY).sound(SoundType.EMPTY).replaceable());
     }
     @Override
     public int getFlammability(BlockState state, BlockGetter world, BlockPos pos, Direction face) {
@@ -50,7 +50,7 @@ public class FatFluidBlock extends LiquidBlock {
     @Override
     public void entityInside(BlockState blockstate, Level world, BlockPos pos, Entity entity) {
         super.entityInside(blockstate, world, pos, entity);
-        entity.setSecondsOnFire(10);
+        entity.igniteForSeconds(10);
 
     }
 
@@ -81,8 +81,8 @@ public class FatFluidBlock extends LiquidBlock {
                 }
 
                 @SubscribeEvent
-                public void tick(TickEvent.ServerTickEvent event) {
-                    if (event.phase == TickEvent.Phase.END) {
+                public void tick(ServerTickEvent.Post event) { // 1.20.1: TickEvent.ServerTickEvent, phase END
+                    {
                         this.ticks += 1;
                         if (this.ticks >= this.waitTicks)
                             run();

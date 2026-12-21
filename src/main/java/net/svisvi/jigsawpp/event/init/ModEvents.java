@@ -8,6 +8,7 @@ import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
+import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.Mod;
 import net.svisvi.jigsawpp.JigsawPpMod;
@@ -24,21 +25,21 @@ public class ModEvents {
 //        event.put(ModEntities.MOSS_ELEPHANT.get(), MossElephantEntity.createAttributes());
 //    }
     @SubscribeEvent
-    public static void entitySpawnRestriction(SpawnPlacementRegisterEvent event){
-        event.register(ModEntities.MOSS_ELEPHANT.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                Animal::checkAnimalSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);
+    public static void entitySpawnRestriction(RegisterSpawnPlacementsEvent event){ // 1.20.1 SpawnPlacementRegisterEvent
+        event.register(ModEntities.MOSS_ELEPHANT.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                Animal::checkAnimalSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
 
-        event.register(ModEntities.BLABBIT.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                BlabbitEntity::init, SpawnPlacementRegisterEvent.Operation.REPLACE);
+        event.register(ModEntities.BLABBIT.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                BlabbitEntity::init, RegisterSpawnPlacementsEvent.Operation.REPLACE);
 
-        event.register(ModEntities.STONE_BEAVER.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                StoneBeaverEntity::init, SpawnPlacementRegisterEvent.Operation.REPLACE);
+        event.register(ModEntities.STONE_BEAVER.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                StoneBeaverEntity::init, RegisterSpawnPlacementsEvent.Operation.REPLACE);
 
-        event.register(ModEntities.ZOMBIE_BEAVER_SPAWNER.get(),SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                BeaverZombieSpawner::init, SpawnPlacementRegisterEvent.Operation.REPLACE);
+        event.register(ModEntities.ZOMBIE_BEAVER_SPAWNER.get(),SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                BeaverZombieSpawner::init, RegisterSpawnPlacementsEvent.Operation.REPLACE);
 
-        event.register(ModEntities.GENTLEMAN_WATCHING.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                GentleManWatchingEntity::init, SpawnPlacementRegisterEvent.Operation.REPLACE);
+        event.register(ModEntities.GENTLEMAN_WATCHING.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                GentleManWatchingEntity::init, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         
     }
 

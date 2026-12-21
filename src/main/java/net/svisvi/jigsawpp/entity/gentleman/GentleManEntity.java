@@ -1,5 +1,7 @@
 package net.svisvi.jigsawpp.entity.gentleman;
+import net.minecraft.core.HolderLookup;
 
+import net.minecraft.server.level.ServerEntity;
 
 import javax.annotation.Nullable;
 
@@ -20,7 +22,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -34,8 +35,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.network.NetworkHooks;
-import net.minecraftforge.network.PlayMessages;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.svisvi.jigsawpp.entity.emitters.BrownHoleGasEmitterEntity;
 import net.svisvi.jigsawpp.entity.emitters.PoopGasEmitterEntity;
@@ -57,9 +56,7 @@ public class GentleManEntity extends Monster{
             BossBarColor.RED,
             BossBarOverlay.NOTCHED_10);
 
-    public GentleManEntity(PlayMessages.SpawnEntity packet, Level world) {
-        this(ModEntities.GENTLEMAN.get(), world);
-    }
+    // 1.20.1 PlayMessages.SpawnEntity constructor (Forge custom client factory) removed: NeoForge has no such hook
 
     public GentleManEntity(EntityType<? extends Monster> type, Level world) {
         super(type, world);
@@ -68,14 +65,12 @@ public class GentleManEntity extends Monster{
     }
 
     @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return NetworkHooks.getEntitySpawningPacket(this);
+    public Packet<ClientGamePacketListener> getAddEntityPacket(ServerEntity serverEntity) {
+        // 1.20.1: NetworkHooks.getEntitySpawningPacket(this) / vanilla packet; NeoForge 1.21 sends the extra spawn data itself
+        return super.getAddEntityPacket(serverEntity);
     }
 
-    @Override
-    public MobType getMobType() {
-        return MobType.UNDEFINED;
-    }
+    // 1.20.1 getMobType() = MobType.UNDEFINED (the default). MobType was removed in 1.20.5; no tag needed
 
     @Override
     public void playStepSound(BlockPos pos, BlockState blockIn) {
@@ -89,8 +84,8 @@ public class GentleManEntity extends Monster{
 
                 
     @Override
-    public void onAddedToWorld() {
-        super.onAddedToWorld();
+    public void onAddedToLevel() { // 1.20.1 Forge onAddedToWorld
+        super.onAddedToLevel();
 
         if (!this.level().isClientSide()) {
             MinecraftServer server = this.level().getServer();
@@ -151,7 +146,7 @@ public class GentleManEntity extends Monster{
     }
 
     @Override
-    public CompoundTag serializeNBT() {
+    public CompoundTag serializeNBT(HolderLookup.Provider provider) { // 1.20.1 IForgeEntity#serializeNBT()
         CompoundTag pCompoundTag = new CompoundTag();
         return pCompoundTag;
     }
@@ -194,7 +189,7 @@ public class GentleManEntity extends Monster{
 
 
     @Override
-    public boolean canBeLeashed(Player pPlayer) {
+    public boolean canBeLeashed() { // 1.20.1 canBeLeashed(Player); the player was not used
         return !this.isLeashed();
     }
 

@@ -34,7 +34,8 @@ import java.util.Iterator;
 @EventBusSubscriber
 public class PigkaxeRecipe {
     @SubscribeEvent
-    public static void onEntityAttacked(LivingAttackEvent event) {
+    // 1.20.1 LivingAttackEvent (first thing in hurt) -> LivingIncomingDamageEvent (start of hurt, before i-frames and armor)
+    public static void onEntityAttacked(LivingIncomingDamageEvent event) {
         if (event != null && event.getEntity() != null) {
             execute(event, event.getEntity(), event.getSource().getEntity());
         }

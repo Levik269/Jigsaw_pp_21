@@ -1,5 +1,8 @@
 package net.svisvi.jigsawpp.item.pspack;
 
+import net.minecraft.world.level.block.Block;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -31,8 +34,9 @@ public class BeaverStaffHoneyItem extends BeaverStaffItem {
                 return 1f;
             }
 
-            public int getLevel() {
-                return 1;
+            // 1.20.1: getLevel() = 1; Forge 1.20.1 treated an unsorted tier by vanilla level rules
+            public TagKey<Block> getIncorrectBlocksForDrops() {
+            	return BlockTags.INCORRECT_FOR_STONE_TOOL;
             }
 
             public int getEnchantmentValue() {

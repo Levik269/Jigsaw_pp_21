@@ -1,4 +1,5 @@
 package net.svisvi.jigsawpp.event;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 
 import net.svisvi.jigsawpp.init.ModDataComponents;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -8,8 +9,7 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.bus.api.Event;
-import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
-import net.minecraftforge.event.TickEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 import net.minecraft.world.level.LevelAccessor;
@@ -24,7 +24,9 @@ import javax.annotation.Nullable;
 @EventBusSubscriber
 public class EntityHurtWithBeaverKnife {
     @SubscribeEvent
-    public static void onEntityAttacked(LivingHurtEvent event) {
+    // 1.20.1 LivingHurtEvent (start of actuallyHurt, after invulnerability frames, before armor) -> LivingDamageEvent.Pre
+    // (inside actuallyHurt, same i-frame rules; after armor, the handler does not read the amount)
+    public static void onEntityAttacked(LivingDamageEvent.Pre event) {
         if (event != null && event.getEntity() != null) {
             execute(event, event.getEntity().level(), event.getEntity(), event.getSource().getEntity());
         }
@@ -56,8 +58,8 @@ public class EntityHurtWithBeaverKnife {
                     }
 
                     @SubscribeEvent
-                    public void tick(TickEvent.ServerTickEvent event) {
-                        if (event.phase == TickEvent.Phase.END) {
+                    public void tick(ServerTickEvent.Post event) { // 1.20.1: TickEvent.ServerTickEvent, phase END
+                        {
                             this.ticks += 1;
                             if (this.ticks >= this.waitTicks)
                                 run();

@@ -1,5 +1,6 @@
 package net.svisvi.jigsawpp.item;
 
+import net.minecraft.core.component.DataComponents;
 import net.svisvi.jigsawpp.procedures.ut.LegacyItemHurt;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.tags.BlockTags;
@@ -121,9 +122,9 @@ public class PigkaxeItem extends PickaxeItem {
         entity.gameEvent(GameEvent.EAT);
             if (entity instanceof Player) {
                 ((Player) entity).getCooldowns().addCooldown(this, 30);
-                if ((entity instanceof Player _plr ? _plr.getFoodData().getFoodLevel() : 0) + ModItems.PIGKAXE.get().getFoodProperties().getNutrition() <= 20) {
+                if ((entity instanceof Player _plr ? _plr.getFoodData().getFoodLevel() : 0) + ModItems.PIGKAXE.get().components().get(DataComponents.FOOD).nutrition() <= 20) {
                     if (entity instanceof Player _player)
-                        _player.getFoodData().setFoodLevel(((entity instanceof Player _plr ? _plr.getFoodData().getFoodLevel() : 0) + ModItems.PIGKAXE.get().getFoodProperties().getNutrition()));
+                        _player.getFoodData().setFoodLevel(((entity instanceof Player _plr ? _plr.getFoodData().getFoodLevel() : 0) + ModItems.PIGKAXE.get().components().get(DataComponents.FOOD).nutrition()));
                 }
             }
 

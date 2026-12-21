@@ -1,4 +1,6 @@
 package net.svisvi.jigsawpp.entity.moss_elephant;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.entity.SpawnPlacementTypes;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -54,8 +56,15 @@ public class MossElephantEntity extends Animal {
     private static final Set<ResourceLocation> SPAWN_BIOMES = Set.of(ResourceLocation.withDefaultNamespace("beach"), ResourceLocation.withDefaultNamespace("swamp"));
 
     private int craftingCooldown = 0;
+    // Never called (as in 1.20.1); spawn placement is registered in ModEvents. SpawnPlacements.Type -> SpawnPlacementTypes in 1.20.5
     public static void init() {
-        SpawnPlacements.register(ModEntities.MOSS_ELEPHANT.get(), SpawnPlacements.Type.NO_RESTRICTIONS, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mob::checkMobSpawnRules);
+        SpawnPlacements.register(ModEntities.MOSS_ELEPHANT.get(), SpawnPlacementTypes.NO_RESTRICTIONS, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mob::checkMobSpawnRules);
+    }
+
+    // 1.20.1 Animal#isFood had a default (wheat) that this class used; abstract since 1.20.5
+    @Override
+    public boolean isFood(ItemStack stack) {
+        return stack.is(Items.WHEAT);
     }
 
 
@@ -111,10 +120,7 @@ public class MossElephantEntity extends Animal {
                 ;
     }
 
-    @Override
-    public MobType getMobType() {
-        return MobType.UNDEFINED;
-    }
+    // 1.20.1 getMobType() = MobType.UNDEFINED (the default). MobType was removed in 1.20.5; no tag needed
 
     @Nullable
     @Override
@@ -277,7 +283,7 @@ public class MossElephantEntity extends Animal {
 //        }
         inventory.setItem(0, itemStack);
 
-        return this.level().getRecipeManager().getRecipeFor(ElephantingRecipe.Type.INSTANCE, inventory, this.level());
+        return this.level().getRecipeManager().getRecipeFor(ElephantingRecipe.Type.INSTANCE, new net.svisvi.jigsawpp.recipe.ContainerRecipeInput(inventory), this.level()).map(net.minecraft.world.item.crafting.RecipeHolder::value);
     }
 
     private ItemStack craftItem(ItemStack itemStack) {

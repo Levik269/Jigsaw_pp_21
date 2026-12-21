@@ -4,6 +4,8 @@
  */
 package net.svisvi.jigsawpp.item.init;
 
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -145,10 +147,10 @@ public class ModItems {
 	public static final DeferredItem<Item> BEAWEED_SEEDS = REGISTRY.register("beaweed_seeds", () -> new ItemNameBlockItem(ModBlocks.BEAWEED.get(), new Item.Properties()));
 	public static final DeferredItem<Item> FORK = REGISTRY.register("fork", () -> new ForkItem());
 	public static final DeferredItem<Item> PONOS_BUCKET =REGISTRY.register(
-			"ponos_bucket", () -> new BucketItem(ModFluids.PONOS,
+			"ponos_bucket", () -> new BucketItem(ModFluids.PONOS.get(),
 					new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
 	public static final DeferredItem<Item> FAT_BUCKET =REGISTRY.register(
-			"fat_bucket", () -> new BucketItem(ModFluids.FAT,
+			"fat_bucket", () -> new BucketItem(ModFluids.FAT.get(),
 					new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
 	public static final DeferredItem<Item> SHIT_CUP =REGISTRY.register(
 			"shit_cup", () -> new ShitCupItem(ModFluids.PONOS, new Item.Properties().stacksTo(1)));
@@ -248,8 +250,9 @@ public class ModItems {
 			return 0f;
 		}
 
-		public int getLevel() {
-			return 1;
+		// 1.20.1: getLevel() = 1; Forge 1.20.1 treated an unsorted tier by vanilla level rules
+		public TagKey<Block> getIncorrectBlocksForDrops() {
+			return BlockTags.INCORRECT_FOR_STONE_TOOL;
 		}
 
 		public int getEnchantmentValue() {

@@ -1,14 +1,13 @@
 package net.svisvi.jigsawpp.entity.stone_beaver;
 
+import net.svisvi.jigsawpp.procedures.ut.LegacyMeleeAttackGoal;
+import net.minecraft.server.level.ServerEntity;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.DungeonHooks;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraftforge.network.PlayMessages;
-import net.minecraftforge.network.NetworkHooks;
 
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.block.state.BlockState;
@@ -20,7 +19,6 @@ import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.SpawnPlacements;
-import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.LivingEntity;
@@ -43,9 +41,7 @@ public class StoneBeaverEntity extends Monster {
 //        event.getSpawns().getSpawner(MobCategory.MONSTER).add(new MobSpawnSettings.SpawnerData(JigsawPonosDlcModEntities.STONEBEAVER.get(), 3, 1, 1));
 //    }
 
-    public StoneBeaverEntity(PlayMessages.SpawnEntity packet, Level world) {
-        this(ModEntities.STONE_BEAVER.get(), world);
-    }
+    // 1.20.1 PlayMessages.SpawnEntity constructor (Forge custom client factory) removed: NeoForge has no such hook
 
     public StoneBeaverEntity(EntityType<? extends Monster> type, Level world) {
         super(type, world);
@@ -61,15 +57,16 @@ public class StoneBeaverEntity extends Monster {
 
 
     @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return NetworkHooks.getEntitySpawningPacket(this);
+    public Packet<ClientGamePacketListener> getAddEntityPacket(ServerEntity serverEntity) {
+        // 1.20.1: NetworkHooks.getEntitySpawningPacket(this) / vanilla packet; NeoForge 1.21 sends the extra spawn data itself
+        return super.getAddEntityPacket(serverEntity);
     }
 
     @Override
     protected void registerGoals() {
         super.registerGoals();
         this.goalSelector.addGoal(2, new LookAtPlayerGoal(this, Player.class, (float) 10));
-        this.goalSelector.addGoal(5, new MeleeAttackGoal(this, 1.2, false) {
+        this.goalSelector.addGoal(5, new LegacyMeleeAttackGoal(this, 1.2, false) {
             @Override
             protected double getAttackReachSqr(LivingEntity entity) {
                 return this.mob.getBbWidth() * this.mob.getBbWidth() + entity.getBbWidth();
@@ -83,10 +80,7 @@ public class StoneBeaverEntity extends Monster {
         this.goalSelector.addGoal(8, new FloatGoal(this));
     }
 
-    @Override
-    public MobType getMobType() {
-        return MobType.UNDEFINED;
-    }
+    // 1.20.1 getMobType() = MobType.UNDEFINED (the default). MobType was removed in 1.20.5; no tag needed
 
     @Override
     public SoundEvent getAmbientSound() {
@@ -132,7 +126,7 @@ public class StoneBeaverEntity extends Monster {
         return builder;
     }
     @Override
-    public boolean canBeLeashed(Player pPlayer) {
+    public boolean canBeLeashed() { // 1.20.1 canBeLeashed(Player); the player was not used
         return !this.isLeashed();
     }
     public Vec3 getLeashOffset() {

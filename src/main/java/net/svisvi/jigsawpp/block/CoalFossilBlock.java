@@ -1,5 +1,6 @@
 package net.svisvi.jigsawpp.block;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
@@ -17,6 +18,14 @@ import java.util.List;
 import java.util.Collections;
 
 public class CoalFossilBlock extends FallingBlock {
+    // codec() is required since 1.20.5; the block has a no-arg constructor, so the properties are not part of it
+    public static final MapCodec<CoalFossilBlock> CODEC = simpleCodec(properties -> new CoalFossilBlock());
+
+    @Override
+    protected MapCodec<? extends FallingBlock> codec() {
+        return CODEC;
+    }
+
     public CoalFossilBlock() {
         super(BlockBehaviour.Properties.of().instrument(NoteBlockInstrument.BASEDRUM).sound(SoundType.SAND).strength(1f, 0f));
     }

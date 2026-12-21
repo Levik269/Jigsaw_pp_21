@@ -1,5 +1,6 @@
 package net.svisvi.jigsawpp.entity.blabbit;
 
+import net.svisvi.jigsawpp.procedures.ut.LegacyMeleeAttackGoal;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -19,7 +20,7 @@ import java.util.HashSet;
 import java.util.List;
 
 public class BlabbitGoals {
-    static class BlabbitAttackGoal extends MeleeAttackGoal {
+    static class BlabbitAttackGoal extends LegacyMeleeAttackGoal {
         private final BlabbitEntity blabbit;
         private int attackDelay = 10;
         private int ticksUntilNextAttack = 10;
@@ -116,7 +117,7 @@ public class BlabbitGoals {
 //                    }
 //                }
 //            }
-            double d0 = this.mob.getPerceivedTargetDistanceSquareForMeleeAttack(livingentity);
+            double d0 = this.mob instanceof BlabbitEntity blabbit ? blabbit.getPerceivedTargetDistanceSquareForMeleeAttack(livingentity) : LegacyMeleeAttackGoal.getPerceivedTargetDistanceSquareForMeleeAttack(this.mob, livingentity); // 1.20.1 Mob#getPerceivedTargetDistanceSquareForMeleeAttack
             checkAndPerformAttack(livingentity, d0);
 
         }

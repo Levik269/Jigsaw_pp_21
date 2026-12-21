@@ -24,6 +24,17 @@ public class GasBottleDispenserExtension {
     private static final DispenseItemBehavior GAS_BOTTLE_DISPENSE_BEHAVIOR = new OptionalDispenseItemBehavior() {
         private final DefaultDispenseItemBehavior defaultBehavior = new DefaultDispenseItemBehavior();
 
+        // 1.20.1 DispenserBlockEntity#addItem: first empty slot, -1 when none (1.21 insertItem also merges stacks)
+        private static int addItem(net.minecraft.world.level.block.entity.DispenserBlockEntity dispenser, ItemStack pStack) {
+            for (int i = 0; i < dispenser.getContainerSize(); ++i) {
+                if (dispenser.getItem(i).isEmpty()) {
+                    dispenser.setItem(i, pStack);
+                    return i;
+                }
+            }
+            return -1;
+        }
+
         private ItemStack takeGasBottle(BlockSource source, ItemStack inputStack, ItemStack outputStack) {
             inputStack.shrink(1); // Consume 1 gas bottle
             if (inputStack.isEmpty()) {
@@ -31,7 +42,7 @@ public class GasBottleDispenserExtension {
                 return outputStack.copy(); // Return glass bottle if stack is now empty
             } else {
                 // Try to add the glass bottle to the dispenser
-                if (source.<DispenserBlockEntity>getEntity().addItem(outputStack.copy()) < 0) {
+                if (addItem(source.blockEntity(), outputStack.copy()) < 0) {
                     this.defaultBehavior.dispense(source, outputStack.copy()); // Drop if no space
                 }
                 return inputStack; // Return remaining gas bottles

@@ -1,9 +1,10 @@
 package net.svisvi.jigsawpp.entity.beaverSpider;
 
+import net.svisvi.jigsawpp.procedures.ut.LegacyMeleeAttackGoal;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 
-public class BeaverSpiderAttackGoal extends MeleeAttackGoal {
+public class BeaverSpiderAttackGoal extends LegacyMeleeAttackGoal {
 
   public BeaverSpiderAttackGoal(BeaverSpiderEntity pSpider) {
     super(pSpider, 1.0, true);

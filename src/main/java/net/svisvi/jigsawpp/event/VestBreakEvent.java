@@ -15,7 +15,7 @@ public class VestBreakEvent {
     @SubscribeEvent
     public static void onEntityDeath(LivingEquipmentChangeEvent event) {
         if (event != null && event.getEntity() != null) {
-            if (event.getSlot().getType() == EquipmentSlot.Type.ARMOR && event.getFrom().getItem() instanceof SuicideVestItem) {
+            if (event.getSlot().getType() == EquipmentSlot.Type.HUMANOID_ARMOR && event.getFrom().getItem() instanceof SuicideVestItem) {
                 ItemStack brokenVest = event.getFrom();
                 //System.out.println("HTIEL");
                 if (brokenVest.getDamageValue() + 3 >= brokenVest.getMaxDamage()) {

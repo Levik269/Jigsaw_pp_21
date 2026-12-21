@@ -1,6 +1,5 @@
 package net.svisvi.jigsawpp.recipe;
 
-import net.minecraft.client.tutorial.Tutorial;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;

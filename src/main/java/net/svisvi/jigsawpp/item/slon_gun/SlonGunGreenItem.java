@@ -77,7 +77,7 @@ public class SlonGunGreenItem extends Item implements CustomArmPoseItem {
                     if(damage > 0) {
                         chleen(pos1, pLevel);
                         pLevel.playSound((Player) null, pPlayer.getX(), pPlayer.getY(), pPlayer.getZ(), SoundEvents.DROWNED_HURT_WATER, SoundSource.PLAYERS, 0.5f, 2f);
-                        if (itemuse.hurt(-500, RandomSource.create(), null)) {
+                        if (LegacyItemHurt.hurt(itemuse, -500, RandomSource.create(), null)) {
                             itemuse.shrink(0);
                             itemuse.setDamageValue(-10);
                         }

@@ -10,12 +10,12 @@ public class PiluleStyles {
 
     public static Style effectLogic(MobEffectInstance mobEffectInstance){
         String color = "";
-        if (!mobEffectInstance.getEffect().isBeneficial()){
+        if (!mobEffectInstance.getEffect().value().isBeneficial()){
             color = "#FF5555";
         } else {
             color = "#5555FF";
         }
-        return Style.EMPTY.withColor(TextColor.parseColor(color));
+        return Style.EMPTY.withColor(TextColor.parseColor(color).result().orElse(null));
     }
 
     public static Style purityLogic(int purity){
@@ -32,10 +32,10 @@ public class PiluleStyles {
             color = "#4bd4db";
         } else {
             color = "#000000";
-            return Style.EMPTY.withColor(TextColor.parseColor(color)).withObfuscated(true);
+            return Style.EMPTY.withColor(TextColor.parseColor(color).result().orElse(null)).withObfuscated(true);
         }
 
-        return Style.EMPTY.withColor(TextColor.parseColor(color));
+        return Style.EMPTY.withColor(TextColor.parseColor(color).result().orElse(null));
     }
 
     public static String numberToRoman(int n){//only for 1-6, like with effects
@@ -77,6 +77,6 @@ public class PiluleStyles {
             "item.jigsaw_pp.crystal_purgen_pilule"} ;
     public static final String[] PURGEN_COLORS = {"#3b2c1d", "#b04c2a", "#52abab"};
     public static Component getPurgenLocalisationFromAmp(int amp){
-        return Component.translatable(PURGEN[amp]).setStyle(Style.EMPTY.withColor(TextColor.parseColor(PURGEN_COLORS[amp])));
+        return Component.translatable(PURGEN[amp]).setStyle(Style.EMPTY.withColor(TextColor.parseColor(PURGEN_COLORS[amp]).result().orElse(null)));
     }
 }

@@ -24,7 +24,7 @@ public class HotFatItem extends Item {
         super.inventoryTick(stack, level, entity, i, held);
         if (!level.isClientSide && entity instanceof LivingEntity living && !(living instanceof Player player && player.isCreative())) {
             float stackChance = stack.getCount() * randomChanceOfFire;
-            entity.setSecondsOnFire(1);
+            entity.igniteForSeconds(1);
         }
     }
 }

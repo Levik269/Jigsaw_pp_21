@@ -2,9 +2,6 @@ package net.svisvi.jigsawpp.item;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.NonNullList;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -22,7 +19,13 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.inventory.tooltip.BundleTooltip;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.BundleContents;
+import net.minecraft.world.level.block.entity.BeehiveBlockEntity;
+import net.svisvi.jigsawpp.init.ModDataComponents;
+import net.svisvi.jigsawpp.item.ut.PurgenBundleTooltip;
+import org.jetbrains.annotations.Nullable;
+import java.util.ArrayList;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.Level;
@@ -137,13 +140,12 @@ public class PurgenBundleItem extends BundleItem {
     }
 
     public static ItemStack useFirst(ItemStack pStack, Player pPlayer) {
-        CompoundTag compoundtag = pStack.getOrCreateTag();
-        if (!compoundtag.contains(TAG_ITEMS)) {
+        List<ItemStack> listtag = readList(pStack);
+        if (listtag == null) {
             return ItemStack.EMPTY;
         } else {
             ItemStack itemStack = ItemStack.EMPTY;
             if (pPlayer instanceof ServerPlayer) {
-                ListTag listtag = compoundtag.getList(TAG_ITEMS, 10);
 
 //                this.playRemoveOneSound(pPlayer);
 //                removeOne(pStack).ifPresent((pp) -> {
@@ -161,26 +163,26 @@ public class PurgenBundleItem extends BundleItem {
     }
 
     public static Optional<ItemStack> shrinkOne(ItemStack pStack) {
-        CompoundTag compoundtag = pStack.getOrCreateTag();
-        if (!compoundtag.contains(TAG_ITEMS)) {
+        List<ItemStack> listtag = readList(pStack);
+        if (listtag == null) {
             return Optional.empty();
         } else {
-            ListTag listtag = compoundtag.getList(TAG_ITEMS, 10);
             if (listtag.isEmpty()) {
                 return Optional.empty();
             } else {
                 int i = 0;
-                CompoundTag compoundtag1 = listtag.getCompound(0);
-                ItemStack itemstack = ItemStack.of(compoundtag1);
+                ItemStack itemstack = listtag.get(0).copy();
                 if (itemstack.getCount() == 1) {
                     listtag.remove(0);
+                    writeList(pStack, listtag);
                 } else {
                     itemstack.shrink(1);
                     listtag.remove(0);
+                    writeList(pStack, listtag);
                     add(pStack, itemstack);
                 }
-                if (listtag.isEmpty()) {
-                    pStack.removeTagKey(TAG_ITEMS);
+                if (readList(pStack).isEmpty()) {
+                    pStack.remove(ModDataComponents.PILULES);
                 }
                 itemstack.setCount(1);
                 return Optional.of(itemstack);
@@ -202,9 +204,10 @@ public class PurgenBundleItem extends BundleItem {
 
     private static int add(ItemStack pBundleStack, ItemStack pInsertedStack) {
         if (!pInsertedStack.isEmpty() && pInsertedStack.is(ItemTags.create(ResourceLocation.parse("jigsaw_pp:pilules"))) && pInsertedStack.getItem().canFitInsideContainerItems()) {
-            CompoundTag compoundtag = pBundleStack.getOrCreateTag();
-            if (!compoundtag.contains(TAG_ITEMS)) {
-                compoundtag.put(TAG_ITEMS, new ListTag());
+            List<ItemStack> listtag = readList(pBundleStack);
+            if (listtag == null) {
+                listtag = new ArrayList<>();
+                writeList(pBundleStack, listtag);
             }
 
             int i = getContentWeight(pBundleStack);
@@ -213,21 +216,18 @@ public class PurgenBundleItem extends BundleItem {
             if (k == 0) {
                 return 0;
             } else {
-                ListTag listtag = compoundtag.getList(TAG_ITEMS, 10);
-                Optional<CompoundTag> optional = getMatchingItem(pInsertedStack, listtag);
+                Optional<ItemStack> optional = getMatchingItem(pInsertedStack, listtag);
                 if (optional.isPresent()) {
-                    CompoundTag compoundtag1 = optional.get();
-                    ItemStack itemstack = ItemStack.of(compoundtag1);
+                    ItemStack compoundtag1 = optional.get();
+                    ItemStack itemstack = compoundtag1.copy();
                     itemstack.grow(k);
-                    itemstack.save(compoundtag1);
                     listtag.remove(compoundtag1);
-                    listtag.add(0, (Tag)compoundtag1);
+                    listtag.add(0, itemstack);
                 } else {
                     ItemStack itemstack1 = pInsertedStack.copyWithCount(k);
-                    CompoundTag compoundtag2 = new CompoundTag();
-                    itemstack1.save(compoundtag2);
-                    listtag.add(0, (Tag)compoundtag2);
+                    listtag.add(0, itemstack1);
                 }
+                writeList(pBundleStack, listtag);
 
                 return k;
             }
@@ -236,9 +236,9 @@ public class PurgenBundleItem extends BundleItem {
         }
     }
 
-    private static Optional<CompoundTag> getMatchingItem(ItemStack pStack, ListTag pList) {
-        return pStack.is(Items.BUNDLE) ? Optional.empty() : pList.stream().filter(CompoundTag.class::isInstance).map(CompoundTag.class::cast).filter((p_186350_) -> {
-            return ItemStack.isSameItemSameTags(ItemStack.of(p_186350_), pStack);
+    private static Optional<ItemStack> getMatchingItem(ItemStack pStack, List<ItemStack> pList) {
+        return pStack.is(Items.BUNDLE) ? Optional.empty() : pList.stream().filter((p_186350_) -> {
+            return ItemStack.isSameItemSameComponents(p_186350_, pStack);
         }).findFirst();
     }
 
@@ -246,9 +246,10 @@ public class PurgenBundleItem extends BundleItem {
         if (pStack.is(Items.BUNDLE)) {
             return BUNDLE_IN_BUNDLE_WEIGHT + getContentWeight(pStack);
         } else {
-            if ((pStack.is(Items.BEEHIVE) || pStack.is(Items.BEE_NEST)) && pStack.hasTag()) {
-                CompoundTag compoundtag = BlockItem.getBlockEntityData(pStack);
-                if (compoundtag != null && !compoundtag.getList("Bees", 10).isEmpty()) {
+            // 1.20.1: BlockEntityTag "Bees" list -> minecraft:bees component
+            if ((pStack.is(Items.BEEHIVE) || pStack.is(Items.BEE_NEST)) && !pStack.getComponentsPatch().isEmpty()) {
+                List<BeehiveBlockEntity.Occupant> bees = pStack.get(DataComponents.BEES);
+                if (bees != null && !bees.isEmpty()) {
                     return MAX_WEIGHT;
                 }
             }
@@ -267,20 +268,19 @@ public class PurgenBundleItem extends BundleItem {
     }
 
     private static Optional<ItemStack> removeOne(ItemStack pStack) {
-        CompoundTag compoundtag = pStack.getOrCreateTag();
-        if (!compoundtag.contains(TAG_ITEMS)) {
+        List<ItemStack> listtag = readList(pStack);
+        if (listtag == null) {
             return Optional.empty();
         } else {
-            ListTag listtag = compoundtag.getList(TAG_ITEMS, 10);
             if (listtag.isEmpty()) {
                 return Optional.empty();
             } else {
                 int i = 0;
-                CompoundTag compoundtag1 = listtag.getCompound(0);
-                ItemStack itemstack = ItemStack.of(compoundtag1);
+                ItemStack itemstack = listtag.get(0).copy();
                 listtag.remove(0);
+                writeList(pStack, listtag);
                 if (listtag.isEmpty()) {
-                    pStack.removeTagKey(TAG_ITEMS);
+                    pStack.remove(ModDataComponents.PILULES);
                 }
 
                 return Optional.of(itemstack);
@@ -289,39 +289,61 @@ public class PurgenBundleItem extends BundleItem {
     }
 
     private static boolean dropContents(ItemStack pStack, Player pPlayer) {
-        CompoundTag compoundtag = pStack.getOrCreateTag();
-        if (!compoundtag.contains(TAG_ITEMS)) {
+        List<ItemStack> listtag = readList(pStack);
+        if (listtag == null) {
             return false;
         } else {
             if (pPlayer instanceof ServerPlayer) {
-                ListTag listtag = compoundtag.getList(TAG_ITEMS, 10);
 
                 for(int i = 0; i < listtag.size(); ++i) {
-                    CompoundTag compoundtag1 = listtag.getCompound(i);
-                    ItemStack itemstack = ItemStack.of(compoundtag1);
+                    ItemStack itemstack = listtag.get(i).copy();
                     pPlayer.drop(itemstack, true);
                 }
             }
 
-            pStack.removeTagKey(TAG_ITEMS);
+            pStack.remove(ModDataComponents.PILULES);
             return true;
         }
     }
 
     public static Stream<ItemStack> getContents(ItemStack pStack) {
-        CompoundTag compoundtag = pStack.getTag();
-        if (compoundtag == null) {
+        BundleContents contents = pStack.get(ModDataComponents.PILULES);
+        if (contents == null) {
             return Stream.empty();
         } else {
-            ListTag listtag = compoundtag.getList(TAG_ITEMS, 10);
-            return listtag.stream().map(CompoundTag.class::cast).map(ItemStack::of);
+            return contents.itemCopyStream();
         }
+    }
+
+    /*
+     * 1.20.1 kept the contents as the list tag "jigsaw_pp:pilules" (absent key = no list). Since 1.20.5 it is the
+     * jigsaw_pp:pilules component (absent component = no list). readList returns a mutable copy, or null when absent;
+     * writeList stores a copy, like the old code writing ItemStack#save into the list.
+     */
+    @Nullable
+    private static List<ItemStack> readList(ItemStack pStack) {
+        BundleContents contents = pStack.get(ModDataComponents.PILULES);
+        if (contents == null) {
+            return null;
+        }
+        List<ItemStack> list = new ArrayList<>();
+        contents.itemCopyStream().forEach(list::add);
+        return list;
+    }
+
+    private static void writeList(ItemStack pStack, List<ItemStack> list) {
+        List<ItemStack> copy = new ArrayList<>();
+        for (ItemStack stack : list) {
+            copy.add(stack.copy());
+        }
+        pStack.set(ModDataComponents.PILULES, new BundleContents(copy));
     }
 
     public Optional<TooltipComponent> getTooltipImage(ItemStack pStack) {
         NonNullList<ItemStack> nonnulllist = NonNullList.create();
         getContents(pStack).forEach(nonnulllist::add);
-        return Optional.of(new BundleTooltip(nonnulllist, getContentWeight(pStack)));
+        // 1.20.1 BundleTooltip(items, weight); the client draws it as the 1.20.1 bundle tooltip (full only at weight >= 64)
+        return Optional.of(new PurgenBundleTooltip(nonnulllist, getContentWeight(pStack)));
     }
 
     /**
@@ -332,7 +354,7 @@ public class PurgenBundleItem extends BundleItem {
     }
 
     public void onDestroyed(ItemEntity pItemEntity) {
-        ItemUtils.onContainerDestroyed(pItemEntity, getContents(pItemEntity.getItem()));
+        ItemUtils.onContainerDestroyed(pItemEntity, getContents(pItemEntity.getItem()).toList());
     }
 
     private void playRemoveOneSound(Entity pEntity) {

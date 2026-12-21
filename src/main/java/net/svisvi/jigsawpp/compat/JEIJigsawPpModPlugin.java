@@ -1,5 +1,6 @@
 package net.svisvi.jigsawpp.compat;
 
+import net.minecraft.world.item.crafting.RecipeHolder;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
@@ -36,9 +37,9 @@ public class JEIJigsawPpModPlugin implements IModPlugin {
     public void registerRecipes(IRecipeRegistration registration) {
         RecipeManager recipeManager = Minecraft.getInstance().level.getRecipeManager();
 
-        List<ElephantingRecipe> elephantingRecipes = recipeManager.getAllRecipesFor(ElephantingRecipe.Type.INSTANCE);
-        List<PurgenCatalystRecipe> purgenCatalystRecipes = recipeManager.getAllRecipesFor(PurgenCatalystRecipe.Type.INSTANCE);
-        List<PurgenFactoryRecipe> purgenFactoryRecipes = recipeManager.getAllRecipesFor(PurgenFactoryRecipe.Type.INSTANCE);
+        List<ElephantingRecipe> elephantingRecipes = recipeManager.getAllRecipesFor(ElephantingRecipe.Type.INSTANCE).stream().map(RecipeHolder::value).toList();
+        List<PurgenCatalystRecipe> purgenCatalystRecipes = recipeManager.getAllRecipesFor(PurgenCatalystRecipe.Type.INSTANCE).stream().map(RecipeHolder::value).toList();
+        List<PurgenFactoryRecipe> purgenFactoryRecipes = recipeManager.getAllRecipesFor(PurgenFactoryRecipe.Type.INSTANCE).stream().map(RecipeHolder::value).toList();
 
         registration.addRecipes(ElephantingCategory.ELEPHANTING_TYPE, elephantingRecipes);
 

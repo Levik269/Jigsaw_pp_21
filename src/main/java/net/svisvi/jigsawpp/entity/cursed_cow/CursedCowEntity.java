@@ -1,5 +1,6 @@
 package net.svisvi.jigsawpp.entity.cursed_cow;
 
+import net.svisvi.jigsawpp.procedures.ut.LegacyMeleeAttackGoal;
 import com.mojang.serialization.Codec;
 import net.minecraft.Util;
 import net.minecraft.core.Holder;
@@ -51,8 +52,6 @@ import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.EventHooks;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraftforge.network.PlayMessages;
-import net.minecraftforge.network.NetworkHooks;
 
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.Level;
@@ -88,7 +87,7 @@ public class CursedCowEntity extends Cow {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Player.class, (float) 6, 1.5, 2));
         this.goalSelector.addGoal(2, new OpenDoorGoal(this, true));
-        this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1, true) {
+        this.goalSelector.addGoal(3, new LegacyMeleeAttackGoal(this, 1, true) {
 
             @Override
             protected double getAttackReachSqr(LivingEntity entity) {
@@ -182,7 +181,7 @@ public class CursedCowEntity extends Cow {
 
         // Finalize spawn
         cursedCow.finalizeSpawn(level, level.getCurrentDifficultyAt(cursedCow.blockPosition()),
-                MobSpawnType.CONVERSION, null, null);
+                MobSpawnType.CONVERSION, null);
 
         // Replace entities
         vanillaCow.discard();

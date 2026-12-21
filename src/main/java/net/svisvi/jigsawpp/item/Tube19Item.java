@@ -93,9 +93,9 @@ public class Tube19Item extends Item {
 //            if (NeoForge.EVENT_BUS.post(new PotionEvent.PotionRemoveEvent(entityLiving, effect))) {
 //                continue;
 //            }
-            if (effect.getEffect().isBeneficial() == false) {
+            if (effect.getEffect().value().isBeneficial() == false) {
                 //dont remove beneficial potions though such as speed, fire prot, night vision
-                effect.getEffect().removeAttributeModifiers(entityLiving, entityLiving.getAttributes(), effect.getAmplifier());
+                effect.getEffect().value().removeAttributeModifiers(entityLiving.getAttributes());
                 itr.remove();
                 ret = true;
                 //entityLiving.effectsDirty = true;
@@ -110,7 +110,7 @@ public class Tube19Item extends Item {
         Collection<MobEffectInstance> effects = entityLiving.getActiveEffectsMap().values();
         ArrayList<MobEffectInstance> badEffects = new ArrayList<>();
         for (MobEffectInstance effect : effects){
-            if (!effect.getEffect().isBeneficial()){
+            if (!effect.getEffect().value().isBeneficial()){
                 badEffects.add(effect);
             }
         }
@@ -119,7 +119,7 @@ public class Tube19Item extends Item {
             Random random = new Random();
             MobEffectInstance randomEffect = badEffects.get(random.nextInt(badEffects.size()));
 //            System.out.println(randomEffect.toString());
-//            randomEffect.getEffect().removeAttributeModifiers(entityLiving, entityLiving.getAttributes(), randomEffect.getAmplifier());
+//            randomEffect.getEffect().value().removeAttributeModifiers(entityLiving.getAttributes());
             entityLiving.removeEffect(randomEffect.getEffect());
 
         }

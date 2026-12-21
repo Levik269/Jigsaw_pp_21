@@ -1,7 +1,7 @@
 package net.svisvi.jigsawpp.compat;
 
 import mezz.jei.api.constants.VanillaTypes;
-import mezz.jei.api.forge.ForgeTypes;
+import mezz.jei.api.neoforge.NeoForgeTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotTooltipCallback;
@@ -18,8 +18,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.alchemy.PotionUtils;
-import net.minecraftforge.common.data.ForgeItemTagsProvider;
+import net.svisvi.jigsawpp.procedures.ut.LegacyPotionUtils;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.svisvi.jigsawpp.JigsawPpMod;
@@ -77,7 +76,7 @@ public class PurgenFactoryCategory implements IRecipeCategory<PurgenFactoryRecip
         ItemStack output_stack = recipe.getResultItem(null);
         AbstractPiluleItem.setDurationBuff(recipe.getAdditionalTime(null), output_stack);
         AbstractPiluleItem.setPurity(recipe.getPurity(null)/4, output_stack);
-        PotionUtils.setCustomEffects(output_stack, recipe.getEffects());
+        LegacyPotionUtils.setCustomEffects(output_stack, recipe.getEffects());
 
         builder.addSlot(RecipeIngredientRole.OUTPUT, 152, 60).addItemStack(output_stack);
 
@@ -105,14 +104,14 @@ public class PurgenFactoryCategory implements IRecipeCategory<PurgenFactoryRecip
 
         builder
                 .addSlot(RecipeIngredientRole.OUTPUT, 52, 11)
-                .addIngredient(ForgeTypes.FLUID_STACK, recipe.getFluidStack())
+                .addIngredient(NeoForgeTypes.FLUID_STACK, recipe.getFluidStack())
                 .addTooltipCallback(addFluidTooltip(recipe.getFluidStack().getAmount()));
 
     }
 
     public static IRecipeSlotTooltipCallback addFluidTooltip(int mbAmount) {
         return (view, tooltip) -> {
-            Optional<FluidStack> displayed = view.getDisplayedIngredient(ForgeTypes.FLUID_STACK);
+            Optional<FluidStack> displayed = view.getDisplayedIngredient(NeoForgeTypes.FLUID_STACK);
             if (displayed.isEmpty())
                 return;
 

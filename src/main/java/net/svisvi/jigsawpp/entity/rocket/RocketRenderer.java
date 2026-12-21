@@ -54,7 +54,7 @@ public class RocketRenderer extends EntityRenderer<RocketEntity> {
                 // Position 4.5 blocks higher (using 0.1 as in your working version)
                 pPoseStack.translate(0.0, 0.1, 0.0);
                 // Vanilla handles orientation automatically
-                this.renderNameTag(pEntity, Component.literal(nametag), pPoseStack, pBuffer, pPackedLight);
+                this.renderNameTag(pEntity, Component.literal(nametag), pPoseStack, pBuffer, pPackedLight, pPartialTicks);
                 pPoseStack.popPose();
             }
         }

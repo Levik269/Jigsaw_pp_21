@@ -68,7 +68,7 @@ public class JetstreamChairItem extends Item {
                 if ($$2 instanceof ServerLevel) {
                     ServerLevel $$8 = (ServerLevel)$$2;
                     Consumer<JetstreamChairEntity> $$9 = EntityType.createDefaultStackConfig($$8, $$5, pContext.getPlayer());
-                    JetstreamChairEntity $$10 = (JetstreamChairEntity) ModEntities.JETSTREAM_CHAIR.get().create($$8, $$5.getTag(), $$9, $$4, MobSpawnType.SPAWN_EGG, true, true);
+                    JetstreamChairEntity $$10 = (JetstreamChairEntity) ModEntities.JETSTREAM_CHAIR.get().create($$8, $$9, $$4, MobSpawnType.SPAWN_EGG, true, true);
                     if ($$10 == null) {
                         return InteractionResult.FAIL;
                     }

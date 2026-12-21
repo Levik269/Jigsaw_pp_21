@@ -36,7 +36,7 @@ public class LeninBustBlockEntity extends BeehiveBlockEntity {
     public static final String TICKS_IN_HIVE = "TicksInHive";
     public static final String HAS_NECTAR = "HasNectar";
     public static final String BEES = "Bees";
-    private static final List<String> IGNORED_BEE_TAGS = Arrays.asList("Air", "ArmorDropChances", "ArmorItems", "Brain", "CanPickUpLoot", "DeathTime", "FallDistance", "FallFlying", "Fire", "HandDropChances", "HandItems", "HurtByTimestamp", "HurtTime", "LeftHanded", "Motion", "NoGravity", "OnGround", "PortalCooldown", "Pos", "Rotation", "CannotEnterHiveTicks", "TicksSincePollination", "CropsGrownSincePollination", "HivePos", "Passengers", "Leash", "UUID");
+    private static final List<String> IGNORED_BEE_TAGS = Arrays.asList("Air", "ArmorDropChances", "ArmorItems", "Brain", "CanPickUpLoot", "DeathTime", "FallDistance", "FallFlying", "Fire", "HandDropChances", "HandItems", "HurtByTimestamp", "HurtTime", "LeftHanded", "Motion", "NoGravity", "OnGround", "PortalCooldown", "Pos", "Rotation", "CannotEnterHiveTicks", "TicksSincePollination", "CropsGrownSincePollination", "hive_pos", "Passengers", "leash", "UUID"); // 1.20.1 "HivePos"/"Leash": the same Bee/Mob keys were renamed in 1.20.5
     public static final int MAX_OCCUPANTS = 3;
     private static final int MIN_TICKS_BEFORE_REENTERING_HIVE = 400;
     private static final int MIN_OCCUPATION_TICKS_NECTAR = 2400;
@@ -109,7 +109,7 @@ public class LeninBustBlockEntity extends BeehiveBlockEntity {
         } else {
             CompoundTag $$7 = pData.entityData.copy();
             removeIgnoredBeeTags($$7);
-            $$7.put("HivePos", NbtUtils.writeBlockPos(pPos));
+            $$7.put("hive_pos", NbtUtils.writeBlockPos(pPos)); // 1.20.1 key "HivePos"; Bee reads "hive_pos" since 1.20.5
             $$7.putBoolean("NoGravity", true);
             Direction $$8 = (Direction)pState.getValue(LeninBustBlock.FACING);
             BlockPos $$9 = pPos.relative($$8);
@@ -171,7 +171,12 @@ public class LeninBustBlockEntity extends BeehiveBlockEntity {
         }
     }
 
+    // 1.21 Bee calls addOccupant(Entity); 1.20.1 Bee called addOccupant(this, this.hasNectar())
     @Override
+    public void addOccupant(Entity pOccupant) {
+        this.addOccupant(pOccupant, pOccupant instanceof Bee bee && bee.hasNectar());
+    }
+
     public void addOccupant(Entity pOccupant, boolean pHasNectar) {
         BlockState pState = this.getBlockState();
         this.addOccupantWithPresetTicks(pOccupant, pHasNectar, 0);
@@ -188,7 +193,6 @@ public class LeninBustBlockEntity extends BeehiveBlockEntity {
 //        }
     }
 
-    @Override
     public void addOccupantWithPresetTicks(Entity pOccupant, boolean pHasNectar, int pTicksInHive) {
         if (this.stored.size() < 3) {
             pOccupant.stopRiding();
@@ -213,7 +217,6 @@ public class LeninBustBlockEntity extends BeehiveBlockEntity {
             super.setChanged();
         }
     }
-    @Override
     public void storeBee(CompoundTag pEntityData, int pTicksInHive, boolean pHasNectar) {
         this.stored.add(new BeeData(pEntityData, pTicksInHive, pHasNectar ? 2400 : 600));
 
@@ -221,6 +224,25 @@ public class LeninBustBlockEntity extends BeehiveBlockEntity {
 
     private boolean hasSavedFlowerPos() {
         return this.savedFlowerPos != null;
+    }
+
+    // 1.20.1 BeehiveBlockEntity#removeIgnoredBeeTags (opened by the access transformer); gone in 1.20.5, same body on the list above
+    static void removeIgnoredBeeTags(CompoundTag pTag) {
+        for(String s : IGNORED_BEE_TAGS) {
+            pTag.remove(s);
+        }
+    }
+
+    // 1.20.1 BeehiveBlockEntity#setBeeReleaseData (opened by the access transformer); private in 1.21, same body
+    private static void setBeeReleaseData(int pTimeInHive, Bee pBee) {
+        int i = pBee.getAge();
+        if (i < 0) {
+            pBee.setAge(Math.min(0, i + pTimeInHive));
+        } else if (i > 0) {
+            pBee.setAge(Math.max(0, i - pTimeInHive));
+        }
+
+        pBee.setInLoveTime(Math.max(0, pBee.getInLoveTime() - pTimeInHive));
     }
 
 

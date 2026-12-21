@@ -29,11 +29,11 @@ public class ShitCupItem extends BucketItem implements DispensibleContainerItem 
     public ShitCupItem(Fluid pContent, Item.Properties pProperties) {
         super(pContent, pProperties);
         this.content = pContent;
-        this.fluidSupplier = BuiltInRegistries.FLUID.getDelegateOrThrow(pContent);
+        this.fluidSupplier = () -> pContent; // 1.20.1 ForgeRegistries delegate of the same fluid
     }
 
     public ShitCupItem(Supplier<? extends Fluid> supplier, Item.Properties builder) {
-        super(supplier, builder);
+        super(supplier.get(), builder); // 1.21 BucketItem takes the fluid itself (fluids are registered before items)
         this.content = null;
         this.fluidSupplier = supplier;
     }
@@ -46,7 +46,7 @@ public class ShitCupItem extends BucketItem implements DispensibleContainerItem 
     public InteractionResultHolder<ItemStack> use(Level pLevel, Player pPlayer, InteractionHand pHand) {
         ItemStack itemstack = pPlayer.getItemInHand(pHand);
         BlockHitResult blockhitresult = getPlayerPOVHitResult(pLevel, pPlayer, this.content == Fluids.EMPTY ? net.minecraft.world.level.ClipContext.Fluid.SOURCE_ONLY : net.minecraft.world.level.ClipContext.Fluid.NONE);
-        InteractionResultHolder<ItemStack> ret = EventHooks.onBucketUse(pPlayer, pLevel, itemstack, blockhitresult);
+        InteractionResultHolder<ItemStack> ret = null; // 1.20.1 ForgeEventFactory.onBucketUse (FillBucketEvent): removed in NeoForge 21, no listener can change the result
         if (ret != null) {
             return ret;
         } else if (blockhitresult.getType() == HitResult.Type.MISS) {
@@ -63,7 +63,7 @@ public class ShitCupItem extends BucketItem implements DispensibleContainerItem 
                     blockstate1 = pLevel.getBlockState(blockpos);
                     if (blockstate1.getBlock() instanceof BucketPickup) {
                         BucketPickup bucketpickup = (BucketPickup)blockstate1.getBlock();
-                        ItemStack itemstack1 = bucketpickup.pickupBlock(pLevel, blockpos, blockstate1);
+                        ItemStack itemstack1 = bucketpickup.pickupBlock(pPlayer, pLevel, blockpos, blockstate1);
                         if (!itemstack1.isEmpty()) {
                             pPlayer.awardStat(Stats.ITEM_USED.get(this));
                             bucketpickup.getPickupSound(blockstate1).ifPresent((p_150709_) -> {
@@ -82,7 +82,7 @@ public class ShitCupItem extends BucketItem implements DispensibleContainerItem 
                     return InteractionResultHolder.fail(itemstack);
                 } else {
                     blockstate1 = pLevel.getBlockState(blockpos);
-                    BlockPos blockpos2 = this.canBlockContainFluid(pLevel, blockpos, blockstate1) ? blockpos : blockpos1;
+                    BlockPos blockpos2 = this.canBlockContainFluid(pPlayer, pLevel, blockpos, blockstate1) ? blockpos : blockpos1;
                     if (this.emptyContents(pPlayer, pLevel, blockpos2, blockhitresult, itemstack)) {
                         this.checkExtraContent(pPlayer, pLevel, itemstack, blockpos2);
                         if (pPlayer instanceof ServerPlayer) {

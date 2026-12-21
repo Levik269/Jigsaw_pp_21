@@ -18,7 +18,7 @@ public class ExtinguisherUse {
             if(!projectileLevel.isClientSide()) {
                 Projectile _SpawnEntity = new Object(){
                     public Projectile getArrow(Level level, float damage, int knockback ){
-                        AbstractArrow SpawnEntity = new ExtinguisherProjectile(ModEntities.EXTINGUISHER_PROJECTILE.get(), level);
+                        ExtinguisherProjectile SpawnEntity = new ExtinguisherProjectile(ModEntities.EXTINGUISHER_PROJECTILE.get(), level);
                         SpawnEntity.setBaseDamage(damage);
                         SpawnEntity.setKnockback(knockback);
                         SpawnEntity.setSilent(true);

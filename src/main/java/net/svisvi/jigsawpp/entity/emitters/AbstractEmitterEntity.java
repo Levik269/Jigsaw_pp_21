@@ -1,5 +1,7 @@
 package net.svisvi.jigsawpp.entity.emitters;
 
+import net.minecraft.nbt.Tag;
+import net.minecraft.nbt.NbtOps;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
@@ -338,6 +340,21 @@ public class AbstractEmitterEntity extends Entity implements TraceableEntity {
         this.ownerUUID = owner != null ? owner.getUUID() : null;
     }
 
+    /*
+     * 1.20.1 ParticleOptions#writeToString: "<type id>" plus the options. Removed in 1.20.5; the same command syntax
+     * ParticleArgument reads ("<id>" or "<id>{...}") is produced from the particle codec.
+     */
+    private String particleToString(ParticleOptions particle) {
+        Tag encoded = ParticleTypes.CODEC.encodeStart(this.registryAccess().createSerializationContext(NbtOps.INSTANCE), particle).getOrThrow();
+        if (encoded instanceof CompoundTag compound) {
+            String type = compound.getString("type");
+            CompoundTag options = compound.copy();
+            options.remove("type");
+            return options.isEmpty() ? type : type + options;
+        }
+        return BuiltInRegistries.PARTICLE_TYPE.getKey(particle.getType()).toString();
+    }
+
     // ========== NBT Handling ==========
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
@@ -352,7 +369,7 @@ public class AbstractEmitterEntity extends Entity implements TraceableEntity {
             try {
                 ParticleOptions particle = ParticleArgument.readParticle(
                         new StringReader(tag.getString("Particle")),
-                        BuiltInRegistries.PARTICLE_TYPE.asLookup()
+                        this.registryAccess()
                 );
                 this.setParticle(particle);
             } catch (CommandSyntaxException e) {
@@ -372,7 +389,7 @@ public class AbstractEmitterEntity extends Entity implements TraceableEntity {
     protected void addAdditionalSaveData(CompoundTag tag) {
         tag.putFloat("Radius", this.getRadius());
         tag.putInt("Duration", this.getDuration());
-        tag.putString("Particle", this.getParticle().writeToString());
+        tag.putString("Particle", particleToString(this.getParticle()));
         tag.putBoolean("DebugMode", this.isDebugMode());
         tag.putBoolean("AffectOwner", this.isAffectOwner());
 

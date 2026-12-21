@@ -1,5 +1,7 @@
 package net.svisvi.jigsawpp.block.drist_tnt;
 
+import net.svisvi.jigsawpp.procedures.ut.LegacyBlockUse;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
@@ -70,12 +72,12 @@ public class PooclearTntBlock extends TntBlock implements IPoopExplosive {
 
     }
 
-    public void playerWillDestroy(Level pLevel, BlockPos pPos, BlockState pState, Player pPlayer) {
+    public BlockState playerWillDestroy(Level pLevel, BlockPos pPos, BlockState pState, Player pPlayer) {
         if (!pLevel.isClientSide() && !pPlayer.isCreative() && (Boolean)pState.getValue(UNSTABLE)) {
             this.onCaughtFire(pState, pLevel, pPos, (Direction)null, (LivingEntity)null);
         }
 
-        super.playerWillDestroy(pLevel, pPos, pState, pPlayer);
+        return super.playerWillDestroy(pLevel, pPos, pState, pPlayer);
     }
 
     public void wasExploded(Level pLevel, BlockPos pPos, Explosion pExplosion) {
@@ -108,19 +110,23 @@ public class PooclearTntBlock extends TntBlock implements IPoopExplosive {
 
     }
 
+    // 1.20.1 Block#use -> useItemOn (same calls: each hand, empty hand included); body kept in use(...) below
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack pStack, BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer, InteractionHand pHand, BlockHitResult pHit) {
+        return LegacyBlockUse.toItemInteractionResult(this.use(pState, pLevel, pPos, pPlayer, pHand, pHit));
+    }
+
     public InteractionResult use(BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer, InteractionHand pHand, BlockHitResult pHit) {
         ItemStack itemstack = pPlayer.getItemInHand(pHand);
         if (!itemstack.is(Items.FLINT_AND_STEEL) && !itemstack.is(Items.FIRE_CHARGE)) {
-            return super.use(pState, pLevel, pPos, pPlayer, pHand, pHit);
+            return LegacyBlockUse.fromItemInteractionResult(super.useItemOn(pPlayer.getItemInHand(pHand), pState, pLevel, pPos, pPlayer, pHand, pHit));
         } else {
             this.onCaughtFire(pState, pLevel, pPos, pHit.getDirection(), pPlayer);
             pLevel.setBlock(pPos, Blocks.AIR.defaultBlockState(), 11);
             Item item = itemstack.getItem();
             if (!pPlayer.isCreative()) {
                 if (itemstack.is(Items.FLINT_AND_STEEL)) {
-                    itemstack.hurtAndBreak(1, pPlayer, (p_57425_) -> {
-                        p_57425_.broadcastBreakEvent(pHand);
-                    });
+                    itemstack.hurtAndBreak(1, pPlayer, LivingEntity.getSlotForHand(pHand));
                 } else {
                     itemstack.shrink(1);
                 }

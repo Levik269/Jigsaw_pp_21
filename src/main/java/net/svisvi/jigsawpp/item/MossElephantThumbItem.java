@@ -8,7 +8,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.alchemy.PotionUtils;
+import net.svisvi.jigsawpp.procedures.ut.LegacyPotionUtils;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.item.TooltipFlag;
@@ -59,7 +59,7 @@ public class MossElephantThumbItem extends Item {
             _setstack.setCount(1);
             AbstractPiluleItem.setDurationBuff(-300, _setstack);
             AbstractPiluleItem.setPurity(84, _setstack);
-            PotionUtils.setCustomEffects(_setstack, ar);
+            LegacyPotionUtils.setCustomEffects(_setstack, ar);
             ItemHandlerHelper.giveItemToPlayer(_player, _setstack);
             if  (pContext.getLevel() instanceof ServerLevel _level){
                 _level.sendParticles((SimpleParticleType) (ModParticleTypes.POOP_BUBBLE.get()), pContext.getClickedPos().getX(),pContext.getClickedPos().getY(),pContext.getClickedPos().getZ(), 10, 6, 6, 6, 0.3);

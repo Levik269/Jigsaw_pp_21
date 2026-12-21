@@ -1,5 +1,6 @@
 package net.svisvi.jigsawpp.block;
 
+import net.minecraft.core.Holder;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -69,7 +70,7 @@ public class PWHatBlock extends Block implements Equipable {
         return EquipmentSlot.HEAD;
     }
     @Override
-    public SoundEvent getEquipSound() {
+    public Holder<SoundEvent> getEquipSound() {
         return SoundEvents.ARMOR_EQUIP_LEATHER;
     }
 }

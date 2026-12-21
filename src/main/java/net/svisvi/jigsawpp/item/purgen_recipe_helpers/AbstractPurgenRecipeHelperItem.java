@@ -57,7 +57,7 @@ public class AbstractPurgenRecipeHelperItem extends Item{
         }
 
 
-        list.add(Component.literal(str).setStyle(Style.EMPTY.withColor(TextColor.parseColor("#8d8f94"))));
+        list.add(Component.literal(str).setStyle(Style.EMPTY.withColor(TextColor.parseColor("#8d8f94").result().orElse(null))));
 
     }
 

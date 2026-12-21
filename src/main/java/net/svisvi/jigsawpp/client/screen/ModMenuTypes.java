@@ -20,7 +20,7 @@ public class ModMenuTypes {
             registerMenuTypes("purgen_factory_menu", PurgenFactoryMenu::new);
 
     private static <T extends AbstractContainerMenu>DeferredHolder<MenuType<?>, MenuType<T>> registerMenuTypes(String name, IContainerFactory<T> factory) {
-        return REGISTRY.register(name, () -> IForgeMenuType.create(factory));
+        return REGISTRY.register(name, () -> IMenuTypeExtension.create(factory));
     }
 
     public static void register(IEventBus eventBus){

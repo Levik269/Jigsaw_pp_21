@@ -1,5 +1,7 @@
 
 package net.svisvi.jigsawpp.item;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.block.Block;
 
 import net.svisvi.jigsawpp.init.ModDataComponents;
 import net.svisvi.jigsawpp.procedures.ut.LegacyItemHurt;
@@ -86,7 +88,7 @@ private static final Tier TIER = new Tier() {
 		if (tagResult <= 1.0D) {
 			return 1.0F;
 		}
-		float new_speed = this.speed + (float)tagResult;
+		float new_speed = this.getTier().getSpeed() + (float)tagResult; // 1.20.1 DiggerItem#speed = tier.getSpeed()
 		return (p_41005_.is(BlockTags.MINEABLE_WITH_PICKAXE) ? new_speed : 1.0F);
 	}
 
