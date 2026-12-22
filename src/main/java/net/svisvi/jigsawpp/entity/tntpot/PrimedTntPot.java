@@ -80,7 +80,12 @@ public class PrimedTntPot extends Entity implements TraceableEntity {
 
     public void explode() {
         //this.level().explode(this, this.getX(), this.getY(0.0625), this.getZ(), 4.0F, ExplosionInteraction.TNT);
-        TeapotExplosion.harmfulTeapotExplode(this.level(), this.getOnPos(), 4 , ExplosionInteraction.TNT, this.owner);
+        // 1.20.1: TeapotExplosion.harmfulTeapotExplode(level, getOnPos(), 4, TNT, owner) - the blast centre was the corner of the
+        // block under the pot, so most of it went into the ground and nearby tntpots (explosion resistance 10) mostly
+        // survived: no chain reaction (playtest report). The blast now comes from the pot itself, like vanilla PrimedTnt;
+        // the teapot rain around it is unchanged.
+        this.level().explode(null, this.getX(), this.getY(0.0625), this.getZ(), 4, ExplosionInteraction.TNT);
+        TeapotExplosion.teapotExplode(this.level(), this.getOnPos(), 4, this.owner);
     }
 
     protected void addAdditionalSaveData(CompoundTag pCompound) {
