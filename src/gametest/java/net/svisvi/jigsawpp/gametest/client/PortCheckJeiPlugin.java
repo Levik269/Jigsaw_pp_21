@@ -34,6 +34,20 @@ public class PortCheckJeiPlugin implements IModPlugin {
 
     @Override
     public void onRuntimeAvailable(IJeiRuntime runtime) {
+        // JEI finishes creating its runtime after this call returns, and laying out a recipe needs it: check 20 client ticks later
+        int[] ticks = {0};
+        net.neoforged.bus.api.IEventBus bus = net.neoforged.neoforge.common.NeoForge.EVENT_BUS;
+        java.util.function.Consumer<net.neoforged.neoforge.client.event.ClientTickEvent.Post>[] listener = new java.util.function.Consumer[1];
+        listener[0] = event -> {
+            if (++ticks[0] == 20) {
+                bus.unregister(listener[0]);
+                runChecks(runtime);
+            }
+        };
+        bus.addListener(net.neoforged.neoforge.client.event.ClientTickEvent.Post.class, listener[0]);
+    }
+
+    private static void runChecks(IJeiRuntime runtime) {
         IRecipeManager manager = runtime.getRecipeManager();
         IFocusFactory focuses = runtime.getJeiHelpers().getFocusFactory();
         IRecipeCategory<RecipeHolder<CraftingRecipe>> category = manager.getRecipeCategory(RecipeTypes.CRAFTING);

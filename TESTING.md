@@ -1,6 +1,7 @@
 # Ручная проверка порта Jigsaw Things 2 на NeoForge 1.21.1
 
-Автоматические проверки: `./gradlew runGameTestServer` (8 тестов, `src/gametest`), `./gradlew runServer` (выделенный сервер до `Done`).
+Автоматические проверки: `./gradlew runGameTestServer` (12 тестов, `src/gametest`: `JigsawGameTests` — 8 тестов порта, `PortFixTests` — 4 теста исправлений по решениям владельца), `./gradlew runServer` (выделенный сервер до `Done`).
+`./gradlew runClientTest` запускается с тестовым набором на classpath: плагин `gametest/client/PortCheckJeiPlugin` через 20 тиков после старта JEI пишет в `run/logs/latest.log` строки `[jeicheck]` — что JEI показывает в слоте результата рецептов paddle и arm (ожидается `x2`).
 Готовая сцена для глаз: `./gradlew runClientTest` загружает мир `run/saves/porttest` — датапак `porttest` ставит мобов, стойки с бронёй, блоки и по таймеру включает оверлеи и «пургеновое» небо (см. `run/saves/porttest/datapacks/porttest`).
 
 Везде ниже: креатив (`/gamemode creative`), читы включены. «Как в 1.20.1» — сравнивать со сборкой из `../jigsaw-1.20.1`.
@@ -55,7 +56,7 @@
 - Оружие: `purgen_gun`/`purgen_machine_gun` (пилюли из инвентаря, осечка), `slon_gun`, `slon_gun_green`, `beaverzooka` (+`beaver_ammo`), `teapot_rifle`/`launcher`/`cannon`, `fart_gun`, `tree_launcher`, `extinguisher`, `plunger` (бросок, лояльность/тягун в дерьме).
 - Позы рук (`PlayerRendererMixin`, `CustomArmPoseItem`): у пушек — поза прицеливания от 3-го лица.
 - Отбрасывание у бобразуки/ракет чайника: как в 1.20.1 (`setKnockback`).
-- `/enchant @s jigsaw_pp:purgen_armor_piercing` с `purgen_gun` в руке — работает; с луком — нет (см. PORTING.md).
+- `/enchant @s jigsaw_pp:purgen_armor_piercing` с `purgen_gun` в руке — работает; с луком — нет; стол зачарования даёт эти чары только на книги, книгу — на пушку через наковальню (решение владельца: только пушки и книги).
 
 ## 7. Жидкости
 - `/give @s jigsaw_pp:ponos_bucket`, `jigsaw_pp:fat_bucket` — разлить; текстуры/туман внутри (`IClientFluidTypeExtensions`).
@@ -75,7 +76,20 @@
 - Без JEI/Patchouli (`./gradlew runClient -Pwith_jei=false -Pwith_patchouli=false`): мод запускается, в логе нет ошибок `jigsaw_pp`.
 - Patchouli: первый вход в мир — книга «Das Kapital» в инвентаре (`jigsaw-server.toml`, `giveBook`). Крафт: книга + `beaweed_nut`. Обе локализации (`/` смена языка на русский).
 
-## 10. Прочее
+## 10. Исправления по решениям владельца
+| Действие | Ожидается |
+|---|---|
+| Верстак: `minecraft:oak_boat` в любую клетку, забрать результат мышью, разложить по одному | 2 весла (`jigsaw_pp:paddle`) в двух ячейках |
+| То же, shift-клик по результату | 1 весло в инвентаре, 2-е падает рядом и подбирается через ~2 с (так 1.21 обращается с остатком результата; в 1.20.1 оба ложились в одну ячейку стопкой 2) |
+| Рецепт `arm` (железо, огненный стержень, громоотвод / алмаз, нагрудник бобра, ножницы / железо, огненный стержень, громоотвод) | то же, 2 руки |
+| Автокрафтер с этими рецептами, перед ним сундук / пусто | в сундуке 2 ячейки по 1 / на земле 2 предмета |
+| JEI: R на весле или руке | рецепт верстака, в слоте результата «2» |
+| `/give @s jigsaw_pp:beaver_staff`, ПКМ рядом с каменным бобром, ни разу не ударив никого с Shift | без ошибок в логе, частицы и рёв, бобёр без цели |
+| Ударить моба посохом с Shift, убить или удалить его (`/kill`), ПКМ рядом с бобром | без ошибок, бобёр без цели |
+| Бюст Ленина, впустить 1–3 пчёл (`/summon minecraft:bee` рядом с цветами), выйти из мира и войти | пчёлы в бюсте остались и вылетают днём |
+| Выделенный сервер (`runServer`) + клиент с JEI, категория «Purgen Factory» | purity/время в рецептах фабрики — нормальные числа (не миллиарды) |
+
+## 11. Прочее
 - Пилюли: `/give @s jigsaw_pp:basic_purgen_pilule[jigsaw_pp:purity=90,jigsaw_pp:duration_buff=200]` — тултип «90%», эффекты видны (≥50), съесть → Purgative 200+200 тиков, при purity ≥ 85 снимаются негативные эффекты.
 - Мешочек пилюль: `jigsaw_pp:purgen_bundle` — ПКМ по пилюлям в слоте кладёт (макс. вес 32), тултип с сеткой (без «заблокированной» клетки), выпивание вынимает первую.
 - Картины: `/give @s minecraft:painting[minecraft:entity_data={id:"minecraft:painting",variant:"jigsaw_pp:avebread"}]` — 3×4 блока; все 12 вариантов есть в случайных картинах.
