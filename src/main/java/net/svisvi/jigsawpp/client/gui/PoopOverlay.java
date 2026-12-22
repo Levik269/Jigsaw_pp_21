@@ -33,8 +33,13 @@ public class PoopOverlay {
     protected static void renderTextureOverlay(GuiGraphics pGuiGraphics, ResourceLocation pShaderLocation, float pAlpha, int screenWidth, int screenHeight) {
         RenderSystem.disableDepthTest();
         RenderSystem.depthMask(false);
+        // 1.20.1 drew this with the blending the vanilla HUD had left on; 1.21 layers turn it on themselves
+        // (Gui#renderTextureOverlay does the same), without it the texture's transparent parts come out opaque
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
         pGuiGraphics.setColor(1.0F, 1.0F, 1.0F, pAlpha);
         pGuiGraphics.blit(pShaderLocation, 0, 0, -90, 0.0F, 0.0F, screenWidth, screenHeight, screenWidth, screenHeight);
+        RenderSystem.disableBlend();
         RenderSystem.depthMask(true);
         RenderSystem.enableDepthTest();
         pGuiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
