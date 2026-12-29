@@ -1,5 +1,13 @@
 package net.svisvi.jigsawpp.block;
 
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.core.Holder;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
@@ -69,5 +77,21 @@ public class PlateEmptyBlock extends Block implements Equipable {
     @Override
     public Holder<SoundEvent> getEquipSound() {
         return SoundEvents.ARMOR_EQUIP_IRON;
+    }
+
+    /** Playtest 29.12 (new): right-click with sweet bread puts one on the plate. */
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+                                              InteractionHand hand, BlockHitResult hit) {
+        if (!stack.is(ModItems.SWEET_BREAD.get())) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        if (!level.isClientSide()) {
+            stack.consume(1, player);
+            level.setBlock(pos, ModBlocks.PLATE_BREAD.get().defaultBlockState(), 3);
+            level.playSound(null, pos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
+        }
+        return ItemInteractionResult.sidedSuccess(level.isClientSide());
     }
 }

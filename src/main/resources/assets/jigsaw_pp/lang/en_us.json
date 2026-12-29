@@ -442,9 +442,9 @@
   "entity.jigsaw_pp.tntpot": "TNTpot",
   "entity.jigsaw_pp.drist_tnt": "Drist TNT",
 
-  "item.jigsaw_pp.rocket.desc1": "§7Use poops with name-format <x,z> to set destination",
-  "item.jigsaw_pp.rocket.desc2": "§7Use any TNT as explosive",
-  "item.jigsaw_pp.rocket.desc3": "§7Use nametag to bind rocket with detonator having same name",
+  "item.jigsaw_pp.rocket.desc1": "§7Sneak and use a baby villager named <x,z> to set destination",
+  "item.jigsaw_pp.rocket.desc2": "§7Sneak and use any TNT to load it as explosive",
+  "item.jigsaw_pp.rocket.desc3": "§7Sneak and use a nametag to bind rocket with detonator having same name",
 
   "entity.jigsaw_pp.purgen_grenade_projectile": "Purgen grenade",
   "entity.jigsaw_pp.gassy_grenade_projectile": "Gassy grenade",
