@@ -205,11 +205,12 @@ public class AbstractPiluleItem extends Item {
 
     public static boolean comparePilules(ItemStack first, ItemStack second){
         boolean logic = true;
-        if (first.getOrDefault(ModDataComponents.DURATION_BUFF, 0) != second.getOrDefault(ModDataComponents.DURATION_BUFF, 0)){
+        // getOrDefault returns Integer: compare values (1.20.1 compared int from getInt)
+        if (first.getOrDefault(ModDataComponents.DURATION_BUFF, 0).intValue() != second.getOrDefault(ModDataComponents.DURATION_BUFF, 0).intValue()){
             logic = false;
             return logic;
         }
-        if (first.getOrDefault(ModDataComponents.PURITY, 0) != second.getOrDefault(ModDataComponents.PURITY, 0)){
+        if (first.getOrDefault(ModDataComponents.PURITY, 0).intValue() != second.getOrDefault(ModDataComponents.PURITY, 0).intValue()){
             logic = false;
             return logic;
         }

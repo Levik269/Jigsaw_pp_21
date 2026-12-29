@@ -72,6 +72,10 @@ public class PurgenFactoryBlockEntity extends BaseContainerBlockEntity implement
     private int maxProgress = 780;
 
     private int PROGRESS_ACCELERATOR = 5;
+    // fraction of a progress point carried between ticks: weak heat (fire 0.1 -> 0.5 a tick) used to round to 0
+    private float progressRemainder = 0;
+    // a finished batch waits for the output slot (not saved: after a reload it is brewed once more)
+    private boolean outputBlocked = false;
     public int partenSize(){
         int ret = 1;
         if (this.itemHandler.getStackInSlot(7) != ItemStack.EMPTY){
@@ -249,6 +253,22 @@ public class PurgenFactoryBlockEntity extends BaseContainerBlockEntity implement
             if ((koeff = heater.getHeat(belowState, pLevel, belowPos)) > 0) {
                 spawnHeatedIndicatedParticles(pLevel, pPos); //particles show that it's working
                 if (canCraft()) {
+                    /*
+                     * Playtest 29.12: a finished batch that cannot go into the output slot (a pilule with a different
+                     * purity is there; purity is random, so this is nearly always the case) used to reset the
+                     * progress and start over, whistling forever and brewing nothing until the slot was emptied
+                     * (same in 1.20.1). Now the factory keeps the finished batch, stays quiet and puts it out as
+                     * soon as the output slot takes it.
+                     */
+                    if (outputBlocked) {
+                        if (pLevel.getGameTime() % 10 == 0 && craftItem(pLevel, pPos, pState)) {
+                            spawnFinishedParticles(pLevel, pPos);
+                            outputBlocked = false;
+                            resetProgress();
+                            setChanged(pLevel, pPos, pState);
+                        }
+                        return;
+                    }
                     teapot_ticking(pLevel, pPos.getX(), pPos.getY(), pPos.getZ()); //teapot script
                     increaseCraftingProgress(koeff);
                     setChanged(pLevel, pPos, pState);
@@ -256,13 +276,14 @@ public class PurgenFactoryBlockEntity extends BaseContainerBlockEntity implement
                     if (hasProgressFinished()) {
                         if (craftItem(pLevel, pPos, pState)){
                             spawnFinishedParticles(pLevel, pPos);
+                            resetProgress();
                         } else {
-
+                            outputBlocked = true;
+                            progress = maxProgress;
                         }
-                        resetProgress();
-
                     }
                 } else {
+                    outputBlocked = false;
                     resetProgress();
                 }
             }
@@ -284,8 +305,13 @@ public class PurgenFactoryBlockEntity extends BaseContainerBlockEntity implement
         pLevel.playSound(null, pPos, BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.withDefaultNamespace("block.anvil.land")), SoundSource.BLOCKS, 1, 1);
     }
 
+    public int getProgress() {
+        return progress;
+    }
+
     private void resetProgress() {
         progress = 0;
+        progressRemainder = 0;
     }
 
 
@@ -567,7 +593,11 @@ public class PurgenFactoryBlockEntity extends BaseContainerBlockEntity implement
     }
 
     private void increaseCraftingProgress(float increaser) {
-        progress += (int)(PROGRESS_ACCELERATOR * increaser);
+        // 1.20.1: progress += (int)(5 * heat), 0 for fire/soul fire (0.1), so the factory never finished there
+        progressRemainder += PROGRESS_ACCELERATOR * increaser;
+        int whole = (int) progressRemainder;
+        progressRemainder -= whole;
+        progress = Math.min(progress + whole, maxProgress);
     }
 
     @Override
