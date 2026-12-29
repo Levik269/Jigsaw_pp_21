@@ -13,6 +13,7 @@ import net.svisvi.jigsawpp.effect.PoopEffect;
 import net.svisvi.jigsawpp.effect.init.ModEffects;
 import net.svisvi.jigsawpp.particles.ModParticleTypes;
 
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -37,6 +38,11 @@ public class FartGasClass extends EffectGasClass{
 
     @Override
     public void gasApplyEffect(Entity entity){
+        this.gasApplyEffect(entity, null);
+    }
+
+    @Override
+    public void gasApplyEffect(Entity entity, @Nullable LivingEntity owner){
         super.gasApplyEffect(entity);
         if (entity instanceof LivingEntity livingEntity && this.gasApplyCondition(entity)){
             for (MobEffectInstance mef : effectList){
@@ -45,7 +51,8 @@ public class FartGasClass extends EffectGasClass{
             }
             if (entity.level().isClientSide) return;
             // Create damage source that shows "drowned by owner"
-            DamageSource damageSource = new DamageSource(entity.damageSources().drown().typeHolder(),entity, this.getOwner(entity.level()));
+            DamageSource damageSource = new DamageSource(entity.damageSources().drown().typeHolder(), entity,
+                    owner != null && owner.level() == entity.level() ? owner : null);
             //System.out.println(this.getOwner(entity.level()));
             // Apply drowning damage (same amount as vanilla)
             entity.hurt(damageSource, 1.0f);

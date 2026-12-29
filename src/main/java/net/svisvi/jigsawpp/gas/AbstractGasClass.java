@@ -78,6 +78,17 @@ public abstract class AbstractGasClass {
         }
     }
 
+    /**
+     * Applies the gas with the emitter's own owner. Gas instances are shared
+     * statics (DEFAULT_GAS) used by every emitter on both the client and the
+     * server thread, so the owner must not be stored in them: a client emitter
+     * would put LocalPlayer there and the server would then deal damage
+     * "caused by" a client entity (crash in mods that cast to ServerPlayer).
+     */
+    public void gasApplyEffect(Entity entity, @Nullable LivingEntity owner){
+        this.gasApplyEffect(entity);
+    }
+
     // ========== Owner Handling ==========
     @Nullable
     public LivingEntity getOwner(Level level) {

@@ -37,7 +37,8 @@ public class MeteorismEffect extends MobEffect {
     public boolean applyEffectTick(LivingEntity pLivingEntity, int pAmplifier) {
 
         Level level = pLivingEntity.level();
-        if (pLivingEntity.level().random.nextInt(50) >= 46 ) {
+        // server only: the client copy of the effect used to spawn a client-side emitter
+        if (!level.isClientSide() && pLivingEntity.level().random.nextInt(50) >= 46 ) {
             FartGasEmitterEntity farter = new FartGasEmitterEntity(level, pLivingEntity.getX(), pLivingEntity.getY(), pLivingEntity.getZ(), 1.5f * (pAmplifier / 4f + 1), 30);
             farter.setOwner(pLivingEntity);
             farter.setAffectOwner(false);

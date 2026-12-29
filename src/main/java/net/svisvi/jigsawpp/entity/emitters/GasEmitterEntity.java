@@ -91,7 +91,7 @@ public class GasEmitterEntity extends AbstractEmitterEntity{
         AbstractGasClass gass = this.getGas();
 
         if (gass.gasApplyCondition(entity)){
-            gass.gasApplyEffect(entity);
+            gass.gasApplyEffect(entity, this.getOwner());
         }
 
 //        if (entity instanceof Player player) {
@@ -107,7 +107,6 @@ public class GasEmitterEntity extends AbstractEmitterEntity{
 
     @Override
     public void setOwner(@Nullable LivingEntity owner) {
-        this.getGas().setOwner(owner);
         super.setOwner(owner);
     }
 }

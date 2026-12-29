@@ -81,7 +81,7 @@ public class PurgativeGasEmitterEntity extends GasEmitterEntity{
         AbstractGasClass gass = this.getGas();
 
         if (gass.gasApplyCondition(entity)){
-            gass.gasApplyEffect(entity);
+            gass.gasApplyEffect(entity, this.getOwner());
         }
 
 //        if (entity instanceof Player player) {
