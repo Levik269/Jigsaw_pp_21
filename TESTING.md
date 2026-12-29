@@ -106,3 +106,19 @@
 - `/give @s jigsaw_pp:zombie_beaver_spawn_egg` и остальные яйца — спавнят своих мобов.
 - Better Combat (`-Pwith_bettercombat=true`): оружие мода атакует анимациями из `weapon_attributes`.
 - Create (`-Pwith_create=true`): рецепты `compat/create` видны в JEI (наполнение тотема поносом, прессование и т. д.).
+
+## CI/CD и сборка по тегу
+
+GitHub Actions запускает GameTests и обычный тестовый task Gradle при push в `port/1.21.1`, pull request и ручном запуске. При отправке нового тега дополнительно собирается JAR, но только после успешных тестов. Версия тега используется без изменений, включая префикс `v`, если он задан. Например:
+
+```bash
+git tag Beta-0.4
+git push origin Beta-0.4
+```
+
+В Actions → соответствующий запуск → Artifacts будет `jigsawPP-Beta-0.4`, содержащий JAR и SHA-256. Версия внутри `META-INF/neoforge.mods.toml` также будет `Beta-0.4`. Проверка JAR не допускает расхождения и попадания GameTests в артефакт. При обычном push без тега публикации JAR нет. Локальная версия по умолчанию указана в `gradle.properties`; её можно переопределить:
+
+```bash
+./gradlew -Pmod_version=Beta-0.4 build
+python3 tools/verify_release_jar.py Beta-0.4
+```

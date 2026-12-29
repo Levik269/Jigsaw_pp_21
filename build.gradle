@@ -5,7 +5,10 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.151'
 }
 
-version = 'Beta-0.3x'
+version = providers.gradleProperty('mod_version').get()
+if (!(version ==~ /[A-Za-z0-9][A-Za-z0-9._+\-]{0,127}/)) {
+    throw new GradleException("Invalid mod_version: use letters, digits, dots, underscores, plus or hyphens")
+}
 group = 'net.svisvi.jigsawpp'
 
 base {
@@ -132,6 +135,7 @@ dependencies {
 
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
     var replaceProperties = [
+            mod_version             : project.version.toString(),
             minecraft_version_range: minecraft_version_range,
             neo_version_range      : neo_version_range,
             loader_version_range   : loader_version_range,
