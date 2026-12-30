@@ -4,7 +4,7 @@ license="Academic Free License v3.0"
 
 [[mods]]
 modId="jigsaw_pp"
-version="1.0.0"
+version="${mod_version}"
 displayName="Jigsaw Things II"
 displayURL="https://discord.gg/ufabWE3YvQ"
 credits="Created NOT using mod maker MCreator"

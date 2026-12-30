@@ -1,0 +1,110 @@
+name: Test and build tagged mod
+
+on:
+  push:
+    branches:
+      - 'port/1.21.1'
+    tags:
+      - '**'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mod-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+jobs:
+  verify:
+    name: NeoForge GameTests and tag build
+    if: github.event_name != 'push' || !github.event.deleted
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Java 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Read version from pushed tag
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        shell: bash
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$TAG" =~ ^[A-Za-z0-9][A-Za-z0-9._+-]{0,127}$ ]]; then
+            echo "::error::Use a version tag with letters, digits, dots, underscores, plus signs or hyphens."
+            exit 1
+          fi
+          printf 'MOD_VERSION=%s\n' "$TAG" >> "$GITHUB_ENV"
+
+      - name: Check Gradle version substitution without packaging
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected="${MOD_VERSION:-ci-version-check}"
+          ./gradlew --no-daemon --console=plain --stacktrace "-Pmod_version=$expected" generateModMetadata
+          python3 - "$expected" <<'PYTHON'
+          import sys, tomllib
+          from pathlib import Path
+          with Path("build/generated/sources/modMetadata/META-INF/neoforge.mods.toml").open("rb") as metadata:
+              mods = tomllib.load(metadata)["mods"]
+          expected = sys.argv[1]
+          if [mod["version"] for mod in mods if mod["modId"] == "jigsaw_pp"] != [expected]:
+              raise SystemExit(f"Generated mod metadata does not match {expected!r}")
+          print(f"Generated mod metadata verified: {expected}")
+          PYTHON
+
+      - name: Run unit tests and NeoForge GameTests
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=()
+          if [[ -n "${MOD_VERSION:-}" ]]; then args+=("-Pmod_version=$MOD_VERSION"); fi
+          ./gradlew --no-daemon --console=plain --stacktrace "${args[@]}" test runGameTestServer
+
+      - name: Upload diagnostics when tests fail
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-diagnostics
+          path: |
+            run-gametest/logs/
+            run-gametest/crash-reports/
+            build/reports/tests/
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Build mod JAR
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        run: ./gradlew --no-daemon --console=plain --stacktrace "-Pmod_version=$MOD_VERSION" build
+
+      - name: Verify the actual JAR version and contents
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/verify_release_jar.py "$MOD_VERSION"
+          cd build/libs
+          sha256sum "jigsawPP-${MOD_VERSION}.jar" > "jigsawPP-${MOD_VERSION}.jar.sha256"
+
+      - name: Upload mod artifact
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: jigsawPP-${{ env.MOD_VERSION }}
+          path: |
+            build/libs/jigsawPP-${{ env.MOD_VERSION }}.jar
+            build/libs/jigsawPP-${{ env.MOD_VERSION }}.jar.sha256
+          if-no-files-found: error
+          retention-days: 30
